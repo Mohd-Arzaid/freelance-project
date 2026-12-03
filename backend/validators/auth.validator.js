@@ -61,3 +61,10 @@ export const verifyOtpSchema = contactChannelSchema
       .regex(/^\d{6}$/, "OTP must be a 6-digit number"),
   })
   .superRefine(refineContactByChannel);
+
+// Validates the request body for Admin Login API (email + password)
+export const adminLoginSchema = z.object({
+  email: z.email("Please enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+

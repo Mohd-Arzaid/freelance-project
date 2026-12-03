@@ -46,3 +46,34 @@ export const isAuthenticated = async (req, res, next) => {
     });
   }
 };
+
+// Authorization Middleware — allows only admin role (use after isAuthenticated)
+export const isAdmin = async (req, res, next) => {
+  try {
+    // 1. Ensure auth middleware already attached req.user
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required. Please log in to continue.",
+      });
+    }
+
+    // 2. Allow only admin role
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admins only.",
+      });
+    }
+
+    // 3. Pass control to the next middleware or route handler
+    return next();
+  } catch (error) {
+    console.error("Admin authorization error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};

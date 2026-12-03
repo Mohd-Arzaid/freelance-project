@@ -34,8 +34,8 @@ const categorySchema = new mongoose.Schema(
     },
 
     // isActive -> Category ka status
-    // true -> Category active hai, show in store
-    // false -> Category inactive hai, hide from store
+    // true -> active, show in store for customers
+    // false -> inactive, hide from store for customers
     isActive: {
       type: Boolean,
       default: true,

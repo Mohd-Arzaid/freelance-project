@@ -4,15 +4,18 @@ import { z } from "zod";
 const emptyToUndefined = (value) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
 
+// Static route segments that must not be used as category slugs
+const RESERVED_CATEGORY_SLUGS = new Set(["all", "admin"]);
+
 const categoryFields = {
-  // Display name for store (e.g. Fresh Chicken)
+  // Name shown in the customer store (e.g. Fresh Chicken)
   name: z
     .string()
     .trim()
     .min(1, "Category name is required")
     .max(80, "Category name must be at most 80 characters"),
 
-  // URL-safe slug (e.g. fresh-chicken)
+  // URL-safe slug (e.g. fresh-chicken) — not reserved route names
   slug: z
     .string()
     .trim()
@@ -20,7 +23,10 @@ const categoryFields = {
     .regex(
       /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
       "Slug must be lowercase letters, numbers, and hyphens only"
-    ),
+    )
+    .refine((value) => !RESERVED_CATEGORY_SLUGS.has(value), {
+      message: "This slug is reserved",
+    }),
 
   description: z.preprocess(
     emptyToUndefined,

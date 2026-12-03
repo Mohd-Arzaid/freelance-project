@@ -22,11 +22,13 @@ app.use(cookieParser());
 import authRoute from "./routes/auth.route.js";
 import profileRoute from "./routes/profile.route.js";
 import addressRoute from "./routes/address.route.js";
+import categoryRoute from "./routes/category.route.js";
 
 // API's
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/profile", profileRoute);
 app.use("/api/v1/addresses", addressRoute);
+app.use("/api/v1/categories", categoryRoute);
 
 app.listen(PORT, () => {
   connectDb();

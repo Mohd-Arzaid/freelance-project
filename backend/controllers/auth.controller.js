@@ -14,6 +14,7 @@ import {
   verifyWhatsappOtp,
 } from "../utils/whatsappOtpSender.js";
 import {
+  adminLoginSchema,
   sendOtpSchema,
   verifyOtpSchema,
 } from "../validators/auth.validator.js";
@@ -287,6 +288,85 @@ export const verifyOtp = async (req, res) => {
     });
   } catch (error) {
     console.error("Verify OTP error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+export const adminLogin = async (req, res) => {
+  try {
+    // 1. Validate request body
+    const validationResult = adminLoginSchema.safeParse(req.body);
+
+    if (!validationResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: validationResult.error.issues.map((issue) => issue.message),
+      });
+    }
+
+    const { email, password } = validationResult.data;
+    const normalizedEmail = email.toLowerCase();
+
+    // 2. Find user by email
+    const user = await User.findOne({ email: normalizedEmail });
+
+    // 3. Missing user or no password set — same message (no email enumeration)
+    if (!user || !user.password) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // 4. Compare password with hashed password
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // 5. Only admins can use this login
+    if (user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Only admins can log in here",
+      });
+    }
+
+    // 6. Generate JWT token
+    const token = jwt.sign(
+      {
+        userId: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      }
+    );
+
+    // 7. Set JWT in httpOnly cookie (same options as verifyOtp)
+    res.cookie("token", token, {
+      ...getCookieOptions(),
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
+    // 8. Return success without exposing password
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: formatUserResponse(user),
+    });
+  } catch (error) {
+    console.error("Admin login error:", error);
 
     return res.status(500).json({
       success: false,
