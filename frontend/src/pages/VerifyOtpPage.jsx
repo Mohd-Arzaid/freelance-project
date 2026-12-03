@@ -75,21 +75,19 @@ export default function VerifyOtpPage() {
   }
 
   return (
-    <section className="flex min-h-screen w-full items-center justify-center bg-neutral-50 px-4 py-10 sm:py-12">
-      <div className="w-full max-w-lg">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
-            Verify OTP
-          </h1>
-          <p className="mt-2 text-sm text-neutral-500 sm:text-base">
+    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-foreground">Verify OTP</h1>
+          <p className="mt-3 text-muted-foreground">
             Enter the 6-digit code sent to{" "}
-            <span className="font-medium text-neutral-800">{pendingContact}</span>
+            <span className="font-medium text-foreground">{pendingContact}</span>
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit(handleVerifyOtp)}
-          className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm shadow-black/2 sm:p-8"
+          className="mt-8 space-y-5"
         >
           <input type="hidden" {...register("contact")} />
           <input type="hidden" {...register("channel")} />
@@ -103,19 +101,19 @@ export default function VerifyOtpPage() {
             {...register("otp")}
           />
 
-          <p className="text-xs text-neutral-500">
-            For development, copy the OTP from the backend terminal.
+          <p className="text-xs text-muted-foreground">
+            For development, copy the OTP from the backend terminal if needed.
           </p>
 
           <Button type="submit" fullWidth disabled={isSubmitting}>
             {isSubmitting ? "Verifying..." : "Verify & Login"}
           </Button>
 
-          <p className="text-center text-sm text-neutral-500">
+          <p className="text-center text-sm text-muted-foreground">
             Wrong number or email?{" "}
             <Link
               to="/login"
-              className="font-medium text-neutral-900 hover:underline"
+              className="font-semibold text-primary hover:underline"
             >
               Go back
             </Link>

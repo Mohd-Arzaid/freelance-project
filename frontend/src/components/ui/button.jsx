@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
 const variants = {
-  primary: "bg-neutral-900 text-white hover:bg-neutral-800",
+  primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
   outline:
-    "border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 hover:border-neutral-300",
-  ghost: "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950",
+    "border border-border bg-transparent text-foreground hover:bg-surface",
+  ghost: "text-muted-foreground hover:bg-surface hover:text-foreground",
 };
 
 export default function Button({
@@ -19,7 +19,7 @@ export default function Button({
   return (
     <button
       className={cn(
-        "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]",
+        "inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant] ?? variants.primary,
         fullWidth && "w-full",
         className,

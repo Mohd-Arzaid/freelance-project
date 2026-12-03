@@ -2,8 +2,34 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Backgrounds */
+  --color-background: #ffffff;
+  --color-surface: #f5f5f5;
+  --color-card: #ffffff;
+
+  /* Text */
+  --color-foreground: #111827;
+  --color-muted-foreground: #6b7280;
+
+  /* Borders */
+  --color-border: #e5e7eb;
+
+  /* Primary */
+  --color-primary: #1f2937;
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: #000000;
+
+  /* Accent */
+  --color-accent: #2563eb;
+  --color-accent-foreground: #ffffff;
+
+  /* Status */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-destructive: #ef4444;
 }
 
 body {
-  @apply font-sans antialiased;
+  @apply bg-background font-sans text-foreground antialiased;
 }

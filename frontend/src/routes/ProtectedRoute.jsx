@@ -7,8 +7,8 @@ export default function ProtectedRoute({ children }) {
 
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-neutral-50 px-4">
-        <p className="text-sm text-neutral-500">Checking session...</p>
+      <div className="flex min-h-[70vh] w-full items-center justify-center bg-background px-4">
+        <p className="text-sm text-muted-foreground">Checking session...</p>
       </div>
     );
   }

@@ -2,24 +2,24 @@ import { cn } from "@/lib/utils";
 
 export default function Input({ label, error, className, ...props }) {
   const inputClasses = cn(
-    "w-full rounded-lg bg-white text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors duration-200 h-12 px-4 border",
+    "mt-1 w-full rounded-lg border bg-background px-4 text-foreground outline-none transition-colors placeholder:text-muted-foreground h-12",
     error
-      ? "border-red-500 focus:border-red-600 focus:ring-2 focus:ring-red-100"
-      : "border-neutral-200 focus:border-neutral-900 focus:ring-2 focus:ring-neutral-100",
+      ? "border-destructive focus:border-destructive"
+      : "border-border focus:border-primary",
     className,
   );
 
   return (
     <div className="w-full space-y-2">
       {label && (
-        <label className="block text-sm font-medium text-neutral-800">
+        <label className="block text-sm font-medium text-foreground">
           {label}
         </label>
       )}
 
       <input className={inputClasses} {...props} />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

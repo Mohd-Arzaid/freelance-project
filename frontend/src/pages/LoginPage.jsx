@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
-import { Mail, Phone } from "lucide-react";
+import { FiMail, FiPhone } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
@@ -60,25 +60,23 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="flex min-h-screen w-full items-center justify-center bg-neutral-50 px-4 py-10 sm:py-12">
-      <div className="w-full max-w-lg">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
-            Welcome to Arzaid Elite Non Veg Project
+    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-foreground">
+            Welcome Back
           </h1>
-          <p className="mt-2 text-sm text-neutral-500 sm:text-base">
-            Login with your phone or email OTP
+          <p className="mt-3 text-muted-foreground">
+            Login with your phone or email OTP to continue.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit(handleSendOtp)}
-          className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm shadow-black/2 sm:p-8"
+          className="mt-8 space-y-5"
         >
           <div className="space-y-2">
-            <p className="text-sm font-medium text-neutral-800">
-              Login with
-            </p>
+            <p className="text-sm font-medium text-foreground">Login with</p>
 
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -89,21 +87,21 @@ export default function LoginPage() {
                 className={cn(
                   "flex items-center gap-3 rounded-xl border p-4 text-left transition-colors",
                   selectedChannel === "phone"
-                    ? "border-neutral-900 bg-neutral-50"
-                    : "border-neutral-200 hover:border-neutral-400",
+                    ? "border-primary bg-surface"
+                    : "border-border hover:border-primary/40",
                 )}
               >
                 <span
                   className={cn(
-                    "inline-flex size-10 items-center justify-center rounded-lg",
+                    "inline-flex h-10 w-10 items-center justify-center rounded-full",
                     selectedChannel === "phone"
-                      ? "bg-neutral-900 text-white"
-                      : "bg-neutral-100 text-neutral-600",
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-surface text-primary",
                   )}
                 >
-                  <Phone size={18} />
+                  <FiPhone size={18} />
                 </span>
-                <span className="text-sm font-medium text-neutral-900">
+                <span className="text-sm font-medium text-foreground">
                   Phone
                 </span>
               </button>
@@ -116,37 +114,37 @@ export default function LoginPage() {
                 className={cn(
                   "flex items-center gap-3 rounded-xl border p-4 text-left transition-colors",
                   selectedChannel === "email"
-                    ? "border-neutral-900 bg-neutral-50"
-                    : "border-neutral-200 hover:border-neutral-400",
+                    ? "border-primary bg-surface"
+                    : "border-border hover:border-primary/40",
                 )}
               >
                 <span
                   className={cn(
-                    "inline-flex size-10 items-center justify-center rounded-lg",
+                    "inline-flex h-10 w-10 items-center justify-center rounded-full",
                     selectedChannel === "email"
-                      ? "bg-neutral-900 text-white"
-                      : "bg-neutral-100 text-neutral-600",
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-surface text-primary",
                   )}
                 >
-                  <Mail size={18} />
+                  <FiMail size={18} />
                 </span>
-                <span className="text-sm font-medium text-neutral-900">
+                <span className="text-sm font-medium text-foreground">
                   Email
                 </span>
               </button>
             </div>
 
             {errors.channel?.message && (
-              <p className="text-sm text-red-600">{errors.channel.message}</p>
+              <p className="text-sm text-destructive">{errors.channel.message}</p>
             )}
           </div>
 
           <Input
-            label={selectedChannel === "email" ? "Email address" : "Phone number"}
+            label={
+              selectedChannel === "email" ? "Email address" : "Phone number"
+            }
             placeholder={
-              selectedChannel === "email"
-                ? "you@example.com"
-                : "9876543210"
+              selectedChannel === "email" ? "you@example.com" : "9876543210"
             }
             error={errors.contact?.message}
             {...register("contact")}
@@ -154,7 +152,7 @@ export default function LoginPage() {
 
           <input type="hidden" {...register("channel")} />
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-muted-foreground">
             {selectedChannel === "phone"
               ? "OTP will arrive on WhatsApp. Make sure this number has WhatsApp."
               : "OTP will be sent to your email address."}

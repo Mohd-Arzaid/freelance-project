@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FiUser } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
@@ -38,38 +39,61 @@ export default function HomePage() {
   };
 
   return (
-    <section className="flex min-h-screen w-full items-center justify-center bg-neutral-50 px-4 py-10">
-      <div className="w-full max-w-lg space-y-6 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm shadow-black/2 sm:p-8">
+    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10 sm:py-14">
+      <div className="w-full max-w-3xl space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
-            Login successful
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Your account
           </h1>
-          <p className="mt-2 text-sm text-neutral-500">
-            Auth OTP flow is working. You are logged in as a customer.
+          <p className="mt-2 text-muted-foreground">
+            You are logged in. Manage your profile or sign out anytime.
           </p>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700">
-          <p>
-            <span className="font-medium text-neutral-900">Name:</span>{" "}
-            {user?.fullName || "Add name"}
-          </p>
-          <p>
-            <span className="font-medium text-neutral-900">Email:</span>{" "}
-            {user?.email || "Add email"}
-          </p>
-          <p>
-            <span className="font-medium text-neutral-900">Phone:</span>{" "}
-            {user?.phoneNumber || "Add phone number"}
-          </p>
-          <p>
-            <span className="font-medium text-neutral-900">Role:</span>{" "}
-            {user?.role || "—"}
-          </p>
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <div className="mb-6 flex items-center gap-3 border-b border-border pb-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
+              <FiUser size={20} />
+            </span>
+            <h2 className="text-lg font-semibold text-foreground">
+              Profile summary
+            </h2>
+          </div>
+
+          <div className="space-y-4 text-sm">
+            <div>
+              <p className="mb-1 text-muted-foreground">Name</p>
+              <p className="font-medium text-foreground">
+                {user?.fullName || (
+                  <span className="text-muted-foreground">Add name</span>
+                )}
+              </p>
+            </div>
+            <div>
+              <p className="mb-1 text-muted-foreground">Email</p>
+              <p className="font-medium text-foreground">
+                {user?.email || (
+                  <span className="text-muted-foreground">Add email</span>
+                )}
+              </p>
+            </div>
+            <div>
+              <p className="mb-1 text-muted-foreground">Phone</p>
+              <p className="font-medium text-foreground">
+                {user?.phoneNumber || (
+                  <span className="text-muted-foreground">Add phone number</span>
+                )}
+              </p>
+            </div>
+            <div>
+              <p className="mb-1 text-muted-foreground">Role</p>
+              <p className="font-medium text-foreground">{user?.role || "—"}</p>
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-3">
-          <Link to="/profile" className="block">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link to="/profile" className="block sm:flex-1">
             <Button type="button" fullWidth>
               Edit profile
             </Button>
@@ -79,6 +103,7 @@ export default function HomePage() {
             type="button"
             variant="outline"
             fullWidth
+            className="sm:flex-1"
             disabled={isLoggingOut}
             onClick={handleLogout}
           >
