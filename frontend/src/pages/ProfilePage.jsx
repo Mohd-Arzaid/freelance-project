@@ -24,12 +24,16 @@ export default function ProfilePage() {
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
       fullName: user?.fullName || "",
+      email: user?.email || "",
+      phoneNumber: user?.phoneNumber || "",
     },
   });
 
   useEffect(() => {
     reset({
       fullName: user?.fullName || "",
+      email: user?.email || "",
+      phoneNumber: user?.phoneNumber || "",
     });
   }, [user, reset]);
 
@@ -68,7 +72,7 @@ export default function ProfilePage() {
             Edit profile
           </h1>
           <p className="mt-2 text-sm text-neutral-500 sm:text-base">
-            Update your display name for Arzaid Elite Non Veg Project
+            Complete your name, email, and phone number
           </p>
         </div>
 
@@ -83,16 +87,23 @@ export default function ProfilePage() {
             {...register("fullName")}
           />
 
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-600">
-            <p>
-              <span className="font-medium text-neutral-900">Email:</span>{" "}
-              {user?.email || "—"}
-            </p>
-            <p className="mt-1">
-              <span className="font-medium text-neutral-900">Phone:</span>{" "}
-              {user?.phoneNumber || "—"}
-            </p>
-          </div>
+          <Input
+            label="Email"
+            type="email"
+            placeholder={user?.email ? user.email : "Add email"}
+            error={errors.email?.message}
+            {...register("email")}
+          />
+
+          <Input
+            label="Phone number"
+            placeholder={
+              user?.phoneNumber ? user.phoneNumber : "Add phone number"
+            }
+            inputMode="numeric"
+            error={errors.phoneNumber?.message}
+            {...register("phoneNumber")}
+          />
 
           <Button type="submit" fullWidth disabled={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save profile"}

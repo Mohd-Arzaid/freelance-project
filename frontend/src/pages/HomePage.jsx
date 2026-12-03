@@ -52,15 +52,15 @@ export default function HomePage() {
         <div className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700">
           <p>
             <span className="font-medium text-neutral-900">Name:</span>{" "}
-            {user?.fullName || "Not set"}
+            {user?.fullName || "Add name"}
           </p>
           <p>
             <span className="font-medium text-neutral-900">Email:</span>{" "}
-            {user?.email || "—"}
+            {user?.email || "Add email"}
           </p>
           <p>
             <span className="font-medium text-neutral-900">Phone:</span>{" "}
-            {user?.phoneNumber || "—"}
+            {user?.phoneNumber || "Add phone number"}
           </p>
           <p>
             <span className="font-medium text-neutral-900">Role:</span>{" "}
