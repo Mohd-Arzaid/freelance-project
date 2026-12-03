@@ -192,12 +192,15 @@ export const updateAddress = async (req, res) => {
       });
     }
 
-    // 4. If setting as default, clear siblings first
+    // 4. Track whether this address was the default before mutation
+    const wasDefault = address.isDefault === true;
+
+    // 5. If setting as default, clear siblings first
     if (data.isDefault === true) {
       await clearOtherDefaults(userId, addressId);
     }
 
-    // 5. Apply only fields that were provided
+    // 6. Apply only fields that were provided
     if (data.label !== undefined) address.label = data.label;
     if (data.fullName !== undefined) address.fullName = data.fullName;
     if (data.phoneNumber !== undefined) address.phoneNumber = data.phoneNumber;
@@ -209,9 +212,25 @@ export const updateAddress = async (req, res) => {
     if (data.country !== undefined) address.country = data.country;
     if (data.isDefault !== undefined) address.isDefault = data.isDefault;
 
+    // 7. Never leave the user with zero defaults when unchecking isDefault
+    if (data.isDefault === false && wasDefault) {
+      const sibling = await Address.findOne({
+        user: userId,
+        _id: { $ne: addressId },
+      }).sort({ updatedAt: -1 });
+
+      if (sibling) {
+        sibling.isDefault = true;
+        await sibling.save();
+      } else {
+        // Sole address must remain the default
+        address.isDefault = true;
+      }
+    }
+
     await address.save();
 
-    // 6. Return updated address
+    // 8. Return updated address
     return res.status(200).json({
       success: true,
       message: "Address updated successfully",

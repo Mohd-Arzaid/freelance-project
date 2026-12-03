@@ -133,7 +133,6 @@ export default function AddressesPage() {
       );
 
       closeForm();
-      setIsLoading(true);
       await fetchAddresses();
     } catch (error) {
       console.error(
