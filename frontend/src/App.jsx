@@ -1,11 +1,23 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import LoginPage from "@/pages/LoginPage";
+import VerifyOtpPage from "@/pages/VerifyOtpPage";
+import HomePage from "@/pages/HomePage";
+import ProtectedRoute from "@/routes/ProtectedRoute";
 
-function App() {
- 
+export default function App() {
   return (
-    <h1 class="text-3xl font-bold underline">
-    Hello world!
-  </h1>
-  )
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/verify-otp" element={<VerifyOtpPage />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <HomePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
-
-export default App

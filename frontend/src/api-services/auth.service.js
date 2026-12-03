@@ -1,0 +1,32 @@
+import axios from "axios";
+import { authEndpoints } from "./api";
+
+const { SEND_OTP_API, VERIFY_OTP_API } = authEndpoints;
+
+export const sendOtp = async (data) => {
+  const response = await axios.post(SEND_OTP_API, data, {
+    withCredentials: true,
+  });
+
+  console.log("SEND OTP API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to send OTP");
+  }
+
+  return response.data;
+};
+
+export const verifyOtp = async (data) => {
+  const response = await axios.post(VERIFY_OTP_API, data, {
+    withCredentials: true,
+  });
+
+  console.log("VERIFY OTP API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to verify OTP");
+  }
+
+  return response.data;
+};
