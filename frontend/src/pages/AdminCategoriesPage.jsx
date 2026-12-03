@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FiGrid } from "react-icons/fi";
+import { FiPlus } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
+import CategoriesEmpty from "@/components/admin/categories/CategoriesEmpty";
 import CategoriesTable from "@/components/admin/categories/CategoriesTable";
 import CategoryForm from "@/components/admin/categories/CategoryForm";
 import { categoryFormSchema } from "@/schemas/category.schema";
@@ -39,7 +40,6 @@ const getApiErrorMessage = (error, fallback) =>
   error.message ||
   fallback;
 
-// Admin categories — list + create/edit form (AddressesPage pattern)
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -152,30 +152,27 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <section>
+      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-primary">
-              <FiGrid size={20} />
-            </span>
-            <h1 className="text-3xl font-semibold text-foreground">
-              Categories
-            </h1>
-          </div>
-          <p className="text-muted-foreground">
+          <h2 className="text-3xl font-semibold text-foreground">Categories</h2>
+          <p className="mt-2 text-muted-foreground">
             Add and manage categories for the customer store.
           </p>
         </div>
 
-        {formMode === null && (
-          <Button type="button" onClick={openCreateForm}>
+        {formMode === null && categories.length > 0 && (
+          <Button
+            type="button"
+            leftIcon={<FiPlus size={18} />}
+            onClick={openCreateForm}
+          >
             Add category
           </Button>
         )}
       </div>
 
-      {formMode !== null && (
+      {formMode !== null ? (
         <CategoryForm
           register={register}
           errors={errors}
@@ -186,10 +183,12 @@ export default function AdminCategoriesPage() {
           onCancel={closeForm}
           onSubmit={handleSubmit(handleSaveCategory)}
         />
-      )}
-
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading categories...</p>
+      ) : isLoading ? (
+        <p className="mt-8 text-sm text-muted-foreground">
+          Loading categories...
+        </p>
+      ) : categories.length === 0 ? (
+        <CategoriesEmpty onAdd={openCreateForm} />
       ) : (
         <CategoriesTable
           categories={categories}
@@ -198,6 +197,6 @@ export default function AdminCategoriesPage() {
           onDeactivate={handleDeactivate}
         />
       )}
-    </div>
+    </section>
   );
 }

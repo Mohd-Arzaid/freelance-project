@@ -1,7 +1,10 @@
+import { FiGrid } from "react-icons/fi";
+
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+// Addresses-style form chrome + Fashion card tokens
 export default function CategoryForm({
   register,
   errors,
@@ -15,11 +18,16 @@ export default function CategoryForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-5 rounded-2xl border border-border bg-background p-5 sm:p-7"
+      className="mt-8 space-y-5 rounded-2xl border border-border bg-background p-6"
     >
-      <h2 className="text-lg font-semibold text-foreground">
-        {formMode === "edit" ? "Edit category" : "New category"}
-      </h2>
+      <div className="mb-5 flex items-center gap-3 border-b border-border pb-5">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
+          <FiGrid size={20} />
+        </span>
+        <h2 className="text-lg font-semibold text-foreground">
+          {formMode === "edit" ? "Edit category" : "New category"}
+        </h2>
+      </div>
 
       <Input
         label="Name"
