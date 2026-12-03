@@ -1,8 +1,14 @@
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import otpEmailTemplate from "../mail/templates/otpEmailTemplate.js";
 import { Otp } from "../models/otp.model.js";
 import { User } from "../models/user.model.js";
+import mailSender from "../utils/mailSender.js";
+import {
+  sendWhatsappOtp,
+  verifyWhatsappOtp,
+} from "../utils/whatsappOtpSender.js";
 import {
   sendOtpSchema,
   verifyOtpSchema,
@@ -32,19 +38,60 @@ export const sendOtp = async (req, res) => {
         ? validationResult.data.contact.toLowerCase()
         : validationResult.data.contact;
 
-    // 3. Generate a 6-digit OTP (crypto.randomInt — cryptographically secure)
+    // 3. Phone channel → WALoops owns generate + WhatsApp delivery (no local OTP hash)
+    if (channel === "phone") {
+      try {
+        await sendWhatsappOtp(contact);
+      } catch (deliveryError) {
+        console.error("OTP delivery failed:", deliveryError.message);
+
+        return res.status(502).json({
+          success: false,
+          message: "Failed to send OTP on WhatsApp. Please try again",
+        });
+      }
+
+      console.log(`WhatsApp OTP requested | contact: ${contact}`);
+
+      return res.status(200).json({
+        success: true,
+        message: "OTP sent successfully",
+        data: {
+          contact,
+          channel,
+          expiresInSeconds: OTP_EXPIRY_SECONDS,
+        },
+      });
+    }
+
+    // 4. Email channel → generate our own OTP, send via Brevo, then hash + save
     const plainOtp = crypto.randomInt(100000, 1000000).toString();
 
-    // 4. Hash the OTP before saving (never store plain OTP in DB)
+    try {
+      await mailSender(
+        contact,
+        "Arzaid Elite Non Veg Project — Your OTP Code",
+        otpEmailTemplate(plainOtp)
+      );
+    } catch (deliveryError) {
+      console.error("OTP delivery failed:", deliveryError.message);
+
+      return res.status(502).json({
+        success: false,
+        message: "Failed to send OTP email. Please try again",
+      });
+    }
+
+    // 5. Hash the OTP before saving (never store plain OTP in DB)
     const otpHash = await bcrypt.hash(plainOtp, 12);
 
-    // 5. Set OTP expiry time (5 minutes from now)
+    // 6. Set OTP expiry time (5 minutes from now)
     const expiresAt = new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000);
 
-    // 6. Delete any old OTPs for the same contact so only the latest OTP is valid
+    // 7. Delete any old OTPs for the same contact so only the latest OTP is valid
     await Otp.deleteMany({ contact });
 
-    // 7. Save the new OTP document in the database
+    // 8. Save the new OTP document in the database
     await Otp.create({
       contact,
       channel,
@@ -53,12 +100,12 @@ export const sendOtp = async (req, res) => {
       attempts: 0,
     });
 
-    // 8. Dev delivery — log OTP to console (replace with SMS/email provider later)
+    // 9. Dev helper — still log email OTP locally
     console.log(
       `OTP sent | channel: ${channel} | contact: ${contact} | otp: ${plainOtp}`
     );
 
-    // 9. Send success response (do not return the plain OTP)
+    // 10. Send success response (do not return the plain OTP)
     return res.status(200).json({
       success: true,
       message: "OTP sent successfully",
@@ -99,52 +146,94 @@ export const verifyOtp = async (req, res) => {
         ? validationResult.data.contact.toLowerCase()
         : validationResult.data.contact;
 
-    // 3. Find the latest OTP for this contact + channel
-    const otpDocument = await Otp.findOne({ contact, channel }).sort({
-      createdAt: -1,
-    });
+    // 3. Phone channel → verify with WALoops (they own the OTP)
+    if (channel === "phone") {
+      let verifyResult;
 
-    if (!otpDocument) {
-      return res.status(400).json({
-        success: false,
-        message: "OTP not found. Please request a new OTP",
+      try {
+        verifyResult = await verifyWhatsappOtp(contact, otp);
+      } catch (verifyError) {
+        console.error("WhatsApp OTP verify failed:", verifyError.message);
+
+        return res.status(502).json({
+          success: false,
+          message: "Failed to verify WhatsApp OTP. Please try again",
+        });
+      }
+
+      if (!verifyResult.verified) {
+        const errorText = (verifyResult.error || "").toLowerCase();
+
+        if (
+          verifyResult.statusCode === 429 ||
+          errorText.includes("too many")
+        ) {
+          return res.status(429).json({
+            success: false,
+            message: "Too many invalid attempts",
+          });
+        }
+
+        if (errorText.includes("expired")) {
+          return res.status(400).json({
+            success: false,
+            message: "OTP expired",
+          });
+        }
+
+        return res.status(400).json({
+          success: false,
+          message: "Invalid OTP",
+        });
+      }
+    } else {
+      // 4. Email channel → find latest OTP in our DB
+      const otpDocument = await Otp.findOne({ contact, channel }).sort({
+        createdAt: -1,
       });
+
+      if (!otpDocument) {
+        return res.status(400).json({
+          success: false,
+          message: "OTP not found. Please request a new OTP",
+        });
+      }
+
+      // 5. Check if OTP has expired
+      if (otpDocument.expiresAt.getTime() < Date.now()) {
+        await Otp.deleteMany({ contact });
+
+        return res.status(400).json({
+          success: false,
+          message: "OTP expired",
+        });
+      }
+
+      // 6. Check brute-force attempts limit
+      if (otpDocument.attempts >= MAX_OTP_ATTEMPTS) {
+        await Otp.deleteMany({ contact });
+
+        return res.status(429).json({
+          success: false,
+          message: "Too many invalid attempts",
+        });
+      }
+
+      // 7. Compare plain OTP with hashed OTP stored in DB
+      const isOtpValid = await bcrypt.compare(otp, otpDocument.otpHash);
+
+      if (!isOtpValid) {
+        otpDocument.attempts += 1;
+        await otpDocument.save();
+
+        return res.status(400).json({
+          success: false,
+          message: "Invalid OTP",
+        });
+      }
     }
 
-    // 4. Check if OTP has expired
-    if (otpDocument.expiresAt.getTime() < Date.now()) {
-      await Otp.deleteMany({ contact });
-
-      return res.status(400).json({
-        success: false,
-        message: "OTP expired",
-      });
-    }
-
-    // 5. Check brute-force attempts limit
-    if (otpDocument.attempts >= MAX_OTP_ATTEMPTS) {
-      await Otp.deleteMany({ contact });
-
-      return res.status(429).json({
-        success: false,
-        message: "Too many invalid attempts",
-      });
-    }
-
-    // 6. Compare plain OTP with hashed OTP stored in DB
-    const isOtpValid = await bcrypt.compare(otp, otpDocument.otpHash);
-
-    if (!isOtpValid) {
-      otpDocument.attempts += 1;
-      await otpDocument.save();
-
-      return res.status(400).json({
-        success: false,
-        message: "Invalid OTP",
-      });
-    }
-
-    // 7. Find existing user or create a new customer account (OTP login = register + login)
+    // 8. Find existing user or create a new customer account (OTP login = register + login)
     const userQuery =
       channel === "email" ? { email: contact } : { phoneNumber: contact };
 
@@ -163,7 +252,7 @@ export const verifyOtp = async (req, res) => {
       await user.save();
     }
 
-    // 8. Generate JWT token
+    // 9. Generate JWT token
     const token = jwt.sign(
       {
         userId: user._id,
@@ -175,7 +264,7 @@ export const verifyOtp = async (req, res) => {
       }
     );
 
-    // 9. Set JWT in httpOnly cookie (lax/secure tuned for local vs production)
+    // 10. Set JWT in httpOnly cookie (lax/secure tuned for local vs production)
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -183,10 +272,12 @@ export const verifyOtp = async (req, res) => {
       maxAge: 24 * 60 * 60 * 1000,
     });
 
-    // 10. Delete used OTP so it cannot be reused
-    await Otp.deleteMany({ contact });
+    // 11. Delete used email OTP so it cannot be reused (phone OTPs live on WALoops)
+    if (channel === "email") {
+      await Otp.deleteMany({ contact });
+    }
 
-    // 11. Send success response without exposing password
+    // 12. Send success response without exposing password
     return res.status(200).json({
       success: true,
       message: "Login successful",

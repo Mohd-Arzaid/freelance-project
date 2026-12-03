@@ -64,7 +64,7 @@ export default function LoginPage() {
       <div className="w-full max-w-lg">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
-            Welcome to Elite Nonveg
+            Welcome to Arzaid Elite Non Veg Project
           </h1>
           <p className="mt-2 text-sm text-neutral-500 sm:text-base">
             Login with your phone or email OTP
@@ -155,7 +155,9 @@ export default function LoginPage() {
           <input type="hidden" {...register("channel")} />
 
           <p className="text-xs text-neutral-500">
-            For development, check the backend terminal for the OTP.
+            {selectedChannel === "phone"
+              ? "OTP will arrive on WhatsApp. Make sure this number has WhatsApp."
+              : "OTP will be sent to your email address."}
           </p>
 
           <Button type="submit" fullWidth disabled={isSubmitting}>
