@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import LoginPage from "@/pages/LoginPage";
 import VerifyOtpPage from "@/pages/VerifyOtpPage";
 import AdminLoginPage from "@/pages/AdminLoginPage";
@@ -10,6 +10,7 @@ import ProtectedRoute from "@/routes/ProtectedRoute";
 import AdminRoute from "@/routes/AdminRoute";
 import RedirectIfAuthenticated from "@/routes/RedirectIfAuthenticated";
 import AuthBootstrap from "@/components/auth/AuthBootstrap";
+import RootRedirect from "@/components/auth/RootRedirect";
 
 export default function App() {
   return (
@@ -64,7 +65,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<RootRedirect />} />
       </Routes>
     </AuthBootstrap>
   );

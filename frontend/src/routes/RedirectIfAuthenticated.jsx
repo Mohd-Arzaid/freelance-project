@@ -16,7 +16,9 @@ export default function RedirectIfAuthenticated({ children }) {
   }
 
   if (user) {
-    return <Navigate to="/" replace />;
+    // Admin → panel; customer/rider → account home
+    const destination = user.role === "admin" ? "/admin" : "/";
+    return <Navigate to={destination} replace />;
   }
 
   return children;

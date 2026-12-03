@@ -1,8 +1,14 @@
+import Button from "@/components/ui/button";
+import AdminProfileSummary from "@/components/admin/AdminProfileSummary";
+import useLogout from "@/hooks/useLogout";
 import { useAuthStore } from "@/store/auth.store";
 
-// Thin admin landing — categories CRUD baad mein
+// Thin admin landing — profile summary + logout; categories CRUD baad mein
 export default function AdminHomePage() {
   const user = useAuthStore((state) => state.user);
+  const { handleLogout, isLoggingOut } = useLogout({
+    redirectTo: "/admin/login",
+  });
 
   return (
     <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10 sm:py-14">
@@ -12,20 +18,22 @@ export default function AdminHomePage() {
             Admin panel
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Welcome{user?.fullName ? `, ${user.fullName}` : ""}. Category
-            management UI next step mein aayegi.
+            Welcome{user?.fullName ? `, ${user.fullName}` : ""}. Manage the
+            store from here.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
-          <p className="text-sm text-muted-foreground">
-            You are signed in as{" "}
-            <span className="font-medium text-foreground">
-              {user?.email || "admin"}
-            </span>{" "}
-            ({user?.role}).
-          </p>
-        </div>
+        <AdminProfileSummary user={user} />
+
+        <Button
+          type="button"
+          variant="outline"
+          fullWidth
+          disabled={isLoggingOut}
+          onClick={handleLogout}
+        >
+          {isLoggingOut ? "Logging out..." : "Logout"}
+        </Button>
       </div>
     </section>
   );

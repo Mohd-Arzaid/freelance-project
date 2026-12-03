@@ -1,42 +1,13 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FiMapPin, FiUser } from "react-icons/fi";
-import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
-import { logout } from "@/api-services/auth.service";
+import useLogout from "@/hooks/useLogout";
 import { useAuthStore } from "@/store/auth.store";
 
 export default function HomePage() {
-  const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const clearUser = useAuthStore((state) => state.clearUser);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-
-    try {
-      const response = await logout();
-
-      clearUser();
-      toast.success(response?.message || "Logged out successfully");
-      navigate("/login", { replace: true });
-    } catch (error) {
-      console.error(
-        "LOGOUT API ERROR............",
-        error.response?.data || error.message,
-      );
-
-      toast.error(
-        error.response?.data?.message ||
-          error.message ||
-          "Failed to logout. Please try again.",
-      );
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
+  const { handleLogout, isLoggingOut } = useLogout({ redirectTo: "/login" });
 
   return (
     <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10 sm:py-14">
