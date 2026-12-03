@@ -1,13 +1,12 @@
-import express from "express";  
+import express from "express";
 import connectDb from "./config/db.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-const app = express(); 
+const app = express();
 
 import "dotenv/config";
 
 const PORT = process.env.PORT || 3000;
-
 
 // CORS middleware
 const corsOptions = {
@@ -29,4 +28,3 @@ app.listen(PORT, () => {
   connectDb();
   console.log(`Server is running on PORT ${PORT}`);
 });
-
