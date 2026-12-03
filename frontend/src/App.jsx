@@ -2,7 +2,9 @@ import { Route, Routes } from "react-router-dom";
 import LoginPage from "@/pages/LoginPage";
 import VerifyOtpPage from "@/pages/VerifyOtpPage";
 import AdminLoginPage from "@/pages/AdminLoginPage";
+import AdminDashboardLayout from "@/pages/AdminDashboardLayout";
 import AdminHomePage from "@/pages/AdminHomePage";
+import AdminCategoriesPage from "@/pages/AdminCategoriesPage";
 import HomePage from "@/pages/HomePage";
 import ProfilePage from "@/pages/ProfilePage";
 import AddressesPage from "@/pages/AddressesPage";
@@ -37,10 +39,13 @@ export default function App() {
           path="/admin"
           element={
             <AdminRoute>
-              <AdminHomePage />
+              <AdminDashboardLayout />
             </AdminRoute>
           }
-        />
+        >
+          <Route index element={<AdminHomePage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+        </Route>
         <Route
           path="/"
           element={

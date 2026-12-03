@@ -19,3 +19,10 @@ export const addressEndpoints = {
   UPDATE_ADDRESS_API: (id) => BASE_URL + `/addresses/${id}`,
   DELETE_ADDRESS_API: (id) => BASE_URL + `/addresses/${id}`,
 };
+
+export const categoryEndpoints = {
+  GET_ALL_CATEGORIES_API: BASE_URL + "/categories/all",
+  CREATE_CATEGORY_API: BASE_URL + "/categories",
+  UPDATE_CATEGORY_API: (id) => BASE_URL + `/categories/${id}`,
+  DEACTIVATE_CATEGORY_API: (id) => BASE_URL + `/categories/${id}/deactivate`,
+};

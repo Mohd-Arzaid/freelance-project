@@ -1,40 +1,39 @@
-import Button from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { FiGrid } from "react-icons/fi";
+
 import AdminProfileSummary from "@/components/admin/AdminProfileSummary";
-import useLogout from "@/hooks/useLogout";
 import { useAuthStore } from "@/store/auth.store";
 
-// Thin admin landing — profile summary + logout; categories CRUD baad mein
+// Admin overview — profile + categories shortcut (logout sidebar mein)
 export default function AdminHomePage() {
   const user = useAuthStore((state) => state.user);
-  const { handleLogout, isLoggingOut } = useLogout({
-    redirectTo: "/admin/login",
-  });
 
   return (
-    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10 sm:py-14">
-      <div className="w-full max-w-3xl space-y-6">
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-semibold text-foreground">Dashboard</h1>
+        <p className="mt-2 text-muted-foreground">
+          Welcome{user?.fullName ? `, ${user.fullName}` : ""}. Manage the store
+          from here.
+        </p>
+      </div>
+
+      <AdminProfileSummary user={user} />
+
+      <Link
+        to="/admin/categories"
+        className="flex items-center gap-4 rounded-2xl border border-border bg-background p-6 transition hover:border-primary"
+      >
+        <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <FiGrid size={24} />
+        </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Admin panel
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Welcome{user?.fullName ? `, ${user.fullName}` : ""}. Manage the
-            store from here.
+          <h2 className="text-lg font-semibold text-foreground">Categories</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Create and manage product categories for the store.
           </p>
         </div>
-
-        <AdminProfileSummary user={user} />
-
-        <Button
-          type="button"
-          variant="outline"
-          fullWidth
-          disabled={isLoggingOut}
-          onClick={handleLogout}
-        >
-          {isLoggingOut ? "Logging out..." : "Logout"}
-        </Button>
-      </div>
-    </section>
+      </Link>
+    </div>
   );
 }
