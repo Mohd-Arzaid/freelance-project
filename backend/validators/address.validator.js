@@ -70,7 +70,8 @@ export const updateAddressSchema = z
     fullName: addressFields.fullName.optional(),
     phoneNumber: addressFields.phoneNumber.optional(),
     street: addressFields.street.optional(),
-    landmark: addressFields.landmark,
+    // Keep "" so clients can clear landmark (emptyToUndefined would skip the update)
+    landmark: z.string().trim().max(120, "Landmark is too long").optional(),
     city: addressFields.city.optional(),
     state: addressFields.state.optional(),
     pincode: addressFields.pincode.optional(),

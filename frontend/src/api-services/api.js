@@ -10,3 +10,11 @@ export const profileEndpoints = {
   GET_MY_PROFILE_API: BASE_URL + "/profile/my-profile",
   UPDATE_PROFILE_API: BASE_URL + "/profile",
 };
+
+export const addressEndpoints = {
+  GET_ADDRESSES_API: BASE_URL + "/addresses",
+  CREATE_ADDRESS_API: BASE_URL + "/addresses",
+  GET_ADDRESS_BY_ID_API: (id) => BASE_URL + `/addresses/${id}`,
+  UPDATE_ADDRESS_API: (id) => BASE_URL + `/addresses/${id}`,
+  DELETE_ADDRESS_API: (id) => BASE_URL + `/addresses/${id}`,
+};

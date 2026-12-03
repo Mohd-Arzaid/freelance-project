@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiUser } from "react-icons/fi";
+import { FiMapPin, FiUser } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
@@ -46,7 +46,8 @@ export default function HomePage() {
             Your account
           </h1>
           <p className="mt-2 text-muted-foreground">
-            You are logged in. Manage your profile or sign out anytime.
+            You are logged in. Manage your profile, addresses, or sign out
+            anytime.
           </p>
         </div>
 
@@ -89,6 +90,30 @@ export default function HomePage() {
               <p className="mb-1 text-muted-foreground">Role</p>
               <p className="font-medium text-foreground">{user?.role || "—"}</p>
             </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <div className="mb-4 flex items-center gap-3 border-b border-border pb-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
+              <FiMapPin size={20} />
+            </span>
+            <h2 className="text-lg font-semibold text-foreground">
+              Saved addresses
+            </h2>
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            Add Home, Work, or Other delivery addresses and set a default for
+            checkout.
+          </p>
+
+          <div className="mt-5">
+            <Link to="/addresses" className="block">
+              <Button type="button" variant="outline" fullWidth>
+                Manage addresses
+              </Button>
+            </Link>
           </div>
         </div>
 
