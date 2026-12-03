@@ -3,6 +3,7 @@ const BASE_URL = import.meta.env.VITE_API_URL;
 export const authEndpoints = {
   SEND_OTP_API: BASE_URL + "/auth/send-otp",
   VERIFY_OTP_API: BASE_URL + "/auth/verify-otp",
+  ADMIN_LOGIN_API: BASE_URL + "/auth/admin/login",
   LOGOUT_API: BASE_URL + "/auth/logout",
 };
 

@@ -1,7 +1,8 @@
 import axios from "axios";
 import { authEndpoints } from "./api";
 
-const { SEND_OTP_API, VERIFY_OTP_API, LOGOUT_API } = authEndpoints;
+const { SEND_OTP_API, VERIFY_OTP_API, ADMIN_LOGIN_API, LOGOUT_API } =
+  authEndpoints;
 
 export const sendOtp = async (data) => {
   const response = await axios.post(SEND_OTP_API, data, {
@@ -26,6 +27,20 @@ export const verifyOtp = async (data) => {
 
   if (!response?.data?.success) {
     throw new Error(response?.data?.message || "Failed to verify OTP");
+  }
+
+  return response.data;
+};
+
+export const adminLogin = async (data) => {
+  const response = await axios.post(ADMIN_LOGIN_API, data, {
+    withCredentials: true,
+  });
+
+  console.log("ADMIN LOGIN API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to login as admin");
   }
 
   return response.data;
