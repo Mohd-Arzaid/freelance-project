@@ -6,13 +6,17 @@ import { Otp } from "../models/otp.model.js";
 import { User } from "../models/user.model.js";
 import mailSender from "../utils/mailSender.js";
 import {
+  formatUserResponse,
+  getCookieOptions,
+} from "../utils/user.helper.js";
+import {
   sendWhatsappOtp,
   verifyWhatsappOtp,
 } from "../utils/whatsappOtpSender.js";
 import {
   sendOtpSchema,
   verifyOtpSchema,
-} from "../validators/user.validator.js";
+} from "../validators/auth.validator.js";
 
 const OTP_EXPIRY_SECONDS = 300; // 5 minutes
 const MAX_OTP_ATTEMPTS = 5;
@@ -266,9 +270,7 @@ export const verifyOtp = async (req, res) => {
 
     // 10. Set JWT in httpOnly cookie (lax/secure tuned for local vs production)
     res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      ...getCookieOptions(),
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -281,18 +283,30 @@ export const verifyOtp = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      data: {
-        id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        role: user.role,
-        profile: user.profile,
-        isVerified: user.isVerified,
-      },
+      data: formatUserResponse(user),
     });
   } catch (error) {
     console.error("Verify OTP error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+export const logout = async (req, res) => {
+  try {
+    // 1. Clear the JWT cookie (options must match the ones used while setting it)
+    res.clearCookie("token", getCookieOptions());
+
+    // 2. Return successful logout response
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
 
     return res.status(500).json({
       success: false,

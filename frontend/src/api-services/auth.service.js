@@ -1,7 +1,7 @@
 import axios from "axios";
 import { authEndpoints } from "./api";
 
-const { SEND_OTP_API, VERIFY_OTP_API } = authEndpoints;
+const { SEND_OTP_API, VERIFY_OTP_API, LOGOUT_API } = authEndpoints;
 
 export const sendOtp = async (data) => {
   const response = await axios.post(SEND_OTP_API, data, {
@@ -26,6 +26,24 @@ export const verifyOtp = async (data) => {
 
   if (!response?.data?.success) {
     throw new Error(response?.data?.message || "Failed to verify OTP");
+  }
+
+  return response.data;
+};
+
+export const logout = async () => {
+  const response = await axios.post(
+    LOGOUT_API,
+    {},
+    {
+      withCredentials: true,
+    },
+  );
+
+  console.log("LOGOUT API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to logout");
   }
 
   return response.data;

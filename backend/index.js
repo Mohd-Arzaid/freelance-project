@@ -19,10 +19,12 @@ app.use(express.json());
 
 app.use(cookieParser());
 
-import userRoute from "./routes/user.route.js";
+import authRoute from "./routes/auth.route.js";
+import profileRoute from "./routes/profile.route.js";
 
 // API's
-app.use("/api/v1/user", userRoute);
+app.use("/api/v1/auth", authRoute);
+app.use("/api/v1/profile", profileRoute);
 
 app.listen(PORT, () => {
   connectDb();

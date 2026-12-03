@@ -1,15 +1,40 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+
 import Button from "@/components/ui/button";
+import { logout } from "@/api-services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
 
 export default function HomePage() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const clearUser = useAuthStore((state) => state.clearUser);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = () => {
-    clearUser();
-    navigate("/login", { replace: true });
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+
+    try {
+      const response = await logout();
+
+      clearUser();
+      toast.success(response?.message || "Logged out successfully");
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error(
+        "LOGOUT API ERROR............",
+        error.response?.data || error.message,
+      );
+
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to logout. Please try again.",
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (
@@ -43,9 +68,23 @@ export default function HomePage() {
           </p>
         </div>
 
-        <Button type="button" variant="outline" fullWidth onClick={handleLogout}>
-          Clear session
-        </Button>
+        <div className="space-y-3">
+          <Link to="/profile" className="block">
+            <Button type="button" fullWidth>
+              Edit profile
+            </Button>
+          </Link>
+
+          <Button
+            type="button"
+            variant="outline"
+            fullWidth
+            disabled={isLoggingOut}
+            onClick={handleLogout}
+          >
+            {isLoggingOut ? "Logging out..." : "Logout"}
+          </Button>
+        </div>
       </div>
     </section>
   );
