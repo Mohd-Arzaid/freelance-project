@@ -4,14 +4,29 @@ import VerifyOtpPage from "@/pages/VerifyOtpPage";
 import HomePage from "@/pages/HomePage";
 import ProfilePage from "@/pages/ProfilePage";
 import ProtectedRoute from "@/routes/ProtectedRoute";
+import RedirectIfAuthenticated from "@/routes/RedirectIfAuthenticated";
 import AuthBootstrap from "@/components/auth/AuthBootstrap";
 
 export default function App() {
   return (
     <AuthBootstrap>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/verify-otp" element={<VerifyOtpPage />} />
+        <Route
+          path="/login"
+          element={
+            <RedirectIfAuthenticated>
+              <LoginPage />
+            </RedirectIfAuthenticated>
+          }
+        />
+        <Route
+          path="/verify-otp"
+          element={
+            <RedirectIfAuthenticated>
+              <VerifyOtpPage />
+            </RedirectIfAuthenticated>
+          }
+        />
         <Route
           path="/"
           element={

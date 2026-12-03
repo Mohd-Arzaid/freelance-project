@@ -1,35 +1,18 @@
 import { useEffect } from "react";
-import { getMyProfile } from "@/api-services/profile.service";
 import { useAuthStore } from "@/store/auth.store";
 
 export default function AuthBootstrap({ children }) {
-  const setUser = useAuthStore((state) => state.setUser);
-  const clearUser = useAuthStore((state) => state.clearUser);
-  const setAuthLoading = useAuthStore((state) => state.setAuthLoading);
+  const initializeAuth = useAuthStore((state) => state.initializeAuth);
 
   useEffect(() => {
-    const hydrateSession = async () => {
-      try {
-        const response = await getMyProfile();
+    const controller = new AbortController();
 
-        if (response?.data) {
-          setUser(response.data);
-        } else {
-          clearUser();
-        }
-      } catch (error) {
-        console.error(
-          "GET MY PROFILE API ERROR............",
-          error.response?.data || error.message,
-        );
-        clearUser();
-      } finally {
-        setAuthLoading(false);
-      }
+    initializeAuth({ signal: controller.signal });
+
+    return () => {
+      controller.abort();
     };
-
-    hydrateSession();
-  }, [setUser, clearUser, setAuthLoading]);
+  }, [initializeAuth]);
 
   return children;
 }

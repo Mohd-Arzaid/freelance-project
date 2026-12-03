@@ -3,9 +3,10 @@ import { profileEndpoints } from "./api";
 
 const { GET_MY_PROFILE_API, UPDATE_PROFILE_API } = profileEndpoints;
 
-export const getMyProfile = async () => {
+export const getMyProfile = async ({ signal } = {}) => {
   const response = await axios.get(GET_MY_PROFILE_API, {
     withCredentials: true,
+    signal,
   });
 
   console.log("GET MY PROFILE API RESPONSE............", response);
