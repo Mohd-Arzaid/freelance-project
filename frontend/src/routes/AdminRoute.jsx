@@ -18,9 +18,9 @@ export default function AdminRoute({ children }) {
     return <Navigate to="/admin/login" replace />;
   }
 
-  // Customer / rider — / pe mat bhejo (ProtectedRoute se ping-pong)
+  // Customer / rider — public home pe bhejo (login trap avoid)
   if (user.role !== "admin") {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return children;

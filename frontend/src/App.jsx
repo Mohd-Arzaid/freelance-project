@@ -49,8 +49,10 @@ export default function App() {
               </RedirectIfAuthenticated>
             }
           />
+
+          <Route path="/" element={<HomePage />} />
+
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<HomePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/addresses" element={<AddressesPage />} />
           </Route>

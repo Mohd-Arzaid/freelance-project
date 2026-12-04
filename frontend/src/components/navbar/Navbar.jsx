@@ -6,8 +6,9 @@ import useLogout from "@/hooks/useLogout";
 import { useAuthStore } from "@/store/auth.store";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { href: "/", label: "Home" },
+const publicNavLinks = [{ href: "/", label: "Home" }];
+
+const accountNavLinks = [
   { href: "/profile", label: "Profile" },
   { href: "/addresses", label: "Addresses" },
 ];
@@ -16,9 +17,13 @@ export default function Navbar() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { handleLogout, isLoggingOut } = useLogout({ redirectTo: "/login" });
+  const { handleLogout, isLoggingOut } = useLogout({ redirectTo: "/" });
 
   const closeMenu = () => setIsMenuOpen(false);
+
+  const navLinks = user
+    ? [...publicNavLinks, ...accountNavLinks]
+    : publicNavLinks;
 
   const isActive = (href) =>
     href === "/"
@@ -30,7 +35,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-border bg-background">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          to={user ? "/" : "/login"}
+          to="/"
           onClick={closeMenu}
           className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
         >

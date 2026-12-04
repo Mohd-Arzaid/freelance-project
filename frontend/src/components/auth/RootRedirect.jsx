@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useAuthStore } from "@/store/auth.store";
 
-// Catch-all — role ke hisaab se sahi home pe bhejo (blind / mat)
+// Catch-all — role ke hisaab se sahi home pe bhejo
 export default function RootRedirect() {
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isAuthLoading);
@@ -18,9 +18,5 @@ export default function RootRedirect() {
     return <Navigate to="/admin" replace />;
   }
 
-  if (user) {
-    return <Navigate to="/" replace />;
-  }
-
-  return <Navigate to="/login" replace />;
+  return <Navigate to="/" replace />;
 }
