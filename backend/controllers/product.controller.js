@@ -5,13 +5,26 @@ import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 const PRODUCT_IMAGE_FOLDER = "freelance-project/products";
 
+// formatCategoryField -> populated category = { id, name, slug }, else keep ObjectId
+const formatCategoryField = (category) => {
+  if (category && typeof category === "object" && category._id) {
+    return {
+      id: category._id,
+      name: category.name,
+      slug: category.slug,
+    };
+  }
+
+  return category;
+};
+
 // formatProductResponse -> return the product in a formatted response
 const formatProductResponse = (product) => ({
   id: product._id,
   name: product.name,
   slug: product.slug,
   productCode: product.productCode ?? "",
-  category: product.category,
+  category: formatCategoryField(product.category),
   description: product.description,
   image: product.image,
   price: product.price,
@@ -133,6 +146,34 @@ export const createProduct = async (req, res) => {
         message: "Product slug or product code is already in use",
       });
     }
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// getAllProducts -> fetch all products for the admin panel table
+// includes active (shown in store) and inactive (hidden, so admin can turn them on again)
+export const getAllProducts = async (req, res) => {
+  try {
+    // 1. Load every product (active + inactive) and attach category name + slug
+    const products = await Product.find()
+      .populate("category", "name slug")
+      .sort({
+        sortOrder: 1,
+        name: 1,
+      });
+
+    // 2. Return the list in API response format (id instead of _id, etc.)
+    return res.status(200).json({
+      success: true,
+      message: "Products fetched successfully",
+      data: products.map(formatProductResponse),
+    });
+  } catch (error) {
+    console.error("Get all products error:", error);
 
     return res.status(500).json({
       success: false,
