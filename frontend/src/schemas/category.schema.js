@@ -5,7 +5,7 @@ const RESERVED_CATEGORY_SLUGS = new Set(["all", "admin"]);
 const emptyToUndefined = (value) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
 
-// Admin category form — matches backend create/update fields
+// Admin category form — image is File state (not URL string)
 export const categoryFormSchema = z.object({
   name: z
     .string()
@@ -26,10 +26,6 @@ export const categoryFormSchema = z.object({
   description: z.preprocess(
     emptyToUndefined,
     z.string().trim().max(500, "Description is too long").optional(),
-  ),
-  image: z.preprocess(
-    emptyToUndefined,
-    z.string().trim().max(500, "Image URL is too long").optional(),
   ),
   isActive: z.boolean(),
   sortOrder: z.coerce.number().int().min(0, "Sort order must be 0 or greater"),

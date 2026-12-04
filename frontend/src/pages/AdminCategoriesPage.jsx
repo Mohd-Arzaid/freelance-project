@@ -20,7 +20,6 @@ const getCreateDefaults = () => ({
   name: "",
   slug: "",
   description: "",
-  image: "",
   isActive: true,
   sortOrder: 0,
 });
@@ -29,7 +28,6 @@ const getEditDefaults = (category) => ({
   name: category.name || "",
   slug: category.slug || "",
   description: category.description || "",
-  image: category.image || "",
   isActive: Boolean(category.isActive),
   sortOrder: category.sortOrder ?? 0,
 });
@@ -40,12 +38,21 @@ const getApiErrorMessage = (error, fallback) =>
   error.message ||
   fallback;
 
+const revokeIfBlob = (url) => {
+  if (url?.startsWith("blob:")) {
+    URL.revokeObjectURL(url);
+  }
+};
+
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formMode, setFormMode] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [pendingId, setPendingId] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
+  const [clearImage, setClearImage] = useState(false);
 
   const {
     register,
@@ -61,6 +68,15 @@ export default function AdminCategoriesPage() {
 
   const isActiveChecked = watch("isActive");
 
+  const resetImageState = useCallback(() => {
+    setImagePreviewUrl((prev) => {
+      revokeIfBlob(prev);
+      return "";
+    });
+    setImageFile(null);
+    setClearImage(false);
+  }, []);
+
   const fetchCategories = useCallback(async () => {
     try {
       const response = await getAllCategories();
@@ -68,7 +84,7 @@ export default function AdminCategoriesPage() {
     } catch (error) {
       console.error(
         "GET ALL CATEGORIES API ERROR............",
-        error.response?.data || error.message,
+        error.response?.data || error.message
       );
       toast.error(getApiErrorMessage(error, "Failed to load categories."));
     } finally {
@@ -84,36 +100,74 @@ export default function AdminCategoriesPage() {
     setFormMode(null);
     setEditingId(null);
     reset(getCreateDefaults());
+    resetImageState();
   };
 
   const openCreateForm = () => {
     setFormMode("create");
     setEditingId(null);
     reset(getCreateDefaults());
+    resetImageState();
   };
 
   const openEditForm = (category) => {
     setFormMode("edit");
     setEditingId(category.id);
     reset(getEditDefaults(category));
+    resetImageState();
+    setImagePreviewUrl(category.image || "");
+    setClearImage(false);
+  };
+
+  const handleImageSelect = (file) => {
+    setImagePreviewUrl((prev) => {
+      revokeIfBlob(prev);
+      return URL.createObjectURL(file);
+    });
+    setImageFile(file);
+    setClearImage(false);
+  };
+
+  const handleImageClear = () => {
+    setImagePreviewUrl((prev) => {
+      revokeIfBlob(prev);
+      return "";
+    });
+    setImageFile(null);
+    // Edit pe existing Cloudinary URL clear karna hai
+    if (formMode === "edit") {
+      setClearImage(true);
+    }
+  };
+
+  const buildCategoryFormData = (data) => {
+    const formData = new FormData();
+    formData.append("name", data.name);
+    formData.append("slug", data.slug);
+    formData.append("description", data.description || "");
+    formData.append("isActive", String(data.isActive));
+    formData.append("sortOrder", String(data.sortOrder));
+
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
+
+    if (clearImage && !imageFile) {
+      formData.append("clearImage", "true");
+    }
+
+    return formData;
   };
 
   const handleSaveCategory = async (data) => {
-    const payload = {
-      name: data.name,
-      slug: data.slug,
-      description: data.description || "",
-      image: data.image || "",
-      isActive: data.isActive,
-      sortOrder: data.sortOrder,
-    };
+    const formData = buildCategoryFormData(data);
 
     try {
       if (formMode === "edit" && editingId) {
-        const response = await updateCategory(editingId, payload);
+        const response = await updateCategory(editingId, formData);
         toast.success(response?.message || "Category updated");
       } else {
-        const response = await createCategory(payload);
+        const response = await createCategory(formData);
         toast.success(response?.message || "Category created");
       }
 
@@ -122,7 +176,7 @@ export default function AdminCategoriesPage() {
     } catch (error) {
       console.error(
         "SAVE CATEGORY API ERROR............",
-        error.response?.data || error.message,
+        error.response?.data || error.message
       );
       toast.error(getApiErrorMessage(error, "Failed to save category."));
     }
@@ -130,7 +184,7 @@ export default function AdminCategoriesPage() {
 
   const handleDeactivate = async (category) => {
     const confirmed = window.confirm(
-      `Deactivate "${category.name}"? It will hide from the customer store.`,
+      `Deactivate "${category.name}"? It will hide from the customer store.`
     );
     if (!confirmed) return;
 
@@ -143,7 +197,7 @@ export default function AdminCategoriesPage() {
     } catch (error) {
       console.error(
         "DEACTIVATE CATEGORY API ERROR............",
-        error.response?.data || error.message,
+        error.response?.data || error.message
       );
       toast.error(getApiErrorMessage(error, "Failed to deactivate category."));
     } finally {
@@ -152,7 +206,7 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <section>
+    <section className="w-full min-w-0">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div>
           <h2 className="text-3xl font-semibold text-foreground">Categories</h2>
@@ -180,6 +234,9 @@ export default function AdminCategoriesPage() {
           isActiveChecked={isActiveChecked}
           setValue={setValue}
           formMode={formMode}
+          imagePreviewUrl={imagePreviewUrl}
+          onImageSelect={handleImageSelect}
+          onImageClear={handleImageClear}
           onCancel={closeForm}
           onSubmit={handleSubmit(handleSaveCategory)}
         />

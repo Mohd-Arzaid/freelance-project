@@ -11,6 +11,7 @@ import {
   isAuthenticated,
   isAdmin,
 } from "../middlewares/auth.middleware.js";
+import { singleImageUpload } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
@@ -18,27 +19,27 @@ const router = express.Router();
 // Login ki zaroorat nahi. Inactive categories yahan nahi aati.
 router.route("/").get(getActiveCategories);
 
-// Admin only — nayi category create karne ke liye.
-// Pehle isAuthenticated (login check), phir isAdmin (role check).
-router.route("/").post(isAuthenticated, isAdmin, createCategory);
+// Admin only — nayi category create (optional image via multipart).
+// Pehle auth, phir admin, phir multer image field.
+router
+  .route("/")
+  .post(isAuthenticated, isAdmin, singleImageUpload, createCategory);
 
 // Route order matters in Express.
 // Example: GET /all = admin ke liye saari categories (active + inactive)
 // GET /:slug = customer ke liye ek category uske slug se
 // /all ko /:slug se PEHLE register karna hai.
-// Agar /:slug pehle hoga, to /all ko Express "all" naam ka slug samajh lega
-// aur galat handler chalega.
 router.route("/all").get(isAuthenticated, isAdmin, getAllCategories);
 
 // Customer — ek category uske slug se lao (jaise /fresh-chicken).
-// Sirf active category milegi.
 router.route("/:slug").get(getCategoryBySlug);
 
-// Admin only — existing category update (name, slug, isActive, etc.).
-router.route("/:categoryId").patch(isAuthenticated, isAdmin, updateCategory);
+// Admin only — existing category update (optional new image / clearImage).
+router
+  .route("/:categoryId")
+  .patch(isAuthenticated, isAdmin, singleImageUpload, updateCategory);
 
 // Admin only — category delete nahi, hide karo (isActive = false).
-// Alag path isliye taaki normal update se confuse na ho.
 router
   .route("/:categoryId/deactivate")
   .patch(isAuthenticated, isAdmin, deactivateCategory);

@@ -2,9 +2,10 @@ import { FiGrid } from "react-icons/fi";
 
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import CategoryImageField from "@/components/admin/categories/CategoryImageField";
 import { cn } from "@/lib/utils";
 
-// Addresses-style form chrome + Fashion card tokens
+// Addresses-style form chrome + Fashion image tile (no URL input)
 export default function CategoryForm({
   register,
   errors,
@@ -12,6 +13,9 @@ export default function CategoryForm({
   isActiveChecked,
   setValue,
   formMode,
+  imagePreviewUrl,
+  onImageSelect,
+  onImageClear,
   onCancel,
   onSubmit,
 }) {
@@ -54,7 +58,7 @@ export default function CategoryForm({
             "mt-1 w-full rounded-lg border bg-background px-4 py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground",
             errors.description
               ? "border-destructive focus:border-destructive"
-              : "border-border focus:border-primary",
+              : "border-border focus:border-primary"
           )}
           {...register("description")}
         />
@@ -65,11 +69,10 @@ export default function CategoryForm({
         )}
       </div>
 
-      <Input
-        label="Image URL"
-        placeholder="https://..."
-        error={errors.image?.message}
-        {...register("image")}
+      <CategoryImageField
+        previewUrl={imagePreviewUrl}
+        onSelect={onImageSelect}
+        onClear={onImageClear}
       />
 
       <Input
@@ -96,8 +99,8 @@ export default function CategoryForm({
           {isSubmitting
             ? "Saving..."
             : formMode === "edit"
-              ? "Save changes"
-              : "Create category"}
+            ? "Save changes"
+            : "Create category"}
         </Button>
         <Button
           type="button"

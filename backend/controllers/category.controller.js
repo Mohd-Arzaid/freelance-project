@@ -4,6 +4,9 @@ import {
   createCategorySchema,
   updateCategorySchema,
 } from "../validators/category.validator.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+
+const CATEGORY_IMAGE_FOLDER = "freelance-project/categories";
 
 // Response clean bhejne ke liye helper.
 // Mongo ka _id frontend ko id naam se milta hai — baaki fields same.
@@ -166,18 +169,32 @@ export const createCategory = async (req, res) => {
       });
     }
 
-    // 3. DB mein category banao
-    // description / image empty ho to blank string save karo
+    // 3. Optional image → Cloudinary (folder: freelance-project/categories)
+    let imageUrl = "";
+
+    if (req.file) {
+      try {
+        imageUrl = await uploadToCloudinary(req.file, CATEGORY_IMAGE_FOLDER);
+      } catch (uploadError) {
+        console.error("Category image upload error:", uploadError);
+        return res.status(500).json({
+          success: false,
+          message: "Failed to upload category image. Please try again.",
+        });
+      }
+    }
+
+    // 4. DB mein category banao
     const category = await Category.create({
       name: data.name,
       slug: data.slug,
       description: data.description ?? "",
-      image: data.image ?? "",
+      image: imageUrl,
       isActive: data.isActive,
       sortOrder: data.sortOrder,
     });
 
-    // 4. Nayi category return karo
+    // 5. Nayi category return karo
     return res.status(201).json({
       success: true,
       message: "Category created successfully",
@@ -261,17 +278,33 @@ export const updateCategory = async (req, res) => {
     }
 
     // 5. Sirf wahi fields update karo jo request mein aayi hain
-    // undefined skip — isliye partial update possible hai
     if (data.name !== undefined) category.name = data.name;
     if (data.slug !== undefined) category.slug = data.slug;
     if (data.description !== undefined) category.description = data.description;
-    if (data.image !== undefined) category.image = data.image;
     if (data.isActive !== undefined) category.isActive = data.isActive;
     if (data.sortOrder !== undefined) category.sortOrder = data.sortOrder;
 
+    // 6. Image: naya file → replace; clearImage → ""; warna pehle wali URL
+    if (req.file) {
+      try {
+        category.image = await uploadToCloudinary(
+          req.file,
+          CATEGORY_IMAGE_FOLDER,
+        );
+      } catch (uploadError) {
+        console.error("Category image upload error:", uploadError);
+        return res.status(500).json({
+          success: false,
+          message: "Failed to upload category image. Please try again.",
+        });
+      }
+    } else if (req.body.clearImage === "true") {
+      category.image = "";
+    }
+
     await category.save();
 
-    // 6. Updated category return karo
+    // 7. Updated category return karo
     return res.status(200).json({
       success: true,
       message: "Category updated successfully",

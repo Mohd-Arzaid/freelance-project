@@ -22,8 +22,9 @@ export const getAllCategories = async () => {
   return response.data;
 };
 
-export const createCategory = async (data) => {
-  const response = await axios.post(CREATE_CATEGORY_API, data, {
+// FormData multipart — do not set Content-Type (browser sets boundary)
+export const createCategory = async (formData) => {
+  const response = await axios.post(CREATE_CATEGORY_API, formData, {
     withCredentials: true,
   });
 
@@ -36,10 +37,14 @@ export const createCategory = async (data) => {
   return response.data;
 };
 
-export const updateCategory = async (categoryId, data) => {
-  const response = await axios.patch(UPDATE_CATEGORY_API(categoryId), data, {
-    withCredentials: true,
-  });
+export const updateCategory = async (categoryId, formData) => {
+  const response = await axios.patch(
+    UPDATE_CATEGORY_API(categoryId),
+    formData,
+    {
+      withCredentials: true,
+    },
+  );
 
   console.log("UPDATE CATEGORY API RESPONSE............", response);
 
