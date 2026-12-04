@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const publicNavLinks = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Products" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const accountNavLinks = [

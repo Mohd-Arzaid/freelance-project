@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { FiMapPin, FiUser } from "react-icons/fi";
 
 import Button from "@/components/ui/button";
 import SectionHeader from "@/components/ui/section-header";
 import { getActiveCategories } from "@/api-services/category.service";
-import useLogout from "@/hooks/useLogout";
-import { useAuthStore } from "@/store/auth.store";
 
 // Static fallback — same seeded slugs + local images if API fails
 const FALLBACK_CATEGORIES = [
@@ -34,9 +31,6 @@ const getApiErrorMessage = (error, fallback) =>
   fallback;
 
 export default function HomePage() {
-  const user = useAuthStore((state) => state.user);
-  const { handleLogout, isLoggingOut } = useLogout({ redirectTo: "/" });
-
   const [categories, setCategories] = useState([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
 
@@ -179,67 +173,6 @@ export default function HomePage() {
                 </Link>
               ))}
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* Account strip */}
-      <section className="border-t border-border bg-surface/60 py-16">
-        <SectionHeader
-          title="Your details"
-          subTitle="Keep profile and delivery addresses ready for checkout."
-        />
-
-        <div className="mx-auto grid max-w-3xl gap-4 py-6 sm:grid-cols-2">
-          <Link
-            to={user ? "/profile" : "/login"}
-            className="flex items-center gap-4 rounded-3xl border border-border bg-card p-6 transition hover:border-primary"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-primary">
-              <FiUser size={20} />
-            </span>
-            <div>
-              <p className="font-semibold text-foreground">
-                {user?.fullName || "Complete profile"}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Name, email &amp; phone
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            to={user ? "/addresses" : "/login"}
-            className="flex items-center gap-4 rounded-3xl border border-border bg-card p-6 transition hover:border-primary"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-primary">
-              <FiMapPin size={20} />
-            </span>
-            <div>
-              <p className="font-semibold text-foreground">
-                Delivery addresses
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Home, Work &amp; default
-              </p>
-            </div>
-          </Link>
-        </div>
-
-        <div className="mx-auto mt-8 flex max-w-3xl justify-center">
-          {user ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isLoggingOut}
-              onClick={handleLogout}
-            >
-              {isLoggingOut ? "Signing out..." : "Sign out"}
-            </Button>
-          ) : (
-            <Link to="/login">
-              <Button type="button">Sign in</Button>
-            </Link>
           )}
         </div>
       </section>
