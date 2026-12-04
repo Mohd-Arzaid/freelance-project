@@ -19,7 +19,7 @@ export default function CategoryFilters({
   };
 
   return (
-    <aside className="w-full sm:min-w-60 sm:max-w-60">
+    <aside className="w-full sm:sticky sm:top-24 sm:h-fit sm:min-w-60 sm:max-w-60 sm:shrink-0">
       <button
         type="button"
         onClick={() => setShowFilter((prev) => !prev)}

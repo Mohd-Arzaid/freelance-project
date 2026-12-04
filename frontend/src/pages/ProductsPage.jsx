@@ -252,7 +252,7 @@ export default function ProductsPage() {
       : `Showing ${productCount} products`;
 
   return (
-    <div className="my-10 flex flex-col gap-5 sm:flex-row">
+    <div className="my-10 flex flex-col items-start gap-5 sm:flex-row">
       <CategoryFilters
         categories={categories}
         selectedSlug={selectedSlug}
@@ -265,7 +265,7 @@ export default function ProductsPage() {
         />
       </CategoryFilters>
 
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-primary sm:text-2xl">
             Products
