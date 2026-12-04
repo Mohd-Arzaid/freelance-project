@@ -10,8 +10,13 @@ const {
   DEACTIVATE_PRODUCT_API,
 } = productEndpoints;
 
-// Optional filters -> backend ?category= and/or ?search=
-export const getActiveProducts = async ({ category, search } = {}) => {
+// Optional filters -> ?category= ?search= ?minPrice= ?maxPrice=
+export const getActiveProducts = async ({
+  category,
+  search,
+  minPrice,
+  maxPrice,
+} = {}) => {
   const params = {};
 
   if (category) {
@@ -20,6 +25,15 @@ export const getActiveProducts = async ({ category, search } = {}) => {
 
   if (search) {
     params.search = search;
+  }
+
+  // 0 is a valid bound — only skip null/undefined/""
+  if (minPrice !== null && minPrice !== undefined && minPrice !== "") {
+    params.minPrice = minPrice;
+  }
+
+  if (maxPrice !== null && maxPrice !== undefined && maxPrice !== "") {
+    params.maxPrice = maxPrice;
   }
 
   const response = await axios.get(GET_ACTIVE_PRODUCTS_API, {

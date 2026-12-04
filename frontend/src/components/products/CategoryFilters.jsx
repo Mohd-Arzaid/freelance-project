@@ -3,11 +3,12 @@ import { RiArrowRightDoubleFill } from "react-icons/ri";
 
 import { cn } from "@/lib/utils";
 
-// CATEGORIES sidebar — single select via radio
+// FILTERS aside — CATEGORIES box + optional children (e.g. PriceFilters)
 export default function CategoryFilters({
   categories = [],
   selectedSlug = "",
   onSelect,
+  children,
 }) {
   const [showFilter, setShowFilter] = useState(false);
 
@@ -66,6 +67,9 @@ export default function CategoryFilters({
             ))}
           </div>
         </div>
+
+        {/* Extra filter blocks (price, etc.) share the same mobile collapse */}
+        {children}
       </div>
     </aside>
   );

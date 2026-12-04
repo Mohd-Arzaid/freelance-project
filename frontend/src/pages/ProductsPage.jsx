@@ -3,10 +3,15 @@ import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import CategoryFilters from "@/components/products/CategoryFilters";
+import PriceFilters from "@/components/products/PriceFilters";
 import ProductCard from "@/components/products/ProductCard";
 import ProductSearchBar from "@/components/products/ProductSearchBar";
 import { getActiveCategories } from "@/api-services/category.service";
 import { getActiveProducts } from "@/api-services/product.service";
+import {
+  buildProductParams,
+  parsePriceParam,
+} from "@/lib/product-query-params";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -16,37 +21,58 @@ const getApiErrorMessage = (error, fallback) =>
   error.message ||
   fallback;
 
-// Build next URL params — keep category + search together
-const buildProductParams = ({ category, search }) => {
-  const next = {};
-
-  if (category) {
-    next.category = category;
-  }
-
-  if (search) {
-    next.search = search;
-  }
-
-  return next;
-};
-
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // ----- URL = source of truth for all product filters -----
   const selectedSlug = searchParams.get("category")?.trim() || "";
   const searchFromUrl = searchParams.get("search")?.trim() || "";
+
+  // Safe parse: junk / negative URL values -> null (All prices)
+  const minPriceFromUrl = parsePriceParam(searchParams.get("minPrice"));
+  const maxPriceFromUrl = parsePriceParam(searchParams.get("maxPrice"));
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Local search input (debounced into URL) — typing feels instant
   const [searchInput, setSearchInput] = useState(searchFromUrl);
 
-  // Keep local input in sync when URL search changes (e.g. clear / back)
+  // Snapshot of current filters for setSearchParams helpers
+  const currentFilters = {
+    category: selectedSlug,
+    search: searchFromUrl,
+    minPrice: minPriceFromUrl,
+    maxPrice: maxPriceFromUrl,
+  };
+
+  // Edge case: URL has min > max (hand-edited / stale) -> clear price + toast once
+  useEffect(() => {
+    if (
+      minPriceFromUrl !== null &&
+      maxPriceFromUrl !== null &&
+      minPriceFromUrl > maxPriceFromUrl
+    ) {
+      toast.error("minPrice cannot be greater than maxPrice");
+      setSearchParams(
+        buildProductParams({
+          ...currentFilters,
+          minPrice: null,
+          maxPrice: null,
+        }),
+      );
+    }
+    // intentionally only when bounds are invalid
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- currentFilters object would retrigger every render
+  }, [minPriceFromUrl, maxPriceFromUrl, setSearchParams]);
+
+  // Keep local search box synced when URL search changes (clear / back / link)
   useEffect(() => {
     setSearchInput(searchFromUrl);
   }, [searchFromUrl]);
 
-  // Debounce: write search text into the URL
+  // Debounce search typing -> URL (?search=), preserve category + price
   useEffect(() => {
     const trimmed = searchInput.trim();
 
@@ -57,16 +83,25 @@ export default function ProductsPage() {
     const timer = setTimeout(() => {
       setSearchParams(
         buildProductParams({
-          category: selectedSlug,
+          ...currentFilters,
           search: trimmed,
-        })
+        }),
       );
     }, SEARCH_DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [searchInput, searchFromUrl, selectedSlug, setSearchParams]);
+    // currentFilters fields listed explicitly for stable deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    searchInput,
+    searchFromUrl,
+    selectedSlug,
+    minPriceFromUrl,
+    maxPriceFromUrl,
+    setSearchParams,
+  ]);
 
-  // Load active categories once for the sidebar
+  // Load categories once (sidebar)
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -75,7 +110,7 @@ export default function ProductsPage() {
       } catch (error) {
         console.error(
           "GET ACTIVE CATEGORIES API ERROR............",
-          error.response?.data || error.message
+          error.response?.data || error.message,
         );
         toast.error(getApiErrorMessage(error, "Failed to load categories."));
       }
@@ -84,31 +119,51 @@ export default function ProductsPage() {
     loadCategories();
   }, []);
 
-  // Fetch whenever category or search in the URL changes
+  // Server fetch whenever any URL filter changes
   const fetchProducts = useCallback(
-    async (categorySlug, searchQuery) => {
+    async ({ category, search, minPrice, maxPrice }) => {
       setIsLoading(true);
 
       try {
         const response = await getActiveProducts({
-          category: categorySlug || undefined,
-          search: searchQuery || undefined,
+          category: category || undefined,
+          search: search || undefined,
+          minPrice: minPrice ?? undefined,
+          maxPrice: maxPrice ?? undefined,
         });
         setProducts(response?.data || []);
       } catch (error) {
         console.error(
           "GET ACTIVE PRODUCTS API ERROR............",
-          error.response?.data || error.message
+          error.response?.data || error.message,
         );
 
-        // Bad / unknown category -> drop category, keep search if any
-        if (error.response?.status === 404 && categorySlug) {
+        // Unknown category -> drop category, keep search + price
+        if (error.response?.status === 404 && category) {
           toast.error(getApiErrorMessage(error, "Category not found."));
           setSearchParams(
             buildProductParams({
               category: "",
-              search: searchQuery,
-            })
+              search,
+              minPrice,
+              maxPrice,
+            }),
+          );
+          return;
+        }
+
+        // Invalid price range from API -> clear price, keep other filters
+        if (error.response?.status === 400) {
+          toast.error(
+            getApiErrorMessage(error, "Invalid price range. Filters cleared."),
+          );
+          setSearchParams(
+            buildProductParams({
+              category,
+              search,
+              minPrice: null,
+              maxPrice: null,
+            }),
           );
           return;
         }
@@ -119,43 +174,76 @@ export default function ProductsPage() {
         setIsLoading(false);
       }
     },
-    [setSearchParams]
+    [setSearchParams],
   );
 
   useEffect(() => {
-    fetchProducts(selectedSlug, searchFromUrl);
-  }, [selectedSlug, searchFromUrl, fetchProducts]);
+    // Skip fetch while we are about to rewrite an invalid min>max URL
+    if (
+      minPriceFromUrl !== null &&
+      maxPriceFromUrl !== null &&
+      minPriceFromUrl > maxPriceFromUrl
+    ) {
+      return;
+    }
 
+    fetchProducts({
+      category: selectedSlug,
+      search: searchFromUrl,
+      minPrice: minPriceFromUrl,
+      maxPrice: maxPriceFromUrl,
+    });
+  }, [
+    selectedSlug,
+    searchFromUrl,
+    minPriceFromUrl,
+    maxPriceFromUrl,
+    fetchProducts,
+  ]);
+
+  // Category radio — preserve search + price
   const handleSelectCategory = (slug) => {
     setSearchParams(
       buildProductParams({
+        ...currentFilters,
         category: slug,
-        search: searchFromUrl,
-      })
+      }),
     );
   };
 
+  // Price chip — preserve category + search
+  const handleSelectPrice = ({ minPrice, maxPrice }) => {
+    setSearchParams(
+      buildProductParams({
+        ...currentFilters,
+        minPrice,
+        maxPrice,
+      }),
+    );
+  };
+
+  // Clear search immediately (no debounce wait)
   const handleClearSearch = () => {
     setSearchInput("");
     setSearchParams(
       buildProductParams({
-        category: selectedSlug,
+        ...currentFilters,
         search: "",
-      })
+      }),
     );
   };
 
   const emptyTitle = searchFromUrl
     ? "No products match your search"
-    : selectedSlug
-    ? "No products in this category"
-    : "No products available right now";
+    : selectedSlug || minPriceFromUrl !== null || maxPriceFromUrl !== null
+      ? "No products match these filters"
+      : "No products available right now";
 
   const emptySubtitle = searchFromUrl
     ? "Try a different keyword or clear search."
-    : selectedSlug
-    ? "Try another category or view all products."
-    : "Check back soon — fresh items are added regularly.";
+    : selectedSlug || minPriceFromUrl !== null || maxPriceFromUrl !== null
+      ? "Try another category or price range."
+      : "Check back soon — fresh items are added regularly.";
 
   const productCount = products.length;
   const countLabel =
@@ -169,7 +257,13 @@ export default function ProductsPage() {
         categories={categories}
         selectedSlug={selectedSlug}
         onSelect={handleSelectCategory}
-      />
+      >
+        <PriceFilters
+          selectedMinPrice={minPriceFromUrl}
+          selectedMaxPrice={maxPriceFromUrl}
+          onSelect={handleSelectPrice}
+        />
+      </CategoryFilters>
 
       <div className="flex-1">
         <div className="mb-4 flex items-center justify-between">
@@ -200,9 +294,7 @@ export default function ProductsPage() {
             <h3 className="text-lg font-semibold text-foreground">
               {emptyTitle}
             </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {emptySubtitle}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{emptySubtitle}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
