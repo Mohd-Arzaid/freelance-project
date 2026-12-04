@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiMail, FiPhone } from "react-icons/fi";
 import toast from "react-hot-toast";
 
@@ -25,7 +25,7 @@ export default function LoginPage() {
     resolver: zodResolver(sendOtpSchema),
     defaultValues: {
       contact: "",
-      channel: "phone",
+      channel: "email",
     },
   });
 
@@ -60,14 +60,12 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-16">
+    <section className="flex min-h-[70vh] items-center justify-center py-16">
       <div className="w-full max-w-md">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-foreground">
-            Welcome Back
-          </h1>
+          <h1 className="text-3xl font-bold text-foreground">Welcome Back</h1>
           <p className="mt-3 text-muted-foreground">
-            Login with your phone or email OTP to continue.
+            Sign in with phone or email OTP to continue shopping.
           </p>
         </div>
 
@@ -76,43 +74,14 @@ export default function LoginPage() {
           className="mt-8 space-y-5"
         >
           <div className="space-y-2">
-            <p className="text-sm font-medium text-foreground">Login with</p>
-
             <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  setValue("channel", "phone", { shouldValidate: true })
-                }
-                className={cn(
-                  "flex items-center gap-3 rounded-xl border p-4 text-left transition-colors",
-                  selectedChannel === "phone"
-                    ? "border-primary bg-surface"
-                    : "border-border hover:border-primary/40",
-                )}
-              >
-                <span
-                  className={cn(
-                    "inline-flex h-10 w-10 items-center justify-center rounded-full",
-                    selectedChannel === "phone"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-surface text-primary",
-                  )}
-                >
-                  <FiPhone size={18} />
-                </span>
-                <span className="text-sm font-medium text-foreground">
-                  Phone
-                </span>
-              </button>
-
               <button
                 type="button"
                 onClick={() =>
                   setValue("channel", "email", { shouldValidate: true })
                 }
                 className={cn(
-                  "flex items-center gap-3 rounded-xl border p-4 text-left transition-colors",
+                  "flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors",
                   selectedChannel === "email"
                     ? "border-primary bg-surface"
                     : "border-border hover:border-primary/40",
@@ -130,6 +99,33 @@ export default function LoginPage() {
                 </span>
                 <span className="text-sm font-medium text-foreground">
                   Email
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setValue("channel", "phone", { shouldValidate: true })
+                }
+                className={cn(
+                  "flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors",
+                  selectedChannel === "phone"
+                    ? "border-primary bg-surface"
+                    : "border-border hover:border-primary/40",
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-flex h-10 w-10 items-center justify-center rounded-full",
+                    selectedChannel === "phone"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-surface text-primary",
+                  )}
+                >
+                  <FiPhone size={18} />
+                </span>
+                <span className="text-sm font-medium text-foreground">
+                  Phone
                 </span>
               </button>
             </div>
@@ -152,9 +148,9 @@ export default function LoginPage() {
 
           <input type="hidden" {...register("channel")} />
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm leading-5 text-muted-foreground">
             {selectedChannel === "phone"
-              ? "OTP will arrive on WhatsApp. Make sure this number has WhatsApp."
+              ? "OTP will be sent to your WhatsApp. Make sure this number has WhatsApp."
               : "OTP will be sent to your email address."}
           </p>
 
@@ -162,6 +158,16 @@ export default function LoginPage() {
             {isSubmitting ? "Sending OTP..." : "Send OTP"}
           </Button>
         </form>
+
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          Admin access?{" "}
+          <Link
+            to="/admin/login"
+            className="font-semibold text-foreground hover:underline"
+          >
+            Sign in here
+          </Link>
+        </p>
       </div>
     </section>
   );

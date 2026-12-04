@@ -75,7 +75,7 @@ export default function VerifyOtpPage() {
   }
 
   return (
-    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-16">
+    <section className="flex min-h-[70vh] items-center justify-center py-16">
       <div className="w-full max-w-md">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-foreground">Verify OTP</h1>
@@ -101,19 +101,21 @@ export default function VerifyOtpPage() {
             {...register("otp")}
           />
 
-          <p className="text-xs text-muted-foreground">
-            For development, copy the OTP from the backend terminal if needed.
-          </p>
+          {import.meta.env.DEV ? (
+            <p className="text-xs text-muted-foreground">
+              For development, copy the OTP from the backend terminal if needed.
+            </p>
+          ) : null}
 
           <Button type="submit" fullWidth disabled={isSubmitting}>
-            {isSubmitting ? "Verifying..." : "Verify & Login"}
+            {isSubmitting ? "Verifying..." : "Verify & continue"}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
             Wrong number or email?{" "}
             <Link
               to="/login"
-              className="font-semibold text-primary hover:underline"
+              className="font-semibold text-foreground hover:underline"
             >
               Go back
             </Link>

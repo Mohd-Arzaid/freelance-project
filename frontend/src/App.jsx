@@ -5,6 +5,7 @@ import AdminLoginPage from "@/pages/AdminLoginPage";
 import AdminDashboardLayout from "@/pages/AdminDashboardLayout";
 import AdminHomePage from "@/pages/AdminHomePage";
 import AdminCategoriesPage from "@/pages/AdminCategoriesPage";
+import FrontendLayout from "@/pages/FrontendLayout";
 import HomePage from "@/pages/HomePage";
 import ProfilePage from "@/pages/ProfilePage";
 import AddressesPage from "@/pages/AddressesPage";
@@ -18,22 +19,6 @@ export default function App() {
   return (
     <AuthBootstrap>
       <Routes>
-        <Route
-          path="/login"
-          element={
-            <RedirectIfAuthenticated>
-              <LoginPage />
-            </RedirectIfAuthenticated>
-          }
-        />
-        <Route
-          path="/verify-otp"
-          element={
-            <RedirectIfAuthenticated>
-              <VerifyOtpPage />
-            </RedirectIfAuthenticated>
-          }
-        />
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route
           path="/admin"
@@ -46,30 +31,31 @@ export default function App() {
           <Route index element={<AdminHomePage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
         </Route>
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <HomePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/addresses"
-          element={
-            <ProtectedRoute>
-              <AddressesPage />
-            </ProtectedRoute>
-          }
-        />
+
+        <Route element={<FrontendLayout />}>
+          <Route
+            path="/login"
+            element={
+              <RedirectIfAuthenticated>
+                <LoginPage />
+              </RedirectIfAuthenticated>
+            }
+          />
+          <Route
+            path="/verify-otp"
+            element={
+              <RedirectIfAuthenticated>
+                <VerifyOtpPage />
+              </RedirectIfAuthenticated>
+            }
+          />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/addresses" element={<AddressesPage />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<RootRedirect />} />
       </Routes>
     </AuthBootstrap>

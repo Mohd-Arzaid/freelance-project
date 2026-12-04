@@ -66,27 +66,26 @@ export default function ProfilePage() {
   };
 
   return (
-    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10 sm:py-14">
-      <div className="w-full max-w-3xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Edit profile
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Complete your name, email, and phone number.
-          </p>
-        </div>
+    <section className="mx-auto w-full max-w-3xl py-12 sm:py-16">
+      <div className="mb-10 text-center sm:text-left">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Your details
+        </h1>
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
+          Keep your name, email, and phone up to date for delivery.
+        </p>
+      </div>
 
-        <form onSubmit={handleSubmit(handleUpdateProfile)} className="space-y-6">
-          <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
-            <div className="mb-6 flex items-center gap-3 border-b border-border pb-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
-                <FiUser size={20} />
-              </span>
-              <h2 className="text-lg font-semibold text-foreground">
-                Personal Information
-              </h2>
-            </div>
+      <form onSubmit={handleSubmit(handleUpdateProfile)} className="space-y-6">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <div className="mb-6 flex items-center gap-3 border-b border-border pb-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
+              <FiUser size={20} />
+            </span>
+            <h2 className="text-lg font-semibold text-foreground">
+              Personal information
+            </h2>
+          </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -118,20 +117,19 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Link
-              to="/"
-              className="inline-flex h-12 items-center justify-center px-4 text-sm font-semibold text-primary hover:underline"
-            >
-              Back to account
-            </Link>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Link
+            to="/"
+            className="inline-flex h-12 items-center justify-center px-4 text-sm font-semibold text-foreground hover:underline"
+          >
+            Back to home
+          </Link>
 
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save profile"}
-            </Button>
-          </div>
-        </form>
-      </div>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Saving..." : "Save details"}
+          </Button>
+        </div>
+      </form>
     </section>
   );
 }

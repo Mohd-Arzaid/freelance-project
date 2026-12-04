@@ -199,31 +199,30 @@ export default function AddressesPage() {
   };
 
   return (
-    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-10 sm:py-14">
-      <div className="w-full max-w-3xl space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Saved addresses
-            </h1>
-            <p className="mt-2 text-muted-foreground">
-              Add delivery addresses and choose a default for checkout.
-            </p>
-          </div>
-
-          {formMode === null && (
-            <Button type="button" onClick={openCreateForm}>
-              Add address
-            </Button>
-          )}
+    <section className="mx-auto w-full max-w-3xl space-y-6 py-12 sm:py-16">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            Delivery addresses
+          </h1>
+          <p className="mt-3 text-base leading-7 text-muted-foreground">
+            Add Home, Work, or Other and set a default for checkout.
+          </p>
         </div>
+
+        {formMode === null && (
+          <Button type="button" onClick={openCreateForm}>
+            Add address
+          </Button>
+        )}
+      </div>
 
         {formMode && (
           <form
             onSubmit={handleSubmit(handleSaveAddress)}
             className="space-y-6"
           >
-            <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
               <div className="mb-6 flex items-center gap-3 border-b border-border pb-5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
                   <FiMapPin size={20} />
@@ -362,8 +361,8 @@ export default function AddressesPage() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading addresses...</p>
         ) : addresses.length === 0 && formMode === null ? (
-          <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
-            <p className="text-muted-foreground">No saved addresses yet.</p>
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+            <p className="text-muted-foreground">No delivery addresses yet.</p>
             <div className="mt-4">
               <Button type="button" onClick={openCreateForm}>
                 Add address
@@ -375,7 +374,7 @@ export default function AddressesPage() {
             {addresses.map((address) => (
               <div
                 key={address.id}
-                className="rounded-2xl border border-border bg-card p-5 sm:p-7"
+                className="rounded-3xl border border-border bg-card p-6 sm:p-8"
               >
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   <h2 className="text-lg font-semibold text-foreground">
@@ -444,14 +443,13 @@ export default function AddressesPage() {
           </div>
         )}
 
-        <div className="flex justify-start">
-          <Link
-            to="/"
-            className="inline-flex h-12 items-center justify-center px-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Back to account
-          </Link>
-        </div>
+      <div className="flex justify-start">
+        <Link
+          to="/"
+          className="inline-flex h-12 items-center justify-center px-1 text-sm font-semibold text-foreground hover:underline"
+        >
+          Back to home
+        </Link>
       </div>
 
       <ConfirmModal
