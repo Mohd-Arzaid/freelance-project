@@ -29,4 +29,5 @@ export const categoryEndpoints = {
 
 export const productEndpoints = {
   GET_ALL_PRODUCTS_API: BASE_URL + "/products/all",
+  CREATE_PRODUCT_API: BASE_URL + "/products",
 };

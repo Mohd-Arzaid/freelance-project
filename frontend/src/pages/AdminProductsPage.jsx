@@ -9,7 +9,10 @@ import ProductsEmpty from "@/components/admin/products/ProductsEmpty";
 import ProductsTable from "@/components/admin/products/ProductsTable";
 import ProductForm from "@/components/admin/products/ProductForm";
 import { productFormSchema } from "@/schemas/product.schema";
-import { getAllProducts } from "@/api-services/product.service";
+import {
+  getAllProducts,
+  createProduct,
+} from "@/api-services/product.service";
 import { getAllCategories } from "@/api-services/category.service";
 
 const getCreateDefaults = () => ({
@@ -134,11 +137,50 @@ export default function AdminProductsPage() {
     setImageFile(null);
   };
 
-  // UI-only for now — no createProduct API call
-  const handleSaveProduct = async (_data) => {
-    void imageFile;
-    toast.success("Product form ready (not saved yet)");
-    closeForm();
+  const buildProductFormData = (data) => {
+    const formData = new FormData();
+
+    formData.append("name", data.name);
+    formData.append("slug", data.slug);
+    formData.append("category", data.category);
+    formData.append("description", data.description || "");
+    formData.append("price", String(data.price));
+    formData.append("maxRetailPrice", String(data.maxRetailPrice));
+    formData.append("netWeight", String(data.netWeight));
+    formData.append("unit", data.unit);
+    formData.append("stock", String(data.stock));
+    formData.append("lowStockThreshold", String(data.lowStockThreshold));
+    formData.append("sortOrder", String(data.sortOrder));
+    formData.append("cuttingOptions", JSON.stringify(data.cuttingOptions || []));
+    formData.append("isPrebook", String(data.isPrebook));
+    formData.append("isActive", String(data.isActive));
+
+    if (data.productCode) {
+      formData.append("productCode", data.productCode);
+    }
+
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
+
+    return formData;
+  };
+
+  const handleSaveProduct = async (data) => {
+    const formData = buildProductFormData(data);
+
+    try {
+      const response = await createProduct(formData);
+      toast.success(response?.message || "Product created");
+      closeForm();
+      await fetchProducts();
+    } catch (error) {
+      console.error(
+        "SAVE PRODUCT API ERROR............",
+        error.response?.data || error.message,
+      );
+      toast.error(getApiErrorMessage(error, "Failed to save product."));
+    }
   };
 
   return (
