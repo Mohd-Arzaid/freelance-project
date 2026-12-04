@@ -45,22 +45,22 @@ export default function HomePage() {
             </p>
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start">
+              <Link to="/products">
+                <Button
+                  type="button"
+                  className="h-auto w-full px-8 py-4 font-semibold sm:w-auto"
+                >
+                  Shop products
+                </Button>
+              </Link>
               <Button
                 type="button"
+                variant="outline"
                 className="h-auto px-8 py-4 font-semibold"
                 onClick={scrollToCategories}
               >
                 Browse categories
               </Button>
-              <Link to={user ? "/addresses" : "/login"}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-auto w-full px-8 py-4 font-semibold sm:w-auto"
-                >
-                  {user ? "Manage addresses" : "Sign in"}
-                </Button>
-              </Link>
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export default function HomePage() {
       <section id="explore-categories" className="scroll-mt-20">
         <SectionHeader
           title="Explore categories"
-          subTitle="Curated selections for everyday cooking — products coming soon."
+          subTitle="Browse by type, then shop the full product list."
         />
 
         <div className="my-10">

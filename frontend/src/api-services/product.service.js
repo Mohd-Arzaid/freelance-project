@@ -2,11 +2,41 @@ import axios from "axios";
 import { productEndpoints } from "./api";
 
 const {
+  GET_ACTIVE_PRODUCTS_API,
+  GET_PRODUCT_BY_SLUG_API,
   GET_ALL_PRODUCTS_API,
   CREATE_PRODUCT_API,
   UPDATE_PRODUCT_API,
   DEACTIVATE_PRODUCT_API,
 } = productEndpoints;
+
+export const getActiveProducts = async () => {
+  const response = await axios.get(GET_ACTIVE_PRODUCTS_API, {
+    withCredentials: true,
+  });
+
+  console.log("GET ACTIVE PRODUCTS API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to fetch products");
+  }
+
+  return response.data;
+};
+
+export const getProductBySlug = async (slug) => {
+  const response = await axios.get(GET_PRODUCT_BY_SLUG_API(slug), {
+    withCredentials: true,
+  });
+
+  console.log("GET PRODUCT BY SLUG API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to fetch product");
+  }
+
+  return response.data;
+};
 
 export const getAllProducts = async () => {
   const response = await axios.get(GET_ALL_PRODUCTS_API, {

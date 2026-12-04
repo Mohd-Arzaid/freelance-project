@@ -8,6 +8,9 @@ import AdminCategoriesPage from "@/pages/AdminCategoriesPage";
 import AdminProductsPage from "@/pages/AdminProductsPage";
 import FrontendLayout from "@/pages/FrontendLayout";
 import HomePage from "@/pages/HomePage";
+import ProductsPage from "@/pages/ProductsPage";
+import ProductDetailPage from "@/pages/ProductDetailPage";
+import CartPage from "@/pages/CartPage";
 import ProfilePage from "@/pages/ProfilePage";
 import AddressesPage from "@/pages/AddressesPage";
 import ProtectedRoute from "@/routes/ProtectedRoute";
@@ -53,6 +56,9 @@ export default function App() {
           />
 
           <Route path="/" element={<HomePage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/:slug" element={<ProductDetailPage />} />
+          <Route path="/cart" element={<CartPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<ProfilePage />} />

@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FiLogOut, FiMenu, FiUser, FiX } from "react-icons/fi";
+import { FiLogOut, FiMenu, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
 
 import useLogout from "@/hooks/useLogout";
 import { useAuthStore } from "@/store/auth.store";
+import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
 
-const publicNavLinks = [{ href: "/", label: "Home" }];
+const publicNavLinks = [
+  { href: "/", label: "Home" },
+  { href: "/products", label: "Products" },
+];
 
 const accountNavLinks = [
   { href: "/profile", label: "Profile" },
@@ -16,6 +20,8 @@ const accountNavLinks = [
 export default function Navbar() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
+  const items = useCartStore((state) => state.items);
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { handleLogout, isLoggingOut } = useLogout({ redirectTo: "/" });
 
@@ -63,6 +69,20 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/cart"
+            onClick={closeMenu}
+            className="relative rounded-full p-2 text-foreground transition-colors hover:bg-surface"
+            aria-label="Cart"
+          >
+            <FiShoppingBag size={22} strokeWidth={1.75} />
+            {itemCount > 0 ? (
+              <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                {itemCount > 99 ? "99+" : itemCount}
+              </span>
+            ) : null}
+          </Link>
+
           <Link
             to={user ? "/profile" : "/login"}
             onClick={closeMenu}
