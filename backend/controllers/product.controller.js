@@ -417,7 +417,7 @@ const escapeRegex = (value) =>
 //   ?category= -> Mongo id ya slug (example: fresh-chicken)
 //   ?search=   -> product name / slug ke andar text search (case-insensitive)
 //   ?minPrice= / ?maxPrice= -> selling price range filter (INR)
-//   ?cut= -> cuttingOptions array mein exact cut (example: Curry Cut)
+//   ?cuttingOption= -> cuttingOptions array mein exact option (example: Curry Cut)
 // Category na mile toh 404
 export const getActiveProducts = async (req, res) => {
   try {
@@ -529,12 +529,15 @@ export const getActiveProducts = async (req, res) => {
       }
     }
 
-    // 6. Optional ?cut padho (string hone par trim)
+    // 6. Optional ?cuttingOption padho (string hone par trim)
     // Mongo array equality -> cuttingOptions mein yeh exact string ho toh match
-    // for ex : ?cut=Curry%20Cut -> jinke cuttingOptions mein "Curry Cut" hai
+    // for ex : ?cuttingOption=Curry%20Cut -> jinke cuttingOptions mein "Curry Cut" hai
     // empty / non-string ignore; case-sensitive exact match (seeded labels)
-    if (typeof req.query.cut === "string" && req.query.cut.trim()) {
-      filter.cuttingOptions = req.query.cut.trim();
+    if (
+      typeof req.query.cuttingOption === "string" &&
+      req.query.cuttingOption.trim()
+    ) {
+      filter.cuttingOptions = req.query.cuttingOption.trim();
     }
 
     // 7. Matching products lao, category name/slug attach karo, phir sort karo
