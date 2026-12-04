@@ -1,6 +1,7 @@
 import express from "express";
 import {
   getActiveProducts,
+  getProductBySlug,
   createProduct,
   getAllProducts,
   updateProduct,
@@ -20,8 +21,11 @@ router
   .post(isAuthenticated, isAdmin, singleImageUpload, createProduct);
 
 // Admin only -> fetch all products for the admin panel (active + inactive)
-// keep /all above /:productId so Express does not treat "all" as an id
+// keep /all above /:slug so Express does not treat "all" as a slug
 router.route("/all").get(isAuthenticated, isAdmin, getAllProducts);
+
+// Customer — one active product by slug (example: /chicken-biryani-cuts)
+router.route("/:slug").get(getProductBySlug);
 
 // Admin only -> update an existing product (optional new image / clearImage)
 router

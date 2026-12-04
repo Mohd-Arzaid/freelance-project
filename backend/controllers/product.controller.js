@@ -433,3 +433,46 @@ export const getActiveProducts = async (req, res) => {
     });
   }
 };
+
+// Customer product detail: fetch one product by its URL slug.
+// Only active products are shown; deactivated ones return as not found.
+export const getProductBySlug = async (req, res) => {
+  try {
+    // 1. Take the slug from the URL and reject empty values
+    const { slug } = req.params;
+
+    if (!slug?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Product slug is required",
+      });
+    }
+
+    // 2. Find the active product with this slug and attach category name/slug
+    const product = await Product.findOne({
+      slug: slug.trim().toLowerCase(),
+      isActive: true,
+    }).populate("category", "name slug");
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    // 3. Return the product in the usual API response format
+    return res.status(200).json({
+      success: true,
+      message: "Product fetched successfully",
+      data: formatProductResponse(product),
+    });
+  } catch (error) {
+    console.error("Get product by slug error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
