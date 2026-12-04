@@ -406,19 +406,57 @@ export const deactivateProduct = async (req, res) => {
   }
 };
 
-// Customer store list: only products that are active (visible in the shop).
+// Customer store list: only active products (visible in the shop).
 // Inactive products stay out so deactivated items never appear here.
+// Optional ?category= can be a Mongo id or a slug (example: fresh-chicken).
+// If set, only that category's active products are returned.
+// If the category does not exist, return 404.
 export const getActiveProducts = async (req, res) => {
   try {
-    // 1. Load active products, attach category name/slug, sort by sortOrder then name
-    const products = await Product.find({ isActive: true })
+    // Start with: only active products
+    const filter = { isActive: true };
+
+    // 1. Read optional ?category from the URL
+    let categoryQuery = "";
+
+    if (typeof req.query.category === "string") {
+      categoryQuery = req.query.category.trim();
+    }
+
+    // 2. If category was sent, find it by id or by slug
+    if (categoryQuery) {
+      let category = null;
+
+      const isMongoId = mongoose.Types.ObjectId.isValid(categoryQuery);
+
+      if (isMongoId) {
+        category = await Category.findById(categoryQuery);
+      } else {
+        category = await Category.findOne({
+          slug: categoryQuery.toLowerCase(),
+        });
+      }
+
+      // Category id/slug not found in DB
+      if (!category) {
+        return res.status(404).json({
+          success: false,
+          message: "Category not found",
+        });
+      }
+
+      // Only products that belong to this category
+      filter.category = category._id;
+    }
+
+    // 3. Fetch products, attach category name/slug, then sort
+    const products = await Product.find(filter)
       .populate("category", "name slug")
       .sort({
         sortOrder: 1,
         name: 1,
       });
 
-    // 2. Return the list in the usual API response format
     return res.status(200).json({
       success: true,
       message: "Products fetched successfully",
