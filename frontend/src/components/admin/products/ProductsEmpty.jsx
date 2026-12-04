@@ -1,7 +1,9 @@
-import { FiPackage } from "react-icons/fi";
+import { FiPackage, FiPlus } from "react-icons/fi";
 
-// Empty products state — shown when the admin has no products yet
-export default function ProductsEmpty() {
+import Button from "@/components/ui/button";
+
+// Empty products state — single CTA
+export default function ProductsEmpty({ onAdd }) {
   return (
     <div className="mt-8 rounded-2xl border border-border bg-background px-6 py-16 text-center sm:px-10">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface text-primary">
@@ -12,9 +14,14 @@ export default function ProductsEmpty() {
         No products yet
       </h2>
       <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-        Products you add will show up here so you can manage them for the
-        customer store.
+        Create your first product so customers can browse it in the store.
       </p>
+
+      <div className="mt-6">
+        <Button type="button" leftIcon={<FiPlus size={18} />} onClick={onAdd}>
+          Add product
+        </Button>
+      </div>
     </div>
   );
 }
