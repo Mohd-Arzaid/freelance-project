@@ -12,6 +12,7 @@ import { productFormSchema } from "@/schemas/product.schema";
 import {
   getAllProducts,
   createProduct,
+  updateProduct,
 } from "@/api-services/product.service";
 import { getAllCategories } from "@/api-services/category.service";
 
@@ -33,6 +34,35 @@ const getCreateDefaults = () => ({
   isActive: true,
 });
 
+const getEditDefaults = (product) => {
+  const categoryId =
+    product.category && typeof product.category === "object"
+      ? product.category.id
+      : product.category || "";
+
+  const cuttingOptions = Array.isArray(product.cuttingOptions)
+    ? product.cuttingOptions.join(", ")
+    : product.cuttingOptions || "";
+
+  return {
+    name: product.name || "",
+    slug: product.slug || "",
+    productCode: product.productCode || "",
+    category: categoryId,
+    description: product.description || "",
+    price: product.price ?? 0,
+    maxRetailPrice: product.maxRetailPrice ?? 0,
+    netWeight: product.netWeight ?? 0,
+    unit: product.unit || "g",
+    stock: product.stock ?? 0,
+    lowStockThreshold: product.lowStockThreshold ?? 5,
+    sortOrder: product.sortOrder ?? 0,
+    cuttingOptions,
+    isPrebook: Boolean(product.isPrebook),
+    isActive: Boolean(product.isActive),
+  };
+};
+
 const getApiErrorMessage = (error, fallback) =>
   error.response?.data?.errors?.[0] ||
   error.response?.data?.message ||
@@ -50,8 +80,10 @@ export default function AdminProductsPage() {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formMode, setFormMode] = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState("");
+  const [clearImage, setClearImage] = useState(false);
 
   const {
     register,
@@ -74,6 +106,7 @@ export default function AdminProductsPage() {
       return "";
     });
     setImageFile(null);
+    setClearImage(false);
   }, []);
 
   const fetchProducts = useCallback(async () => {
@@ -111,14 +144,25 @@ export default function AdminProductsPage() {
 
   const closeForm = () => {
     setFormMode(null);
+    setEditingId(null);
     reset(getCreateDefaults());
     resetImageState();
   };
 
   const openCreateForm = () => {
     setFormMode("create");
+    setEditingId(null);
     reset(getCreateDefaults());
     resetImageState();
+  };
+
+  const openEditForm = (product) => {
+    setFormMode("edit");
+    setEditingId(product.id);
+    reset(getEditDefaults(product));
+    resetImageState();
+    setImagePreviewUrl(product.image || "");
+    setClearImage(false);
   };
 
   const handleImageSelect = (file) => {
@@ -127,6 +171,7 @@ export default function AdminProductsPage() {
       return URL.createObjectURL(file);
     });
     setImageFile(file);
+    setClearImage(false);
   };
 
   const handleImageClear = () => {
@@ -135,6 +180,9 @@ export default function AdminProductsPage() {
       return "";
     });
     setImageFile(null);
+    if (formMode === "edit") {
+      setClearImage(true);
+    }
   };
 
   const buildProductFormData = (data) => {
@@ -163,6 +211,10 @@ export default function AdminProductsPage() {
       formData.append("image", imageFile);
     }
 
+    if (clearImage && !imageFile) {
+      formData.append("clearImage", "true");
+    }
+
     return formData;
   };
 
@@ -170,8 +222,14 @@ export default function AdminProductsPage() {
     const formData = buildProductFormData(data);
 
     try {
-      const response = await createProduct(formData);
-      toast.success(response?.message || "Product created");
+      if (formMode === "edit" && editingId) {
+        const response = await updateProduct(editingId, formData);
+        toast.success(response?.message || "Product updated");
+      } else {
+        const response = await createProduct(formData);
+        toast.success(response?.message || "Product created");
+      }
+
       closeForm();
       await fetchProducts();
     } catch (error) {
@@ -212,6 +270,7 @@ export default function AdminProductsPage() {
           isActiveChecked={isActiveChecked}
           isPrebookChecked={isPrebookChecked}
           setValue={setValue}
+          formMode={formMode}
           categories={categories}
           imagePreviewUrl={imagePreviewUrl}
           onImageSelect={handleImageSelect}
@@ -226,7 +285,7 @@ export default function AdminProductsPage() {
       ) : products.length === 0 ? (
         <ProductsEmpty onAdd={openCreateForm} />
       ) : (
-        <ProductsTable products={products} />
+        <ProductsTable products={products} onEdit={openEditForm} />
       )}
     </section>
   );

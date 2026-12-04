@@ -20,7 +20,7 @@ const selectClassName = (hasError) =>
       : "border-border focus:border-primary",
   );
 
-// Product create form (no URL image input)
+// Product create/edit form (no URL image input)
 export default function ProductForm({
   register,
   errors,
@@ -28,6 +28,7 @@ export default function ProductForm({
   isActiveChecked,
   isPrebookChecked,
   setValue,
+  formMode,
   categories,
   imagePreviewUrl,
   onImageSelect,
@@ -44,7 +45,9 @@ export default function ProductForm({
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
           <FiPackage size={20} />
         </span>
-        <h2 className="text-lg font-semibold text-foreground">New product</h2>
+        <h2 className="text-lg font-semibold text-foreground">
+          {formMode === "edit" ? "Edit product" : "New product"}
+        </h2>
       </div>
 
       <Input
@@ -221,7 +224,11 @@ export default function ProductForm({
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" fullWidth disabled={isSubmitting}>
-          {isSubmitting ? "Saving..." : "Create product"}
+          {isSubmitting
+            ? "Saving..."
+            : formMode === "edit"
+              ? "Save changes"
+              : "Create product"}
         </Button>
         <Button
           type="button"

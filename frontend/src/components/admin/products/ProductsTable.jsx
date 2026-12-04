@@ -1,11 +1,13 @@
 import { FiPackage } from "react-icons/fi";
 
+import Button from "@/components/ui/button";
+
 // Products table — overflow clipped; scroll inside
-export default function ProductsTable({ products }) {
+export default function ProductsTable({ products, onEdit }) {
   return (
     <div className="mt-8 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background">
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-200 border-collapse">
+        <table className="w-full min-w-[900px] border-collapse">
           <thead className="border-b border-border bg-surface">
             <tr>
               <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
@@ -23,6 +25,9 @@ export default function ProductsTable({ products }) {
               <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
                 Status
               </th>
+              <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -37,7 +42,7 @@ export default function ProductsTable({ products }) {
                   key={product.id}
                   className="border-b border-border last:border-0 hover:bg-surface/50"
                 >
-                  <td className="max-w-60 px-6 py-5">
+                  <td className="max-w-[240px] px-6 py-5">
                     <div className="flex min-w-0 items-center gap-4">
                       {product.image ? (
                         <img
@@ -55,7 +60,7 @@ export default function ProductsTable({ products }) {
                       </p>
                     </div>
                   </td>
-                  <td className="max-w-45 px-6 py-5">
+                  <td className="max-w-[180px] px-6 py-5">
                     <span className="block truncate text-muted-foreground">
                       {categoryName || "—"}
                     </span>
@@ -74,6 +79,16 @@ export default function ProductsTable({ products }) {
                     >
                       {product.isActive ? "Active" : "Inactive"}
                     </span>
+                  </td>
+                  <td className="px-6 py-5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-9 shrink-0 px-3 text-sm"
+                      onClick={() => onEdit(product)}
+                    >
+                      Edit
+                    </Button>
                   </td>
                 </tr>
               );
