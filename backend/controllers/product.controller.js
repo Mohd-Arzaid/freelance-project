@@ -417,6 +417,7 @@ const escapeRegex = (value) =>
 //   ?category= -> Mongo id ya slug (example: fresh-chicken)
 //   ?search=   -> product name / slug ke andar text search (case-insensitive)
 //   ?minPrice= / ?maxPrice= -> selling price range filter (INR)
+//   ?cut= -> cuttingOptions array mein exact cut (example: Curry Cut)
 // Category na mile toh 404
 export const getActiveProducts = async (req, res) => {
   try {
@@ -528,7 +529,15 @@ export const getActiveProducts = async (req, res) => {
       }
     }
 
-    // 6. Matching products lao, category name/slug attach karo, phir sort karo
+    // 6. Optional ?cut padho (string hone par trim)
+    // Mongo array equality -> cuttingOptions mein yeh exact string ho toh match
+    // for ex : ?cut=Curry%20Cut -> jinke cuttingOptions mein "Curry Cut" hai
+    // empty / non-string ignore; case-sensitive exact match (seeded labels)
+    if (typeof req.query.cut === "string" && req.query.cut.trim()) {
+      filter.cuttingOptions = req.query.cut.trim();
+    }
+
+    // 7. Matching products lao, category name/slug attach karo, phir sort karo
     const products = await Product.find(filter)
       .populate("category", "name slug") // category id ki jagah name + slug bhejo
       .sort({
@@ -536,7 +545,7 @@ export const getActiveProducts = async (req, res) => {
         name: 1, // phir name A -> Z
       });
 
-    // 7. Success response
+    // 8. Success response
     return res.status(200).json({
       success: true,
       message: "Products fetched successfully",
