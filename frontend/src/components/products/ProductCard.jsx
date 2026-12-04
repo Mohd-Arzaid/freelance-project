@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { FiPackage } from "react-icons/fi";
 
-// Customer product card — fashion shop layout, Elite NonVeg pricing
+// Customer product card — Elite NonVeg pricing
 export default function ProductCard({ product }) {
   const showMrp =
     typeof product.maxRetailPrice === "number" &&

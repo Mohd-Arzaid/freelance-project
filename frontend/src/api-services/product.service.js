@@ -10,10 +10,17 @@ const {
   DEACTIVATE_PRODUCT_API,
 } = productEndpoints;
 
-export const getActiveProducts = async () => {
-  const response = await axios.get(GET_ACTIVE_PRODUCTS_API, {
+// categorySlug -> optional; when set, backend filters by ?category=
+export const getActiveProducts = async (categorySlug) => {
+  const config = {
     withCredentials: true,
-  });
+  };
+
+  if (categorySlug) {
+    config.params = { category: categorySlug };
+  }
+
+  const response = await axios.get(GET_ACTIVE_PRODUCTS_API, config);
 
   console.log("GET ACTIVE PRODUCTS API RESPONSE............", response);
 

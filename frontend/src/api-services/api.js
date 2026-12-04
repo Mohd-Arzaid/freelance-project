@@ -21,6 +21,7 @@ export const addressEndpoints = {
 };
 
 export const categoryEndpoints = {
+  GET_ACTIVE_CATEGORIES_API: BASE_URL + "/categories",
   GET_ALL_CATEGORIES_API: BASE_URL + "/categories/all",
   CREATE_CATEGORY_API: BASE_URL + "/categories",
   UPDATE_CATEGORY_API: (id) => BASE_URL + `/categories/${id}`,

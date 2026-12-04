@@ -2,11 +2,26 @@ import axios from "axios";
 import { categoryEndpoints } from "./api";
 
 const {
+  GET_ACTIVE_CATEGORIES_API,
   GET_ALL_CATEGORIES_API,
   CREATE_CATEGORY_API,
   UPDATE_CATEGORY_API,
   DEACTIVATE_CATEGORY_API,
 } = categoryEndpoints;
+
+export const getActiveCategories = async () => {
+  const response = await axios.get(GET_ACTIVE_CATEGORIES_API, {
+    withCredentials: true,
+  });
+
+  console.log("GET ACTIVE CATEGORIES API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to fetch categories");
+  }
+
+  return response.data;
+};
 
 export const getAllCategories = async () => {
   const response = await axios.get(GET_ALL_CATEGORIES_API, {
