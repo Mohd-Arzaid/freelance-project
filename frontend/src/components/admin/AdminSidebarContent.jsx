@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { FiGrid, FiHome, FiLogOut } from "react-icons/fi";
+import { FiGrid, FiHome, FiLogOut, FiPackage } from "react-icons/fi";
 
 import { adminSidebarLinks } from "@/data/admin-sidebar-links";
 import useLogout from "@/hooks/useLogout";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const ICONS = {
   FiHome,
   FiGrid,
+  FiPackage,
 };
 
 export default function AdminSidebarContent({ closeSidebar }) {

@@ -26,3 +26,7 @@ export const categoryEndpoints = {
   UPDATE_CATEGORY_API: (id) => BASE_URL + `/categories/${id}`,
   DEACTIVATE_CATEGORY_API: (id) => BASE_URL + `/categories/${id}/deactivate`,
 };
+
+export const productEndpoints = {
+  GET_ALL_PRODUCTS_API: BASE_URL + "/products/all",
+};

@@ -5,6 +5,7 @@ import AdminLoginPage from "@/pages/AdminLoginPage";
 import AdminDashboardLayout from "@/pages/AdminDashboardLayout";
 import AdminHomePage from "@/pages/AdminHomePage";
 import AdminCategoriesPage from "@/pages/AdminCategoriesPage";
+import AdminProductsPage from "@/pages/AdminProductsPage";
 import FrontendLayout from "@/pages/FrontendLayout";
 import HomePage from "@/pages/HomePage";
 import ProfilePage from "@/pages/ProfilePage";
@@ -30,6 +31,7 @@ export default function App() {
         >
           <Route index element={<AdminHomePage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
         </Route>
 
         <Route element={<FrontendLayout />}>

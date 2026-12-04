@@ -12,7 +12,7 @@ export default function CategoriesTable({
   return (
     <div className="mt-8 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background">
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse">
+        <table className="w-full min-w-180 border-collapse">
           <thead className="border-b border-border bg-surface">
             <tr>
               <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">
@@ -41,7 +41,7 @@ export default function CategoriesTable({
                   key={category.id}
                   className="border-b border-border last:border-0 hover:bg-surface/50"
                 >
-                  <td className="max-w-[240px] px-6 py-5">
+                  <td className="max-w-60 px-6 py-5">
                     <div className="flex min-w-0 items-center gap-4">
                       {category.image ? (
                         <img
@@ -59,7 +59,7 @@ export default function CategoriesTable({
                       </p>
                     </div>
                   </td>
-                  <td className="max-w-[180px] px-6 py-5">
+                  <td className="max-w-45 px-6 py-5">
                     <span className="block truncate text-muted-foreground">
                       {category.slug}
                     </span>

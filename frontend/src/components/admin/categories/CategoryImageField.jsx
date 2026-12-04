@@ -46,7 +46,7 @@ export default function CategoryImageField({ previewUrl, onSelect, onClear }) {
       />
 
       {previewUrl ? (
-        <div className="relative size-[220px] overflow-hidden rounded-xl border border-border">
+        <div className="relative size-55 overflow-hidden rounded-xl border border-border">
           <img
             src={previewUrl}
             alt="Category preview"
@@ -65,7 +65,7 @@ export default function CategoryImageField({ previewUrl, onSelect, onClear }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex size-[220px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-4 transition hover:border-primary hover:bg-surface"
+          className="flex size-55 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-4 transition hover:border-primary hover:bg-surface"
         >
           <FiPlus size={28} className="text-muted-foreground" />
           <span className="mt-3 text-sm text-muted-foreground">

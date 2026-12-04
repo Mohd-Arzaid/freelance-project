@@ -19,6 +19,11 @@ export const adminSidebarLinks = [
         label: "Categories",
         icon: "FiGrid",
       },
+      {
+        to: "/admin/products",
+        label: "Products",
+        icon: "FiPackage",
+      },
     ],
   },
 ];
