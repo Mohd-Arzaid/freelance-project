@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useAuthStore } from "@/store/auth.store";
 
-// Fashion / StudyNotion style — only admin role can open admin pages
+// Admin-only route guard
 export default function AdminRoute({ children }) {
   const user = useAuthStore((state) => state.user);
   const isAuthLoading = useAuthStore((state) => state.isAuthLoading);

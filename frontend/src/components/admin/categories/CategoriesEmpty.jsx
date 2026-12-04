@@ -2,7 +2,7 @@ import { FiGrid, FiPlus } from "react-icons/fi";
 
 import Button from "@/components/ui/button";
 
-// Fashion account-orders empty — single CTA (header Add nahi jab empty)
+// Empty categories state — single CTA
 export default function CategoriesEmpty({ onAdd }) {
   return (
     <div className="mt-8 rounded-2xl border border-border bg-background px-6 py-16 text-center sm:px-10">

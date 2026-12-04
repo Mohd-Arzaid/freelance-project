@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useAuthStore } from "@/store/auth.store";
 
-// StudyNotion OpenRoute / job-portal RedirectIfAuthenticated —
+// Redirect authenticated users away from auth pages —
 // logged-in users should not stay on login / verify-otp
 export default function RedirectIfAuthenticated({ children }) {
   const user = useAuthStore((state) => state.user);

@@ -10,7 +10,7 @@ const ALLOWED_TYPES = new Set([
 ]);
 const MAX_BYTES = 5 * 1024 * 1024;
 
-// Mid-form Fashion dashed tile — single category image
+// Mid-form dashed tile — single category image
 export default function CategoryImageField({ previewUrl, onSelect, onClear }) {
   const inputRef = useRef(null);
 

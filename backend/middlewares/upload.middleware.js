@@ -1,4 +1,4 @@
-// Job-portal style multer — RAM buffer for Cloudinary (disk pe save nahi)
+// Multer memory upload for Cloudinary (no disk write)
 import multer from "multer";
 
 const ALLOWED_IMAGE_TYPES = new Set([

@@ -6,6 +6,7 @@ import { FiMapPin } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
+import ConfirmModal from "@/components/ui/confirm-modal";
 import Input from "@/components/ui/input";
 import { addressFormSchema } from "@/schemas/address.schema";
 import {
@@ -59,6 +60,7 @@ export default function AddressesPage() {
   const [formMode, setFormMode] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [pendingId, setPendingId] = useState(null);
+  const [confirmAddressId, setConfirmAddressId] = useState(null);
 
   const {
     register,
@@ -161,23 +163,29 @@ export default function AddressesPage() {
     }
   };
 
-  const handleDelete = async (addressId) => {
-    const confirmed = window.confirm(
-      "Delete this address? This cannot be undone.",
-    );
+  const requestDelete = (addressId) => {
+    setConfirmAddressId(addressId);
+  };
 
-    if (!confirmed) return;
+  const closeDeleteModal = () => {
+    if (pendingId) return;
+    setConfirmAddressId(null);
+  };
 
-    setPendingId(addressId);
+  const confirmDelete = async () => {
+    if (!confirmAddressId) return;
+
+    setPendingId(confirmAddressId);
 
     try {
-      const response = await deleteAddress(addressId);
+      const response = await deleteAddress(confirmAddressId);
       toast.success(response?.message || "Address deleted successfully");
 
-      if (editingId === addressId) {
+      if (editingId === confirmAddressId) {
         closeForm();
       }
 
+      setConfirmAddressId(null);
       await fetchAddresses();
     } catch (error) {
       console.error(
@@ -425,7 +433,7 @@ export default function AddressesPage() {
                     variant="ghost"
                     fullWidth
                     className="h-10 bg-surface text-sm text-destructive hover:bg-[#e8e8e8] hover:text-destructive sm:flex-1"
-                    onClick={() => handleDelete(address.id)}
+                    onClick={() => requestDelete(address.id)}
                     disabled={pendingId === address.id}
                   >
                     Delete
@@ -445,6 +453,18 @@ export default function AddressesPage() {
           </Link>
         </div>
       </div>
+
+      <ConfirmModal
+        open={Boolean(confirmAddressId)}
+        title="Delete address"
+        description="Delete this address? This cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="destructive"
+        isLoading={Boolean(pendingId && confirmAddressId)}
+        onCancel={closeDeleteModal}
+        onConfirm={confirmDelete}
+      />
     </section>
   );
 }

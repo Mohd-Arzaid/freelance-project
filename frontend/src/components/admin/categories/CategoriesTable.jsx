@@ -2,7 +2,7 @@ import { FiGrid } from "react-icons/fi";
 
 import Button from "@/components/ui/button";
 
-// Fashion products visuals + fixed overflow (min-w-0 / inner scroll)
+// Categories table — overflow clipped; scroll inside
 export default function CategoriesTable({
   categories,
   pendingId,

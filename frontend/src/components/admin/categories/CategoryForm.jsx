@@ -5,7 +5,7 @@ import Input from "@/components/ui/input";
 import CategoryImageField from "@/components/admin/categories/CategoryImageField";
 import { cn } from "@/lib/utils";
 
-// Addresses-style form chrome + Fashion image tile (no URL input)
+// Category create/edit form (no URL image input)
 export default function CategoryForm({
   register,
   errors,

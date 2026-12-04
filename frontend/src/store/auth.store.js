@@ -23,7 +23,7 @@ export const useAuthStore = create((set, get) => ({
       pendingChannel: "phone",
     }),
 
-  // Job-portal style: hydrate session from cookie once on app load
+  // Hydrate session from cookie once on app load
   initializeAuth: async ({ signal } = {}) => {
     try {
       const response = await getMyProfile({ signal });

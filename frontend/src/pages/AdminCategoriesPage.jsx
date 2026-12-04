@@ -5,6 +5,7 @@ import { FiPlus } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
+import ConfirmModal from "@/components/ui/confirm-modal";
 import CategoriesEmpty from "@/components/admin/categories/CategoriesEmpty";
 import CategoriesTable from "@/components/admin/categories/CategoriesTable";
 import CategoryForm from "@/components/admin/categories/CategoryForm";
@@ -50,6 +51,7 @@ export default function AdminCategoriesPage() {
   const [formMode, setFormMode] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [pendingId, setPendingId] = useState(null);
+  const [confirmCategory, setConfirmCategory] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState("");
   const [clearImage, setClearImage] = useState(false);
@@ -182,22 +184,29 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const handleDeactivate = async (category) => {
-    const confirmed = window.confirm(
-      `Deactivate "${category.name}"? It will hide from the customer store.`
-    );
-    if (!confirmed) return;
+  const requestDeactivate = (category) => {
+    setConfirmCategory(category);
+  };
 
-    setPendingId(category.id);
+  const closeDeactivateModal = () => {
+    if (pendingId) return;
+    setConfirmCategory(null);
+  };
+
+  const confirmDeactivate = async () => {
+    if (!confirmCategory) return;
+
+    setPendingId(confirmCategory.id);
 
     try {
-      const response = await deactivateCategory(category.id);
+      const response = await deactivateCategory(confirmCategory.id);
       toast.success(response?.message || "Category deactivated");
+      setConfirmCategory(null);
       await fetchCategories();
     } catch (error) {
       console.error(
         "DEACTIVATE CATEGORY API ERROR............",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
       toast.error(getApiErrorMessage(error, "Failed to deactivate category."));
     } finally {
@@ -251,9 +260,25 @@ export default function AdminCategoriesPage() {
           categories={categories}
           pendingId={pendingId}
           onEdit={openEditForm}
-          onDeactivate={handleDeactivate}
+          onDeactivate={requestDeactivate}
         />
       )}
+
+      <ConfirmModal
+        open={Boolean(confirmCategory)}
+        title="Deactivate category"
+        description={
+          confirmCategory
+            ? `Deactivate "${confirmCategory.name}"? It will hide from the customer store.`
+            : ""
+        }
+        confirmLabel="Deactivate"
+        cancelLabel="Cancel"
+        variant="destructive"
+        isLoading={Boolean(pendingId && confirmCategory)}
+        onCancel={closeDeactivateModal}
+        onConfirm={confirmDeactivate}
+      />
     </section>
   );
 }

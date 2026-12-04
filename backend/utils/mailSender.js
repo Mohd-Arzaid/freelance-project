@@ -1,4 +1,4 @@
-// Sends a transactional email via Brevo SMTP API (same pattern as StudyNotion)
+// Sends a transactional email via Brevo SMTP API
 const mailSender = async (email, title, body) => {
   try {
     if (!process.env.BREVO_API_KEY) {

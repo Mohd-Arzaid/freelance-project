@@ -1,4 +1,4 @@
-// StudyNotion-style sidebar config — sirf backend-ready links
+// Admin sidebar links — backend-ready routes only
 export const adminSidebarLinks = [
   {
     title: "MAIN",

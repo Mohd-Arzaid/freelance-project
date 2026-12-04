@@ -4,7 +4,7 @@ import { FiMenu, FiX } from "react-icons/fi";
 
 import AdminSidebarContent from "@/components/admin/AdminSidebarContent";
 
-// Fashion-style admin sidebar — mobile drawer + desktop sticky
+// Admin sidebar — mobile drawer + desktop sticky
 export default function AdminSidebar() {
   const [open, setOpen] = useState(false);
 

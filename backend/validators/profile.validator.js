@@ -12,7 +12,7 @@ export const updateProfileSchema = z.object({
     .min(1, "Full name is required")
     .max(80, "Full name must be at most 80 characters"),
 
-  // Optional — phone-OTP users can add email later (StudyNotion-style profile edit)
+  // Optional — phone-OTP users can add email later
   email: z.preprocess(
     emptyToUndefined,
     z.email("Please enter a valid email address").optional()

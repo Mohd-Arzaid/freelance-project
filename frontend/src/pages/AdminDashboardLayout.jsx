@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 
 import AdminSidebar from "@/components/admin/AdminSidebar";
 
-// StudyNotion Dashboard shell + fashion admin layout
+// Admin dashboard shell (sidebar + outlet)
 export default function AdminDashboardLayout() {
   return (
     <div className="flex min-h-screen bg-background">
