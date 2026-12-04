@@ -406,38 +406,46 @@ export const deactivateProduct = async (req, res) => {
   }
 };
 
-// Customer store list: only active products (visible in the shop).
-// Inactive products stay out so deactivated items never appear here.
-// Optional ?category= can be a Mongo id or a slug (example: fresh-chicken).
-// If set, only that category's active products are returned.
-// If the category does not exist, return 404.
+// escapeRegex -> user ke search text se special regex characters hataata / escape karta hai
+// kyun -> warna user agar * ( ) . jaise characters likhe toh Mongo regex toot sakta hai ya galat match kare
+// example -> search="chicken (boneless)" ko safe plain text bana deta hai
+const escapeRegex = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Customer store list -> sirf active products (shop mein dikhne wale)
+// Optional query params:
+//   ?category= -> Mongo id ya slug (example: fresh-chicken)
+//   ?search=   -> product name / slug ke andar text search (case-insensitive)
+// Category na mile toh 404
 export const getActiveProducts = async (req, res) => {
   try {
-    // Start with: only active products
+    // Base filter -> shop mein sirf active products dikhne chahiye
     const filter = { isActive: true };
 
-    // 1. Read optional ?category from the URL
+    // 1. Optional ?category padho (string hone par trim, warna empty)
     let categoryQuery = "";
 
     if (typeof req.query.category === "string") {
       categoryQuery = req.query.category.trim();
     }
 
-    // 2. If category was sent, find it by id or by slug
+    // 2. Agar category di hai toh us category ko DB se find karo
     if (categoryQuery) {
       let category = null;
 
+      // ObjectId valid hai toh id se dhundo, warna slug se dhundo
       const isMongoId = mongoose.Types.ObjectId.isValid(categoryQuery);
 
       if (isMongoId) {
         category = await Category.findById(categoryQuery);
       } else {
+        // slug hamesha lowercase store hota hai
         category = await Category.findOne({
           slug: categoryQuery.toLowerCase(),
         });
       }
 
-      // Category id/slug not found in DB
+      // Category DB mein nahi mili
       if (!category) {
         return res.status(404).json({
           success: false,
@@ -445,18 +453,41 @@ export const getActiveProducts = async (req, res) => {
         });
       }
 
-      // Only products that belong to this category
+      // Ab sirf isi category ke products aayenge
       filter.category = category._id;
     }
 
-    // 3. Fetch products, attach category name/slug, then sort
+    // 3. Optional ?search padho (string hone par trim)
+    let searchQuery = "";
+
+    if (typeof req.query.search === "string") {
+      searchQuery = req.query.search.trim();
+    }
+
+    // 4. Agar search di hai toh name / slug pe regex filter banao
+    if (searchQuery) {
+      // pehle special characters escape karo taaki search plain text rahe
+      const safeSearch = escapeRegex(searchQuery);
+
+      // $or means in conditions mein se koi ek bhi match ho jaaye, toh document return
+      // $regex: search text → name/slug ke andar keyword ko search karta hai, sirf exact match zaroori nahi
+      // $options: "i" → uppercase aur lowercase ka difference ignore karta hai
+      // for ex : search "chicken" ho toh "Chicken Biryani Cuts" aur slug "chicken-biryani-cuts" dono match ho sakte hain
+      filter.$or = [
+        { name: { $regex: safeSearch, $options: "i" } },
+        { slug: { $regex: safeSearch, $options: "i" } },
+      ];
+    }
+
+    // 5. Matching products lao, category name/slug attach karo, phir sort karo
     const products = await Product.find(filter)
-      .populate("category", "name slug")
+      .populate("category", "name slug") // category id ki jagah name + slug bhejo
       .sort({
-        sortOrder: 1,
-        name: 1,
+        sortOrder: 1, // pehle chhota sortOrder (list order)
+        name: 1, // phir name A -> Z
       });
 
+    // 6. Success response
     return res.status(200).json({
       success: true,
       message: "Products fetched successfully",
