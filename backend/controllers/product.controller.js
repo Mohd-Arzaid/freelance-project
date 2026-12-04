@@ -361,3 +361,47 @@ export const updateProduct = async (req, res) => {
     });
   }
 };
+
+// Admin hides this product from customers by setting isActive to false.
+// The product is not deleted from the database, so it can be shown again later.
+export const deactivateProduct = async (req, res) => {
+  try {
+    // 1. Check that productId in the URL is a valid Mongo ObjectId
+    const { productId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product id",
+      });
+    }
+
+    // 2. Find the product in the database. Stop with 404 if it does not exist.
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    // 3. Hide the product by setting isActive to false. Safe if it is already hidden.
+    product.isActive = false;
+    await product.save();
+
+    // 4. Return the hidden product so the admin UI can refresh the row
+    return res.status(200).json({
+      success: true,
+      message: "Product deactivated successfully",
+      data: formatProductResponse(product),
+    });
+  } catch (error) {
+    console.error("Deactivate product error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};

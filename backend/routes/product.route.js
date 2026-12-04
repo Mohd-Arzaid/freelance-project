@@ -3,6 +3,7 @@ import {
   createProduct,
   getAllProducts,
   updateProduct,
+  deactivateProduct,
 } from "../controllers/product.controller.js";
 import { isAuthenticated, isAdmin } from "../middlewares/auth.middleware.js";
 import { singleImageUpload } from "../middlewares/upload.middleware.js";
@@ -22,5 +23,10 @@ router.route("/all").get(isAuthenticated, isAdmin, getAllProducts);
 router
   .route("/:productId")
   .patch(isAuthenticated, isAdmin, singleImageUpload, updateProduct);
+
+// Admin only -> soft-hide a product (isActive = false), no hard delete
+router
+  .route("/:productId/deactivate")
+  .patch(isAuthenticated, isAdmin, deactivateProduct);
 
 export default router;
