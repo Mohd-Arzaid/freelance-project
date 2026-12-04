@@ -1,7 +1,12 @@
+import mongoose from "mongoose";
 import { Product } from "../models/product.model.js";
 import { Category } from "../models/category.model.js";
-import { createProductSchema } from "../validators/product.validator.js";
+import {
+  createProductSchema,
+  updateProductSchema,
+} from "../validators/product.validator.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+import destroyCloudinaryImage from "../utils/destroyCloudinaryImage.js";
 
 const PRODUCT_IMAGE_FOLDER = "freelance-project/products";
 
@@ -43,8 +48,9 @@ const formatProductResponse = (product) => ({
 
 // findDuplicateProduct -> check if another product already uses this slug or productCode
 // why -> URLs and admin codes must stay unique, two products cannot share them
-// result -> found document = conflict (409), null = safe to create
-const findDuplicateProduct = async ({ slug, productCode }) => {
+// exceptId -> on update, ignore the product being edited so it does not match itself
+// result -> found document = conflict (409), null = safe to create/update
+const findDuplicateProduct = async ({ slug, productCode, exceptId = null }) => {
   const orConditions = [];
 
   if (slug !== undefined) orConditions.push({ slug });
@@ -52,7 +58,13 @@ const findDuplicateProduct = async ({ slug, productCode }) => {
 
   if (orConditions.length === 0) return null;
 
-  return Product.findOne({ $or: orConditions });
+  const filter = { $or: orConditions };
+
+  if (exceptId) {
+    filter._id = { $ne: exceptId };
+  }
+
+  return Product.findOne(filter);
 };
 
 // Admin -> create a new product (optional image via multipart)
@@ -174,6 +186,174 @@ export const getAllProducts = async (req, res) => {
     });
   } catch (error) {
     console.error("Get all products error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// updateProduct -> admin edits an existing product
+// only changed fields are required; image can also be replaced or cleared on its own
+export const updateProduct = async (req, res) => {
+  try {
+    // 1. productId from URL must be a valid Mongo ObjectId
+    const { productId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product id",
+      });
+    }
+
+    // 2. validate body -> every field is optional on update
+    // why -> admin may change price only, or just replace/clear the image
+    const hasImageOp =
+      Boolean(req.file) || req.body.clearImage === "true";
+
+    const validationResult = updateProductSchema.safeParse(req.body);
+
+    if (!validationResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: validationResult.error.issues.map((issue) => issue.message),
+      });
+    }
+
+    const data = validationResult.data;
+    const hasFieldUpdate = Object.values(data).some(
+      (value) => value !== undefined,
+    );
+
+    // empty request -> no fields and no image change, so nothing to update
+    if (!hasFieldUpdate && !hasImageOp) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: ["At least one field is required to update the product"],
+      });
+    }
+
+    // 3. find product by id -> 404 if it does not exist
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    // 4. category change -> confirm the new category id exists in DB
+    if (data.category !== undefined) {
+      const category = await Category.findById(data.category);
+
+      if (!category) {
+        return res.status(404).json({
+          success: false,
+          message: "Category not found",
+        });
+      }
+    }
+
+    // 5. check slug and productCode are still unique after this update
+    // skip this product's own id so it does not count as a duplicate of itself
+    const nextSlug = data.slug !== undefined ? data.slug : product.slug;
+    const nextProductCode =
+      data.productCode !== undefined ? data.productCode : product.productCode;
+    const slugChanged =
+      data.slug !== undefined && data.slug !== product.slug;
+    const productCodeChanged =
+      data.productCode !== undefined &&
+      data.productCode !== product.productCode;
+
+    if (slugChanged || productCodeChanged) {
+      const duplicate = await findDuplicateProduct({
+        slug: slugChanged ? nextSlug : undefined,
+        productCode: productCodeChanged ? nextProductCode : undefined,
+        exceptId: productId,
+      });
+
+      if (duplicate) {
+        return res.status(409).json({
+          success: false,
+          message: "Product slug or product code is already in use",
+        });
+      }
+    }
+
+    // 6. copy each provided field onto the product (skip fields that were not sent)
+    if (data.name !== undefined) product.name = data.name;
+    if (data.slug !== undefined) product.slug = data.slug;
+    if (data.productCode !== undefined) product.productCode = data.productCode;
+    if (data.category !== undefined) product.category = data.category;
+    if (data.description !== undefined) product.description = data.description;
+    if (data.price !== undefined) product.price = data.price;
+    if (data.maxRetailPrice !== undefined) {
+      product.maxRetailPrice = data.maxRetailPrice;
+    }
+    if (data.netWeight !== undefined) product.netWeight = data.netWeight;
+    if (data.unit !== undefined) product.unit = data.unit;
+    if (data.stock !== undefined) product.stock = data.stock;
+    if (data.lowStockThreshold !== undefined) {
+      product.lowStockThreshold = data.lowStockThreshold;
+    }
+    if (data.cuttingOptions !== undefined) {
+      product.cuttingOptions = data.cuttingOptions;
+    }
+    if (data.isPrebook !== undefined) product.isPrebook = data.isPrebook;
+    if (data.isActive !== undefined) product.isActive = data.isActive;
+    if (data.sortOrder !== undefined) product.sortOrder = data.sortOrder;
+
+    // 7. image update -> new file replaces the URL, clearImage removes it, else keep as is
+    // why -> old Cloudinary file should not stay orphaned after replace or clear
+    const previousImageUrl = product.image;
+
+    if (req.file) {
+      try {
+        product.image = await uploadToCloudinary(
+          req.file,
+          PRODUCT_IMAGE_FOLDER,
+        );
+      } catch (uploadError) {
+        console.error("Product image upload error:", uploadError);
+        return res.status(500).json({
+          success: false,
+          message: "Failed to upload product image. Please try again.",
+        });
+      }
+
+      if (previousImageUrl && previousImageUrl !== product.image) {
+        await destroyCloudinaryImage(previousImageUrl);
+      }
+    } else if (req.body.clearImage === "true") {
+      product.image = "";
+      if (previousImageUrl) {
+        await destroyCloudinaryImage(previousImageUrl);
+      }
+    }
+
+    await product.save();
+
+    // 8. return the updated product in API response format
+    return res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      data: formatProductResponse(product),
+    });
+  } catch (error) {
+    console.error("Update product error:", error);
+
+    // Mongo error 11000 -> unique index failed (same slug or productCode already exists)
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Product slug or product code is already in use",
+      });
+    }
 
     return res.status(500).json({
       success: false,

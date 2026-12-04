@@ -2,6 +2,7 @@ import express from "express";
 import {
   createProduct,
   getAllProducts,
+  updateProduct,
 } from "../controllers/product.controller.js";
 import { isAuthenticated, isAdmin } from "../middlewares/auth.middleware.js";
 import { singleImageUpload } from "../middlewares/upload.middleware.js";
@@ -14,7 +15,12 @@ router
   .post(isAuthenticated, isAdmin, singleImageUpload, createProduct);
 
 // Admin only -> fetch all products for the admin panel (active + inactive)
-// keep /all above any future /:slug route so Express does not treat "all" as a slug
+// keep /all above /:productId so Express does not treat "all" as an id
 router.route("/all").get(isAuthenticated, isAdmin, getAllProducts);
+
+// Admin only -> update an existing product (optional new image / clearImage)
+router
+  .route("/:productId")
+  .patch(isAuthenticated, isAdmin, singleImageUpload, updateProduct);
 
 export default router;
