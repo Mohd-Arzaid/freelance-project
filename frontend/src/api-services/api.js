@@ -31,4 +31,5 @@ export const productEndpoints = {
   GET_ALL_PRODUCTS_API: BASE_URL + "/products/all",
   CREATE_PRODUCT_API: BASE_URL + "/products",
   UPDATE_PRODUCT_API: (id) => BASE_URL + `/products/${id}`,
+  DEACTIVATE_PRODUCT_API: (id) => BASE_URL + `/products/${id}/deactivate`,
 };

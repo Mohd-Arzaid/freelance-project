@@ -3,7 +3,12 @@ import { FiPackage } from "react-icons/fi";
 import Button from "@/components/ui/button";
 
 // Products table — overflow clipped; scroll inside
-export default function ProductsTable({ products, onEdit }) {
+export default function ProductsTable({
+  products,
+  pendingId,
+  onEdit,
+  onDeactivate,
+}) {
   return (
     <div className="mt-8 w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-background">
       <div className="w-full overflow-x-auto">
@@ -36,6 +41,7 @@ export default function ProductsTable({ products, onEdit }) {
                 product.category && typeof product.category === "object"
                   ? product.category.name
                   : null;
+              const isPending = pendingId === product.id;
 
               return (
                 <tr
@@ -81,14 +87,28 @@ export default function ProductsTable({ products, onEdit }) {
                     </span>
                   </td>
                   <td className="px-6 py-5">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-9 shrink-0 px-3 text-sm"
-                      onClick={() => onEdit(product)}
-                    >
-                      Edit
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-9 shrink-0 px-3 text-sm"
+                        disabled={isPending}
+                        onClick={() => onEdit(product)}
+                      >
+                        Edit
+                      </Button>
+                      {product.isActive && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-9 shrink-0 px-3 text-sm text-destructive hover:bg-destructive/5 hover:text-destructive"
+                          disabled={isPending}
+                          onClick={() => onDeactivate(product)}
+                        >
+                          {isPending ? "..." : "Deactivate"}
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

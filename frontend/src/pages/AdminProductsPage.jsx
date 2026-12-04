@@ -5,6 +5,7 @@ import { FiPlus } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
+import ConfirmModal from "@/components/ui/confirm-modal";
 import ProductsEmpty from "@/components/admin/products/ProductsEmpty";
 import ProductsTable from "@/components/admin/products/ProductsTable";
 import ProductForm from "@/components/admin/products/ProductForm";
@@ -13,6 +14,7 @@ import {
   getAllProducts,
   createProduct,
   updateProduct,
+  deactivateProduct,
 } from "@/api-services/product.service";
 import { getAllCategories } from "@/api-services/category.service";
 
@@ -81,6 +83,8 @@ export default function AdminProductsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [formMode, setFormMode] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [pendingId, setPendingId] = useState(null);
+  const [confirmProduct, setConfirmProduct] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState("");
   const [clearImage, setClearImage] = useState(false);
@@ -241,6 +245,36 @@ export default function AdminProductsPage() {
     }
   };
 
+  const requestDeactivate = (product) => {
+    setConfirmProduct(product);
+  };
+
+  const closeDeactivateModal = () => {
+    if (pendingId) return;
+    setConfirmProduct(null);
+  };
+
+  const confirmDeactivate = async () => {
+    if (!confirmProduct) return;
+
+    setPendingId(confirmProduct.id);
+
+    try {
+      const response = await deactivateProduct(confirmProduct.id);
+      toast.success(response?.message || "Product deactivated");
+      setConfirmProduct(null);
+      await fetchProducts();
+    } catch (error) {
+      console.error(
+        "DEACTIVATE PRODUCT API ERROR............",
+        error.response?.data || error.message,
+      );
+      toast.error(getApiErrorMessage(error, "Failed to deactivate product."));
+    } finally {
+      setPendingId(null);
+    }
+  };
+
   return (
     <section className="w-full min-w-0">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -285,8 +319,29 @@ export default function AdminProductsPage() {
       ) : products.length === 0 ? (
         <ProductsEmpty onAdd={openCreateForm} />
       ) : (
-        <ProductsTable products={products} onEdit={openEditForm} />
+        <ProductsTable
+          products={products}
+          pendingId={pendingId}
+          onEdit={openEditForm}
+          onDeactivate={requestDeactivate}
+        />
       )}
+
+      <ConfirmModal
+        open={Boolean(confirmProduct)}
+        title="Deactivate product"
+        description={
+          confirmProduct
+            ? `Deactivate "${confirmProduct.name}"? It will hide from the customer store.`
+            : ""
+        }
+        confirmLabel="Deactivate"
+        cancelLabel="Cancel"
+        variant="destructive"
+        isLoading={Boolean(pendingId && confirmProduct)}
+        onCancel={closeDeactivateModal}
+        onConfirm={confirmDeactivate}
+      />
     </section>
   );
 }

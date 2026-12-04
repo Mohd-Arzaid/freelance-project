@@ -1,8 +1,12 @@
 import axios from "axios";
 import { productEndpoints } from "./api";
 
-const { GET_ALL_PRODUCTS_API, CREATE_PRODUCT_API, UPDATE_PRODUCT_API } =
-  productEndpoints;
+const {
+  GET_ALL_PRODUCTS_API,
+  CREATE_PRODUCT_API,
+  UPDATE_PRODUCT_API,
+  DEACTIVATE_PRODUCT_API,
+} = productEndpoints;
 
 export const getAllProducts = async () => {
   const response = await axios.get(GET_ALL_PRODUCTS_API, {
@@ -46,6 +50,24 @@ export const updateProduct = async (productId, formData) => {
 
   if (!response?.data?.success) {
     throw new Error(response?.data?.message || "Failed to update product");
+  }
+
+  return response.data;
+};
+
+export const deactivateProduct = async (productId) => {
+  const response = await axios.patch(
+    DEACTIVATE_PRODUCT_API(productId),
+    {},
+    {
+      withCredentials: true,
+    },
+  );
+
+  console.log("DEACTIVATE PRODUCT API RESPONSE............", response);
+
+  if (!response?.data?.success) {
+    throw new Error(response?.data?.message || "Failed to deactivate product");
   }
 
   return response.data;
