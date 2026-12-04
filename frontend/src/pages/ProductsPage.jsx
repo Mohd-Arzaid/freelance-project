@@ -4,8 +4,11 @@ import toast from "react-hot-toast";
 
 import CategoryFilters from "@/components/products/CategoryFilters";
 import ProductCard from "@/components/products/ProductCard";
+import ProductSearchBar from "@/components/products/ProductSearchBar";
 import { getActiveCategories } from "@/api-services/category.service";
 import { getActiveProducts } from "@/api-services/product.service";
+
+const SEARCH_DEBOUNCE_MS = 400;
 
 const getApiErrorMessage = (error, fallback) =>
   error.response?.data?.errors?.[0] ||
@@ -13,13 +16,55 @@ const getApiErrorMessage = (error, fallback) =>
   error.message ||
   fallback;
 
+// Build next URL params — keep category + search together
+const buildProductParams = ({ category, search }) => {
+  const next = {};
+
+  if (category) {
+    next.category = category;
+  }
+
+  if (search) {
+    next.search = search;
+  }
+
+  return next;
+};
+
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedSlug = searchParams.get("category")?.trim() || "";
+  const searchFromUrl = searchParams.get("search")?.trim() || "";
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchInput, setSearchInput] = useState(searchFromUrl);
+
+  // Keep local input in sync when URL search changes (e.g. clear / back)
+  useEffect(() => {
+    setSearchInput(searchFromUrl);
+  }, [searchFromUrl]);
+
+  // Debounce: write search text into the URL
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+
+    if (trimmed === searchFromUrl) {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      setSearchParams(
+        buildProductParams({
+          category: selectedSlug,
+          search: trimmed,
+        }),
+      );
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timer);
+  }, [searchInput, searchFromUrl, selectedSlug, setSearchParams]);
 
   // Load active categories once for the sidebar
   useEffect(() => {
@@ -39,13 +84,16 @@ export default function ProductsPage() {
     loadCategories();
   }, []);
 
-  // Fetch products whenever the URL category changes
+  // Fetch whenever category or search in the URL changes
   const fetchProducts = useCallback(
-    async (categorySlug) => {
+    async (categorySlug, searchQuery) => {
       setIsLoading(true);
 
       try {
-        const response = await getActiveProducts(categorySlug || undefined);
+        const response = await getActiveProducts({
+          category: categorySlug || undefined,
+          search: searchQuery || undefined,
+        });
         setProducts(response?.data || []);
       } catch (error) {
         console.error(
@@ -53,10 +101,15 @@ export default function ProductsPage() {
           error.response?.data || error.message,
         );
 
-        // Bad / unknown category -> go back to All
+        // Bad / unknown category -> drop category, keep search if any
         if (error.response?.status === 404 && categorySlug) {
           toast.error(getApiErrorMessage(error, "Category not found."));
-          setSearchParams({});
+          setSearchParams(
+            buildProductParams({
+              category: "",
+              search: searchQuery,
+            }),
+          );
           return;
         }
 
@@ -70,25 +123,39 @@ export default function ProductsPage() {
   );
 
   useEffect(() => {
-    fetchProducts(selectedSlug);
-  }, [selectedSlug, fetchProducts]);
+    fetchProducts(selectedSlug, searchFromUrl);
+  }, [selectedSlug, searchFromUrl, fetchProducts]);
 
   const handleSelectCategory = (slug) => {
-    if (!slug) {
-      setSearchParams({});
-      return;
-    }
-
-    setSearchParams({ category: slug });
+    setSearchParams(
+      buildProductParams({
+        category: slug,
+        search: searchFromUrl,
+      }),
+    );
   };
 
-  const emptyTitle = selectedSlug
-    ? "No products in this category"
-    : "No products available right now";
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setSearchParams(
+      buildProductParams({
+        category: selectedSlug,
+        search: "",
+      }),
+    );
+  };
 
-  const emptySubtitle = selectedSlug
-    ? "Try another category or view all products."
-    : "Check back soon — fresh items are added regularly.";
+  const emptyTitle = searchFromUrl
+    ? "No products match your search"
+    : selectedSlug
+      ? "No products in this category"
+      : "No products available right now";
+
+  const emptySubtitle = searchFromUrl
+    ? "Try a different keyword or clear search."
+    : selectedSlug
+      ? "Try another category or view all products."
+      : "Check back soon — fresh items are added regularly.";
 
   const productCount = products.length;
   const countLabel =
@@ -109,6 +176,15 @@ export default function ProductsPage() {
           <h2 className="text-base font-semibold text-primary sm:text-2xl">
             Products
           </h2>
+        </div>
+
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <ProductSearchBar
+            value={searchInput}
+            onChange={setSearchInput}
+            onClear={handleClearSearch}
+            placeholder="Search by product name — chicken, mutton, fish..."
+          />
         </div>
 
         {!isLoading ? (
