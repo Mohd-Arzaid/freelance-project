@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  getActiveProducts,
   createProduct,
   getAllProducts,
   updateProduct,
@@ -9,6 +10,9 @@ import { isAuthenticated, isAdmin } from "../middlewares/auth.middleware.js";
 import { singleImageUpload } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
+
+// Customer store — active products only, no login required
+router.route("/").get(getActiveProducts);
 
 // Admin only -> create a new product (optional image via multipart)
 router

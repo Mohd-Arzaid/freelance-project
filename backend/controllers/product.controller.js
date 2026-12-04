@@ -405,3 +405,31 @@ export const deactivateProduct = async (req, res) => {
     });
   }
 };
+
+// Customer store list: only products that are active (visible in the shop).
+// Inactive products stay out so deactivated items never appear here.
+export const getActiveProducts = async (req, res) => {
+  try {
+    // 1. Load active products, attach category name/slug, sort by sortOrder then name
+    const products = await Product.find({ isActive: true })
+      .populate("category", "name slug")
+      .sort({
+        sortOrder: 1,
+        name: 1,
+      });
+
+    // 2. Return the list in the usual API response format
+    return res.status(200).json({
+      success: true,
+      message: "Products fetched successfully",
+      data: products.map(formatProductResponse),
+    });
+  } catch (error) {
+    console.error("Get active products error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
