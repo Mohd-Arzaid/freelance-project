@@ -416,6 +416,7 @@ const escapeRegex = (value) =>
 // Optional query params:
 //   ?category= -> Mongo id ya slug (example: fresh-chicken)
 //   ?search=   -> product name / slug ke andar text search (case-insensitive)
+//   ?minPrice= / ?maxPrice= -> selling price range filter (INR)
 // Category na mile toh 404
 export const getActiveProducts = async (req, res) => {
   try {
@@ -479,7 +480,55 @@ export const getActiveProducts = async (req, res) => {
       ];
     }
 
-    // 5. Matching products lao, category name/slug attach karo, phir sort karo
+    // 5. Optional price range padho (?minPrice= / ?maxPrice=)
+    // Number() string ko number banata hai; "abc" -> NaN
+    // Sirf valid finite number aur >= 0 hone par hi filter lagate hain
+    // galat / empty / negative value ignore (400 nahi)
+    let minPrice = null;
+    let maxPrice = null;
+
+    if (typeof req.query.minPrice === "string" && req.query.minPrice.trim()) {
+      const parsedMin = Number(req.query.minPrice.trim());
+
+      // Number.isFinite -> NaN / Infinity reject
+      if (Number.isFinite(parsedMin) && parsedMin >= 0) {
+        minPrice = parsedMin;
+      }
+    }
+
+    if (typeof req.query.maxPrice === "string" && req.query.maxPrice.trim()) {
+      const parsedMax = Number(req.query.maxPrice.trim());
+
+      if (Number.isFinite(parsedMax) && parsedMax >= 0) {
+        maxPrice = parsedMax;
+      }
+    }
+
+    // Dono diye hain aur min > max -> invalid range
+    if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+      return res.status(400).json({
+        success: false,
+        message: "minPrice cannot be greater than maxPrice",
+      });
+    }
+
+    // Price filter object banao (sirf jo bounds valid hain)
+    // $gte -> greater than or equal (price >= minPrice)
+    // $lte -> less than or equal (price <= maxPrice)
+    // for ex : ?minPrice=100&maxPrice=500 -> price 100 se 500 tak wale products
+    if (minPrice !== null || maxPrice !== null) {
+      filter.price = {};
+
+      if (minPrice !== null) {
+        filter.price.$gte = minPrice;
+      }
+
+      if (maxPrice !== null) {
+        filter.price.$lte = maxPrice;
+      }
+    }
+
+    // 6. Matching products lao, category name/slug attach karo, phir sort karo
     const products = await Product.find(filter)
       .populate("category", "name slug") // category id ki jagah name + slug bhejo
       .sort({
@@ -487,7 +536,7 @@ export const getActiveProducts = async (req, res) => {
         name: 1, // phir name A -> Z
       });
 
-    // 6. Success response
+    // 7. Success response
     return res.status(200).json({
       success: true,
       message: "Products fetched successfully",
