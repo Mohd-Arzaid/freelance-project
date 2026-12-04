@@ -1,11 +1,11 @@
 import { LuSearch, LuX } from "react-icons/lu";
 
-// Job-portal style search row — Elite tokens (border-border, muted, primary focus)
+// Product search row — icon, input, clear
 export default function ProductSearchBar({
   value = "",
   onChange,
   onClear,
-  placeholder = "Search by product name — chicken, mutton, fish...",
+  placeholder = "Search by product name like chicken, mutton, fish...",
 }) {
   return (
     <div className="relative flex flex-1 items-center rounded-xl border border-border bg-card px-3.5 transition focus-within:border-primary">

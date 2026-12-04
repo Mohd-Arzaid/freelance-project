@@ -59,7 +59,7 @@ export default function ProductsPage() {
         buildProductParams({
           category: selectedSlug,
           search: trimmed,
-        }),
+        })
       );
     }, SEARCH_DEBOUNCE_MS);
 
@@ -75,7 +75,7 @@ export default function ProductsPage() {
       } catch (error) {
         console.error(
           "GET ACTIVE CATEGORIES API ERROR............",
-          error.response?.data || error.message,
+          error.response?.data || error.message
         );
         toast.error(getApiErrorMessage(error, "Failed to load categories."));
       }
@@ -98,7 +98,7 @@ export default function ProductsPage() {
       } catch (error) {
         console.error(
           "GET ACTIVE PRODUCTS API ERROR............",
-          error.response?.data || error.message,
+          error.response?.data || error.message
         );
 
         // Bad / unknown category -> drop category, keep search if any
@@ -108,7 +108,7 @@ export default function ProductsPage() {
             buildProductParams({
               category: "",
               search: searchQuery,
-            }),
+            })
           );
           return;
         }
@@ -119,7 +119,7 @@ export default function ProductsPage() {
         setIsLoading(false);
       }
     },
-    [setSearchParams],
+    [setSearchParams]
   );
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export default function ProductsPage() {
       buildProductParams({
         category: slug,
         search: searchFromUrl,
-      }),
+      })
     );
   };
 
@@ -141,21 +141,21 @@ export default function ProductsPage() {
       buildProductParams({
         category: selectedSlug,
         search: "",
-      }),
+      })
     );
   };
 
   const emptyTitle = searchFromUrl
     ? "No products match your search"
     : selectedSlug
-      ? "No products in this category"
-      : "No products available right now";
+    ? "No products in this category"
+    : "No products available right now";
 
   const emptySubtitle = searchFromUrl
     ? "Try a different keyword or clear search."
     : selectedSlug
-      ? "Try another category or view all products."
-      : "Check back soon — fresh items are added regularly.";
+    ? "Try another category or view all products."
+    : "Check back soon — fresh items are added regularly.";
 
   const productCount = products.length;
   const countLabel =
@@ -183,7 +183,7 @@ export default function ProductsPage() {
             value={searchInput}
             onChange={setSearchInput}
             onClear={handleClearSearch}
-            placeholder="Search by product name — chicken, mutton, fish..."
+            placeholder="Search by product name like chicken, mutton, fish..."
           />
         </div>
 
@@ -200,7 +200,9 @@ export default function ProductsPage() {
             <h3 className="text-lg font-semibold text-foreground">
               {emptyTitle}
             </h3>
-            <p className="mt-2 text-sm text-muted-foreground">{emptySubtitle}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {emptySubtitle}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
