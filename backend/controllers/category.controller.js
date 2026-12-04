@@ -5,6 +5,7 @@ import {
   updateCategorySchema,
 } from "../validators/category.validator.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+import destroyCloudinaryImage from "../utils/destroyCloudinaryImage.js";
 
 const CATEGORY_IMAGE_FOLDER = "freelance-project/categories";
 
@@ -232,7 +233,10 @@ export const updateCategory = async (req, res) => {
       });
     }
 
-    // 2. Body validate — kam se kam ek field honi chahiye
+    // 2. Body validate (fields optional). Image-only ops allowed via file / clearImage.
+    const hasImageOp =
+      Boolean(req.file) || req.body.clearImage === "true";
+
     const validationResult = updateCategorySchema.safeParse(req.body);
 
     if (!validationResult.success) {
@@ -244,6 +248,17 @@ export const updateCategory = async (req, res) => {
     }
 
     const data = validationResult.data;
+    const hasFieldUpdate = Object.values(data).some(
+      (value) => value !== undefined,
+    );
+
+    if (!hasFieldUpdate && !hasImageOp) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: ["At least one field is required to update the category"],
+      });
+    }
 
     // 3. Category DB mein hai ya nahi
     const category = await Category.findById(categoryId);
@@ -285,6 +300,9 @@ export const updateCategory = async (req, res) => {
     if (data.sortOrder !== undefined) category.sortOrder = data.sortOrder;
 
     // 6. Image: naya file → replace; clearImage → ""; warna pehle wali URL
+    // Old Cloudinary asset best-effort destroy (fail request nahi karega)
+    const previousImageUrl = category.image;
+
     if (req.file) {
       try {
         category.image = await uploadToCloudinary(
@@ -298,8 +316,15 @@ export const updateCategory = async (req, res) => {
           message: "Failed to upload category image. Please try again.",
         });
       }
+
+      if (previousImageUrl && previousImageUrl !== category.image) {
+        await destroyCloudinaryImage(previousImageUrl);
+      }
     } else if (req.body.clearImage === "true") {
       category.image = "";
+      if (previousImageUrl) {
+        await destroyCloudinaryImage(previousImageUrl);
+      }
     }
 
     await category.save();

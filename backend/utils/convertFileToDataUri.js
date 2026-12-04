@@ -2,15 +2,23 @@
 import DataUriParser from "datauri/parser.js";
 import path from "path";
 
+const MIME_TO_EXT = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+};
+
 // Convert the uploaded file into a Data URI
 const convertFileToDataUri = (file) => {
-  // Create a parser to generate the Data URI
   const parser = new DataUriParser();
 
-  // Extract the file extension, e.g. ".png" or ".jpg"
-  const extName = path.extname(file.originalname);
+  // Prefer originalname extension; fall back to MIME when missing
+  let extName = path.extname(file.originalname || "");
+  if (!extName && file.mimetype) {
+    extName = MIME_TO_EXT[file.mimetype] || "";
+  }
 
-  // Convert the file buffer into a Data URI (string)
   return parser.format(extName, file.buffer);
 };
 

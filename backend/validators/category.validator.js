@@ -64,18 +64,15 @@ export const createCategorySchema = z.object({
   sortOrder: categoryFields.sortOrder.optional().default(0),
 });
 
-export const updateCategorySchema = z
-  .object({
-    name: categoryFields.name.optional(),
-    slug: categoryFields.slug.optional(),
-    description: z
-      .string()
-      .trim()
-      .max(500, "Description is too long")
-      .optional(),
-    isActive: categoryFields.isActive.optional(),
-    sortOrder: categoryFields.sortOrder.optional(),
-  })
-  .refine((data) => Object.values(data).some((value) => value !== undefined), {
-    message: "At least one field is required to update the category",
-  });
+// No refine here — controller allows image-only ops (req.file / clearImage)
+export const updateCategorySchema = z.object({
+  name: categoryFields.name.optional(),
+  slug: categoryFields.slug.optional(),
+  description: z
+    .string()
+    .trim()
+    .max(500, "Description is too long")
+    .optional(),
+  isActive: categoryFields.isActive.optional(),
+  sortOrder: categoryFields.sortOrder.optional(),
+});

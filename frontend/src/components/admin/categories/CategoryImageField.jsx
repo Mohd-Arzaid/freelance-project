@@ -46,16 +46,16 @@ export default function CategoryImageField({ previewUrl, onSelect, onClear }) {
       />
 
       {previewUrl ? (
-        <div className="relative aspect-square max-w-[220px] overflow-hidden rounded-xl border border-border">
+        <div className="relative size-[220px] overflow-hidden rounded-xl border border-border">
           <img
             src={previewUrl}
             alt="Category preview"
-            className="h-full w-full object-cover"
+            className="size-full object-cover"
           />
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-background text-foreground shadow transition hover:bg-destructive hover:text-white"
+            className="absolute right-2 top-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-background text-foreground shadow transition hover:bg-destructive hover:text-white"
             aria-label="Remove image"
           >
             <FiX size={16} />
@@ -65,7 +65,7 @@ export default function CategoryImageField({ previewUrl, onSelect, onClear }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex aspect-square max-w-[220px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-4 transition hover:border-primary hover:bg-surface"
+          className="flex size-[220px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-4 transition hover:border-primary hover:bg-surface"
         >
           <FiPlus size={28} className="text-muted-foreground" />
           <span className="mt-3 text-sm text-muted-foreground">
@@ -74,7 +74,7 @@ export default function CategoryImageField({ previewUrl, onSelect, onClear }) {
         </button>
       )}
 
-      <p className="text-sm  text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         JPEG, PNG, WEBP or GIF up to 5MB (optional).
       </p>
     </div>
