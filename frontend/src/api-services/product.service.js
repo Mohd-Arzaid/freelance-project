@@ -10,12 +10,13 @@ const {
   DEACTIVATE_PRODUCT_API,
 } = productEndpoints;
 
-// Optional filters -> ?category= ?search= ?minPrice= ?maxPrice=
+// Optional filters -> ?category= ?search= ?minPrice= ?maxPrice= ?cuttingOption=
 export const getActiveProducts = async ({
   category,
   search,
   minPrice,
   maxPrice,
+  cuttingOption,
 } = {}) => {
   const params = {};
 
@@ -34,6 +35,10 @@ export const getActiveProducts = async ({
 
   if (maxPrice !== null && maxPrice !== undefined && maxPrice !== "") {
     params.maxPrice = maxPrice;
+  }
+
+  if (cuttingOption) {
+    params.cuttingOption = cuttingOption;
   }
 
   const response = await axios.get(GET_ACTIVE_PRODUCTS_API, {

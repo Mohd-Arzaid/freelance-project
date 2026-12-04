@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import CategoryFilters from "@/components/products/CategoryFilters";
+import CutFilters from "@/components/products/CutFilters";
 import PriceFilters from "@/components/products/PriceFilters";
 import ProductCard from "@/components/products/ProductCard";
 import ProductSearchBar from "@/components/products/ProductSearchBar";
@@ -10,6 +11,7 @@ import { getActiveCategories } from "@/api-services/category.service";
 import { getActiveProducts } from "@/api-services/product.service";
 import {
   buildProductParams,
+  parseCuttingOptionParam,
   parsePriceParam,
 } from "@/lib/product-query-params";
 
@@ -32,6 +34,11 @@ export default function ProductsPage() {
   const minPriceFromUrl = parsePriceParam(searchParams.get("minPrice"));
   const maxPriceFromUrl = parsePriceParam(searchParams.get("maxPrice"));
 
+  // Safe parse: unknown / empty cuttingOption -> null (All cuts)
+  const cuttingOptionFromUrl = parseCuttingOptionParam(
+    searchParams.get("cuttingOption"),
+  );
+
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,7 +52,14 @@ export default function ProductsPage() {
     search: searchFromUrl,
     minPrice: minPriceFromUrl,
     maxPrice: maxPriceFromUrl,
+    cuttingOption: cuttingOptionFromUrl,
   };
+
+  const hasActiveNonSearchFilters =
+    Boolean(selectedSlug) ||
+    minPriceFromUrl !== null ||
+    maxPriceFromUrl !== null ||
+    Boolean(cuttingOptionFromUrl);
 
   // Edge case: URL has min > max (hand-edited / stale) -> clear price + toast once
   useEffect(() => {
@@ -72,7 +86,7 @@ export default function ProductsPage() {
     setSearchInput(searchFromUrl);
   }, [searchFromUrl]);
 
-  // Debounce search typing -> URL (?search=), preserve category + price
+  // Debounce search typing -> URL (?search=), preserve category + price + cut
   useEffect(() => {
     const trimmed = searchInput.trim();
 
@@ -98,6 +112,7 @@ export default function ProductsPage() {
     selectedSlug,
     minPriceFromUrl,
     maxPriceFromUrl,
+    cuttingOptionFromUrl,
     setSearchParams,
   ]);
 
@@ -121,7 +136,7 @@ export default function ProductsPage() {
 
   // Server fetch whenever any URL filter changes
   const fetchProducts = useCallback(
-    async ({ category, search, minPrice, maxPrice }) => {
+    async ({ category, search, minPrice, maxPrice, cuttingOption }) => {
       setIsLoading(true);
 
       try {
@@ -130,6 +145,7 @@ export default function ProductsPage() {
           search: search || undefined,
           minPrice: minPrice ?? undefined,
           maxPrice: maxPrice ?? undefined,
+          cuttingOption: cuttingOption || undefined,
         });
         setProducts(response?.data || []);
       } catch (error) {
@@ -138,7 +154,7 @@ export default function ProductsPage() {
           error.response?.data || error.message,
         );
 
-        // Unknown category -> drop category, keep search + price
+        // Unknown category -> drop category, keep search + price + cut
         if (error.response?.status === 404 && category) {
           toast.error(getApiErrorMessage(error, "Category not found."));
           setSearchParams(
@@ -147,6 +163,7 @@ export default function ProductsPage() {
               search,
               minPrice,
               maxPrice,
+              cuttingOption,
             }),
           );
           return;
@@ -163,6 +180,7 @@ export default function ProductsPage() {
               search,
               minPrice: null,
               maxPrice: null,
+              cuttingOption,
             }),
           );
           return;
@@ -192,16 +210,18 @@ export default function ProductsPage() {
       search: searchFromUrl,
       minPrice: minPriceFromUrl,
       maxPrice: maxPriceFromUrl,
+      cuttingOption: cuttingOptionFromUrl,
     });
   }, [
     selectedSlug,
     searchFromUrl,
     minPriceFromUrl,
     maxPriceFromUrl,
+    cuttingOptionFromUrl,
     fetchProducts,
   ]);
 
-  // Category radio — preserve search + price
+  // Category radio — preserve search + price + cut
   const handleSelectCategory = (slug) => {
     setSearchParams(
       buildProductParams({
@@ -211,13 +231,23 @@ export default function ProductsPage() {
     );
   };
 
-  // Price chip — preserve category + search
+  // Price chip — preserve category + search + cut
   const handleSelectPrice = ({ minPrice, maxPrice }) => {
     setSearchParams(
       buildProductParams({
         ...currentFilters,
         minPrice,
         maxPrice,
+      }),
+    );
+  };
+
+  // Cut chip — preserve category + search + price
+  const handleSelectCuttingOption = (cuttingOption) => {
+    setSearchParams(
+      buildProductParams({
+        ...currentFilters,
+        cuttingOption,
       }),
     );
   };
@@ -235,14 +265,14 @@ export default function ProductsPage() {
 
   const emptyTitle = searchFromUrl
     ? "No products match your search"
-    : selectedSlug || minPriceFromUrl !== null || maxPriceFromUrl !== null
+    : hasActiveNonSearchFilters
       ? "No products match these filters"
       : "No products available right now";
 
   const emptySubtitle = searchFromUrl
     ? "Try a different keyword or clear search."
-    : selectedSlug || minPriceFromUrl !== null || maxPriceFromUrl !== null
-      ? "Try another category or price range."
+    : hasActiveNonSearchFilters
+      ? "Try another category, price, or cut."
       : "Check back soon — fresh items are added regularly.";
 
   const productCount = products.length;
@@ -262,6 +292,10 @@ export default function ProductsPage() {
           selectedMinPrice={minPriceFromUrl}
           selectedMaxPrice={maxPriceFromUrl}
           onSelect={handleSelectPrice}
+        />
+        <CutFilters
+          selectedCuttingOption={cuttingOptionFromUrl}
+          onSelect={handleSelectCuttingOption}
         />
       </CategoryFilters>
 
