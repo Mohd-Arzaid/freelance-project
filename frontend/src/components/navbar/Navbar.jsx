@@ -1,149 +1,429 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { FiLogOut, FiMenu, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import {
+  FiChevronDown,
+  FiLogOut,
+  FiMenu,
+  FiSearch,
+  FiX,
+} from "react-icons/fi";
+import { FaShoppingBag, FaUser, FaWallet } from "react-icons/fa";
 
+import { getActiveCategories } from "@/api-services/category.service";
 import useLogout from "@/hooks/useLogout";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
 
-const publicNavLinks = [
-  { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
-  { href: "/contact", label: "Contact" },
-];
-
-const accountNavLinks = [
-  { href: "/profile", label: "Profile" },
-  { href: "/addresses", label: "Addresses" },
-];
-
 export default function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const items = useCartStore((state) => state.items);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { handleLogout, isLoggingOut } = useLogout({ redirectTo: "/" });
 
+  const [categories, setCategories] = useState([]);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isShopOpen, setIsShopOpen] = useState(false);
+  const [searchCategory, setSearchCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const shopRef = useRef(null);
+
   const closeMenu = () => setIsMenuOpen(false);
+  const closeShop = () => setIsShopOpen(false);
 
-  const navLinks = user
-    ? [...publicNavLinks, ...accountNavLinks]
-    : publicNavLinks;
+  const isHomeActive = location.pathname === "/";
+  const isShopActive = location.pathname.startsWith("/products");
+  const isContactActive = location.pathname === "/contact";
 
-  const isActive = (href) =>
-    href === "/"
-      ? location.pathname === "/"
-      : location.pathname === href ||
-        location.pathname.startsWith(`${href}/`);
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const response = await getActiveCategories();
+        setCategories(response?.data || []);
+      } catch (error) {
+        console.error(
+          "GET ACTIVE CATEGORIES API ERROR............",
+          error.response?.data || error.message,
+        );
+      }
+    };
+
+    loadCategories();
+  }, []);
+
+  // Close shop dropdown on outside click
+  useEffect(() => {
+    const onPointerDown = (event) => {
+      if (!shopRef.current?.contains(event.target)) {
+        closeShop();
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  // Close menus on route change
+  useEffect(() => {
+    closeMenu();
+    closeShop();
+  }, [location.pathname, location.search]);
+
+  const runHeaderSearch = () => {
+    const params = new URLSearchParams();
+    const trimmed = searchQuery.trim();
+
+    if (trimmed) {
+      params.set("search", trimmed);
+    }
+
+    if (searchCategory && searchCategory !== "all") {
+      params.set("category", searchCategory);
+    }
+
+    const query = params.toString();
+    navigate(query ? `/products?${query}` : "/products");
+    closeMenu();
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      runHeaderSearch();
+    }
+  };
+
+  const handleComingSoon = (label) => {
+    toast(`${label} coming soon`);
+    closeMenu();
+    closeShop();
+  };
+
+  const navLinkClass =
+    "relative text-sm font-medium uppercase text-white transition-colors hover:text-white";
+
+  const mobileLinkClass =
+    "rounded-md px-2 py-3 text-[#38252a] transition hover:bg-[#fff0f2] hover:text-[#d32323]";
+
+  const dropdownLinkClass =
+    "block rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap text-[#444] transition hover:bg-[#fff0f2] hover:text-[#d32323]";
+
+  const iconBtnClass =
+    "relative rounded-full p-2 text-white transition-colors hover:bg-white/10";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 w-full font-sans">
+      <div
+        className={cn(
+          "relative mx-auto grid w-full items-center bg-[#d32323]",
+          "grid-cols-[auto_minmax(0,1fr)_auto] gap-2 px-4 py-2",
+          "min-[651px]:grid-cols-[auto_auto_minmax(170px,1fr)_auto] min-[651px]:gap-3",
+          "sm:px-6 lg:grid-cols-[auto_minmax(max-content,1fr)_minmax(260px,320px)_auto] lg:gap-4 lg:px-8",
+        )}
+      >
+        {/* Hamburger — mobile / tablet */}
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="cursor-pointer text-2xl text-white lg:hidden"
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? <FiX /> : <FiMenu />}
+        </button>
+
+        {/* Logo */}
         <Link
           to="/"
           onClick={closeMenu}
-          className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+          className="flex items-center"
+          aria-label="Elite NonVeg home"
         >
-          Elite NonVeg.
+          <img
+            src="/images/elite-logo.png"
+            alt="Elite Non-Veg"
+            className="h-12 w-auto object-contain sm:h-16"
+          />
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              to={link.href}
-              className={cn(
-                "relative text-sm font-medium uppercase transition-colors",
-                isActive(link.href)
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {link.label}
-              {isActive(link.href) && (
-                <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-primary" />
-              )}
-            </Link>
-          ))}
-        </div>
+        {/* Desktop nav */}
+        <nav
+          className="hidden items-center gap-8 lg:flex"
+          aria-label="Main menu"
+        >
+          <span className="grow-[3] basis-0" aria-hidden="true" />
 
-        <div className="flex items-center gap-2">
-          <Link
-            to="/cart"
-            onClick={closeMenu}
-            className="relative rounded-full p-2 text-foreground transition-colors hover:bg-surface"
-            aria-label="Cart"
-          >
-            <FiShoppingBag size={22} strokeWidth={1.75} />
-            {itemCount > 0 ? (
-              <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                {itemCount > 99 ? "99+" : itemCount}
-              </span>
+          <Link to="/" className={navLinkClass}>
+            Home
+            {isHomeActive ? (
+              <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-white" />
             ) : null}
           </Link>
+          <Link to="/#about" className={navLinkClass}>
+            About
+          </Link>
 
+          <div ref={shopRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setIsShopOpen((open) => !open)}
+              className={cn(navLinkClass, "inline-flex items-center gap-1")}
+              aria-expanded={isShopOpen}
+            >
+              Shop
+              <FiChevronDown
+                className={cn(
+                  "size-4 transition-transform",
+                  isShopOpen && "rotate-180",
+                )}
+              />
+              {isShopActive ? (
+                <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-white" />
+              ) : null}
+            </button>
+
+            {isShopOpen ? (
+              <div
+                className="absolute top-full left-0 z-50 mt-2 min-w-40 rounded-[10px] border border-[#f0e3e3] bg-white p-1 shadow-[0_12px_28px_rgba(31,15,15,0.14)]"
+                aria-label="Shop categories"
+              >
+                <Link
+                  to="/products"
+                  onClick={closeShop}
+                  className={dropdownLinkClass}
+                >
+                  All products
+                </Link>
+                {categories.map((category) => (
+                  <Link
+                    key={category.id || category.slug}
+                    to={`/products?category=${encodeURIComponent(category.slug)}`}
+                    onClick={closeShop}
+                    className={dropdownLinkClass}
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleComingSoon("Blog")}
+            className={navLinkClass}
+          >
+            Blog
+          </button>
+          <Link to="/contact" className={navLinkClass}>
+            Contact
+            {isContactActive ? (
+              <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full bg-white" />
+            ) : null}
+          </Link>
+          <button
+            type="button"
+            onClick={() => handleComingSoon("FAQ")}
+            className={navLinkClass}
+          >
+            FAQ
+          </button>
+
+          <span className="grow-[7] basis-0" aria-hidden="true" />
+        </nav>
+
+        {/* Search */}
+        <div
+          className={cn(
+            "flex h-10 w-full overflow-hidden rounded-xl border border-[#e7e7e7] bg-white",
+            "max-[650px]:col-span-full max-[650px]:row-start-2",
+            "focus-within:ring-2 focus-within:ring-white/80",
+          )}
+          role="search"
+        >
+          <div className="relative shrink-0 border-r border-[#eee]">
+            <select
+              value={searchCategory}
+              onChange={(event) => setSearchCategory(event.target.value)}
+              className="h-full appearance-none bg-white py-0 pl-3 pr-7 text-sm font-medium text-[#555] outline-none max-[650px]:pl-2.5 max-[650px]:pr-6 max-[650px]:text-xs"
+              aria-label="Search category"
+            >
+              <option value="all">All categories</option>
+              {categories.map((category) => (
+                <option
+                  key={category.id || category.slug}
+                  value={category.slug}
+                >
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            <FiChevronDown
+              size={14}
+              className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-[#555] max-[650px]:right-1"
+              aria-hidden="true"
+            />
+          </div>
+
+          <label className="flex min-w-0 flex-1 items-center gap-2 px-2 text-[#d32323]">
+            <FiSearch size={16} className="shrink-0" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search products"
+              className="w-full min-w-0 bg-transparent text-sm text-[#1a1a1a] outline-none placeholder:text-[#62585a]"
+              aria-label="Search products"
+            />
+          </label>
+        </div>
+
+        {/* Actions */}
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            "max-[650px]:col-start-3 max-[650px]:row-start-1",
+          )}
+        >
           <Link
             to={user ? "/profile" : "/login"}
             onClick={closeMenu}
-            className="rounded-full p-2 text-foreground transition-colors hover:bg-surface"
+            className={iconBtnClass}
+            title="My Account"
             aria-label={user ? "Profile" : "Sign in"}
           >
-            <FiUser size={22} strokeWidth={1.75} />
+            <FaUser size={22} />
           </Link>
 
           <button
             type="button"
-            onClick={() => setIsMenuOpen((open) => !open)}
-            className="cursor-pointer p-1 text-2xl text-foreground md:hidden"
-            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMenuOpen}
+            onClick={() => handleComingSoon("Wallet")}
+            className={iconBtnClass}
+            title="Wallet"
+            aria-label="Wallet"
           >
-            {isMenuOpen ? <FiX /> : <FiMenu />}
+            <FaWallet size={22} />
           </button>
+
+          <Link
+            to="/cart"
+            onClick={closeMenu}
+            className={iconBtnClass}
+            title="View Cart"
+            aria-label="Cart"
+          >
+            <FaShoppingBag size={22} />
+            <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#75122b] px-1 text-[10px] font-semibold text-white">
+              {itemCount > 99 ? "99+" : itemCount}
+            </span>
+          </Link>
         </div>
-      </nav>
 
-      {isMenuOpen && (
-        <div className="border-t border-border bg-background md:hidden">
-          <div className="flex flex-col px-4 py-4">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.href}
-                onClick={closeMenu}
-                className="rounded-md px-2 py-3 text-muted-foreground transition hover:bg-surface hover:text-foreground"
-              >
-                {link.label}
+        {/* Mobile / tablet menu panel */}
+        {isMenuOpen ? (
+          <div className="absolute inset-x-0 top-full z-50 max-h-[65vh] overflow-y-auto border-t border-[#ececec] bg-white px-4 py-4 shadow-lg lg:hidden">
+            <div className="flex flex-col">
+              <Link to="/" onClick={closeMenu} className={mobileLinkClass}>
+                Home
               </Link>
-            ))}
+              <Link
+                to="/#about"
+                onClick={closeMenu}
+                className={mobileLinkClass}
+              >
+                About
+              </Link>
 
-            {user ? (
+              <p className="px-2 pt-2 pb-1 text-xs font-semibold tracking-wide text-[#d32323] uppercase">
+                Shop
+              </p>
+              <Link
+                to="/products"
+                onClick={closeMenu}
+                className={cn(mobileLinkClass, "pl-4")}
+              >
+                All products
+              </Link>
+              {categories.map((category) => (
+                <Link
+                  key={category.id || category.slug}
+                  to={`/products?category=${encodeURIComponent(category.slug)}`}
+                  onClick={closeMenu}
+                  className={cn(mobileLinkClass, "pl-4")}
+                >
+                  {category.name}
+                </Link>
+              ))}
+
               <button
                 type="button"
-                disabled={isLoggingOut}
-                onClick={() => {
-                  closeMenu();
-                  handleLogout();
-                }}
-                className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border py-3 text-sm font-medium text-destructive transition hover:bg-surface disabled:opacity-60"
+                onClick={() => handleComingSoon("Blog")}
+                className={cn(mobileLinkClass, "w-full text-left")}
               >
-                <FiLogOut size={16} />
-                {isLoggingOut ? "Signing out..." : "Sign out"}
+                Blog
               </button>
-            ) : (
               <Link
-                to="/login"
+                to="/contact"
                 onClick={closeMenu}
-                className="mt-4 block rounded-lg bg-primary py-3 text-center text-sm font-medium text-primary-foreground transition hover:bg-primary-hover"
+                className={mobileLinkClass}
               >
-                Sign In
+                Contact
               </Link>
-            )}
+              <button
+                type="button"
+                onClick={() => handleComingSoon("FAQ")}
+                className={cn(mobileLinkClass, "w-full text-left")}
+              >
+                FAQ
+              </button>
+
+              {user ? (
+                <>
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
+                    className={mobileLinkClass}
+                  >
+                    Profile
+                  </Link>
+                  <Link
+                    to="/addresses"
+                    onClick={closeMenu}
+                    className={mobileLinkClass}
+                  >
+                    Addresses
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={isLoggingOut}
+                    onClick={() => {
+                      closeMenu();
+                      handleLogout();
+                    }}
+                    className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border py-3 text-sm font-medium text-destructive transition hover:bg-surface disabled:opacity-60"
+                  >
+                    <FiLogOut size={16} />
+                    {isLoggingOut ? "Signing out..." : "Sign out"}
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  className="mt-4 block rounded-lg bg-[#d32323] py-3 text-center text-sm font-medium text-white transition hover:bg-[#b71c1c]"
+                >
+                  Sign In
+                </Link>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        ) : null}
+      </div>
     </header>
   );
 }
