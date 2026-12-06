@@ -116,7 +116,7 @@ export default function Navbar() {
     "relative rounded-full p-2 text-white transition-colors hover:bg-white/10";
 
   return (
-    <header className="sticky top-0 z-50 w-full font-sans">
+    <header className="sticky top-0 z-50 w-full border-b border-border font-sans">
       <div
         className={cn(
           "relative mx-auto grid w-full items-center bg-[#d32323]",

@@ -24,3 +24,4 @@ dist-ssr
 *.sw?
 
 .env
+style_prompt.txt
