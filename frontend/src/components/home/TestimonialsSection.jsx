@@ -9,7 +9,10 @@ import {
   FaUtensils,
 } from "react-icons/fa6";
 
+import FrontendLayout from "@/pages/FrontendLayout";
 import { cn } from "@/lib/utils";
+
+const PORTRAIT = "clamp(100px,9vw,120px)";
 
 const TESTIMONIALS = [
   {
@@ -96,56 +99,77 @@ function TestimonialCard({ item, reduceMotion }) {
     <article
       data-testi-card
       className={cn(
-        "group relative flex min-w-0 snap-start flex-col gap-4 rounded-[24px_24px_24px_8px] border border-[#224d6c] bg-linear-to-br from-[#174d75] to-[#0c395a] px-5 pb-6 pt-4 text-white shadow-[0_14px_28px_rgba(12,57,90,0.22)] sm:px-6",
+        "group relative isolate flex min-w-0 snap-start flex-col gap-4 rounded-[24px_24px_24px_8px] border border-[#224d6c] bg-linear-to-br from-[#174d75] to-[#0c395a] pt-[1.1rem] px-[clamp(1.15rem,2vw,1.6rem)] pb-6 text-white shadow-[0_14px_28px_rgba(12,57,90,0.22)]",
         "flex-[0_0_100%] md:flex-[0_0_calc((100%-1.5rem)/2)] lg:flex-[0_0_calc((100%-5rem)/3)]",
         !reduceMotion &&
-          "transition-[transform,box-shadow] duration-[240ms] hover:-translate-y-0.5 hover:shadow-[0_17px_30px_rgba(12,57,90,0.3)]",
+          "transition-[transform,box-shadow] duration-[240ms] hover:-translate-y-[3px] hover:shadow-[0_17px_30px_rgba(12,57,90,0.3)]",
       )}
     >
-      {/* Red L-frame accent */}
+      {/* Red L-frame accent (Elite testi-card::before) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-2.5 -right-2.5 bottom-4 left-[calc(clamp(100px,9vw,120px)/2)] -z-10 rounded-tr-[32px] border-t-2 border-r-2 border-brand"
+        className="pointer-events-none absolute -top-[0.65rem] -right-[0.65rem] bottom-4 left-[calc(clamp(100px,9vw,120px)/2)] -z-10 rounded-tr-[32px] border-t-2 border-r-2 border-brand"
       />
 
-      <div className="relative min-h-[calc(clamp(100px,9vw,120px)/2)] pl-[calc(clamp(100px,9vw,120px)-0.2rem)] font-sans">
-        {item.avatar ? (
-          <img
-            src={item.avatar}
-            alt=""
-            width={120}
-            height={120}
-            loading="lazy"
-            className="absolute top-[calc(clamp(100px,9vw,120px)/-2.4)] left-3.5 size-[clamp(100px,9vw,120px)] rounded-full border-[3px] border-brand object-cover bg-[#0c395a] shadow-[0_6px_15px_rgba(0,0,0,0.28)]"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="absolute top-[calc(clamp(100px,9vw,120px)/-2.4)] left-3.5 grid size-[clamp(100px,9vw,120px)] place-items-center rounded-full border-[3px] border-brand bg-[#f9e7e9] text-[clamp(1.9rem,3vw,2.5rem)] text-[#ac202d] shadow-[0_6px_15px_rgba(0,0,0,0.28)]"
-          >
-            {Icon ? <Icon /> : null}
-          </span>
-        )}
-
-        <strong className="block text-base font-semibold leading-tight text-white">
-          {item.name}
-        </strong>
-        {item.location ? (
-          <span className="mt-0.5 block text-xs text-[#dce9f2]">{item.location}</span>
-        ) : null}
-        <div
-          className="mt-1 text-sm tracking-[0.12em] text-[#ffd700]"
-          role="img"
-          aria-label="5 out of 5 stars"
+      {/* Avatar is card-relative (Elite .testi-card), not user-relative */}
+      {item.avatar ? (
+        <img
+          src={item.avatar}
+          alt=""
+          width={120}
+          height={120}
+          loading="lazy"
+          className="absolute left-[0.85rem] z-[1] rounded-full border-[3px] border-brand object-cover bg-[#0c395a] shadow-[0_6px_15px_rgba(0,0,0,0.28)]"
+          style={{
+            top: `calc(${PORTRAIT} / -2.4)`,
+            width: PORTRAIT,
+            height: PORTRAIT,
+          }}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="absolute left-[0.85rem] z-[1] grid place-items-center rounded-full border-[3px] border-brand bg-[#f9e7e9] text-[clamp(1.9rem,3vw,2.5rem)] text-[#ac202d] shadow-[0_6px_15px_rgba(0,0,0,0.28)]"
+          style={{
+            top: `calc(${PORTRAIT} / -2.4)`,
+            width: PORTRAIT,
+            height: PORTRAIT,
+          }}
         >
-          ★★★★★
+          {Icon ? <Icon /> : null}
+        </span>
+      )}
+
+      <div
+        className="font-sans"
+        style={{
+          minHeight: `calc(${PORTRAIT} / 2)`,
+          paddingInlineStart: `calc(${PORTRAIT} - 0.2rem)`,
+        }}
+      >
+        <div className="relative z-10">
+          <strong className="block text-[clamp(1.05rem,1.6vw,1.25rem)] font-semibold leading-tight text-white">
+            {item.name}
+          </strong>
+          {item.location ? (
+            <span className="mt-0.5 block text-[0.78rem] text-[#dce9f2]">
+              {item.location}
+            </span>
+          ) : null}
+          <div
+            className="mt-1 text-[0.9rem] tracking-[0.12em] text-[#ffd700]"
+            role="img"
+            aria-label="5 out of 5 stars"
+          >
+            ★★★★★
+          </div>
         </div>
       </div>
 
-      <blockquote className="m-0 flex items-start gap-2 border-t border-white/20 pt-4 font-sans text-sm leading-relaxed text-[#f4f2ee]">
+      <blockquote className="m-0 flex items-start gap-[0.55rem] border-t border-white/20 pt-4 font-sans text-[0.92rem] leading-relaxed text-[#f4f2ee]">
         <span
           aria-hidden="true"
-          className="shrink-0 pt-0.5 text-4xl leading-none font-bold text-[#ffd700]"
+          className="shrink-0 pt-0.5 text-[2.6rem] leading-none font-bold text-[#ffd700]"
         >
           “
         </span>
@@ -214,23 +238,18 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <section
-      id="testimonials"
-      className="relative isolate w-full scroll-mt-20 overflow-hidden pb-12 font-sans"
+    <FrontendLayout
+      className="min-h-0 bg-transparent font-sans"
       style={{
         background:
           'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #fff',
       }}
-      aria-labelledby="testimonials-title"
     >
-      {/* Full-bleed red ellipse wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[58%] w-full bg-brand"
-        style={{ clipPath: "ellipse(100% 90% at 55% 100%)" }}
-      />
-
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section
+        id="testimonials"
+        className="scroll-mt-20 pb-12"
+        aria-labelledby="testimonials-title"
+      >
         <div className="border-b border-brand/30 py-8">
           <h2
             id="testimonials-title"
@@ -248,7 +267,7 @@ export default function TestimonialsSection() {
           aria-label="Sample testimonial cards"
           onScroll={updateActiveFromScroll}
           className={cn(
-            "mt-8 flex gap-5 overflow-x-auto overflow-y-visible overscroll-x-contain px-1.5 pt-14 pb-4 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c395a] md:gap-6 lg:gap-10",
+            "mt-8 flex gap-5 overflow-x-auto overflow-y-visible overscroll-x-contain pt-[3.55rem] px-[0.85rem] pb-[1.4rem] scroll-px-[0.85rem] snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c395a] md:gap-6 lg:gap-10",
             reduceMotion ? "scroll-auto" : "scroll-smooth",
           )}
         >
@@ -274,21 +293,21 @@ export default function TestimonialsSection() {
               aria-controls="testimonial-slides"
               aria-current={activePage === index ? "true" : "false"}
               onClick={() => scrollToPage(index)}
-              className="grid h-7 w-[26px] cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="grid h-7 w-[26px] cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "block rounded-full border border-white transition-[width,background-color] duration-[240ms]",
+                  "block rounded-full border border-brand transition-[width,background-color] duration-[240ms]",
                   activePage === index
-                    ? "h-2 w-[17px] rounded-[10px] bg-white"
+                    ? "h-2 w-[17px] rounded-[10px] bg-brand"
                     : "size-2 bg-transparent",
                 )}
               />
             </button>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+    </FrontendLayout>
   );
 }
