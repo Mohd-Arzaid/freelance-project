@@ -17,10 +17,8 @@ export default function CutFilters({
   };
 
   return (
-    <div className="rounded-xl border border-border p-5">
-      <h3 className="mb-4 text-sm font-semibold tracking-wide text-foreground">
-        CUT
-      </h3>
+    <fieldset className="border-0 p-0">
+      <legend className="mb-3 text-sm font-semibold text-foreground">Cut</legend>
 
       <div className="flex flex-wrap gap-1.5">
         {CUTTING_OPTIONS.map((option) => {
@@ -34,8 +32,8 @@ export default function CutFilters({
               className={cn(
                 "rounded-lg border px-3 py-1.5 text-xs font-medium transition active:scale-95",
                 selected
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+                  ? "border-[#d32323] bg-[#d32323] text-white"
+                  : "border-[#e7e7e7] bg-white text-[#555] hover:border-[#d32323] hover:text-[#d32323]",
               )}
             >
               {option.label}
@@ -43,6 +41,6 @@ export default function CutFilters({
           );
         })}
       </div>
-    </div>
+    </fieldset>
   );
 }

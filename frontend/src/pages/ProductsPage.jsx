@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
+import CatalogFilterChips from "@/components/products/CatalogFilterChips";
 import CategoryFilters from "@/components/products/CategoryFilters";
 import CutFilters from "@/components/products/CutFilters";
-import PriceFilters from "@/components/products/PriceFilters";
+import FromMenuTabs from "@/components/products/FromMenuTabs";
+import PriceRangeFilters from "@/components/products/PriceRangeFilters";
 import ProductCard from "@/components/products/ProductCard";
 import ProductSearchBar from "@/components/products/ProductSearchBar";
+import ProductSortSelect from "@/components/products/ProductSortSelect";
 import FrontendLayout from "@/pages/FrontendLayout";
 import { getActiveCategories } from "@/api-services/category.service";
 import { getActiveProducts } from "@/api-services/product.service";
@@ -17,12 +20,27 @@ import {
 } from "@/lib/product-query-params";
 
 const SEARCH_DEBOUNCE_MS = 400;
+const PRICE_CEILING = 2000;
 
 const getApiErrorMessage = (error, fallback) =>
   error.response?.data?.errors?.[0] ||
   error.response?.data?.message ||
   error.message ||
   fallback;
+
+const sortProducts = (list, sort) => {
+  if (!sort) return list;
+
+  const next = [...list];
+
+  if (sort === "low") {
+    next.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+  } else if (sort === "high") {
+    next.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
+  }
+
+  return next;
+};
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -43,6 +61,7 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [sortBy, setSortBy] = useState("");
 
   // Local search input (debounced into URL) — typing feels instant
   const [searchInput, setSearchInput] = useState(searchFromUrl);
@@ -56,11 +75,57 @@ export default function ProductsPage() {
     cuttingOption: cuttingOptionFromUrl,
   };
 
+  const selectedCategory = categories.find(
+    (category) => category.slug === selectedSlug,
+  );
+
+  const pageTitle = selectedCategory?.name || "All Products";
+
   const hasActiveNonSearchFilters =
     Boolean(selectedSlug) ||
     minPriceFromUrl !== null ||
     maxPriceFromUrl !== null ||
     Boolean(cuttingOptionFromUrl);
+
+  // Active filter chips for Current Search strip
+  const filterChips = useMemo(() => {
+    const chips = [];
+
+    if (selectedSlug) {
+      chips.push({
+        id: "category",
+        label: selectedCategory?.name || selectedSlug,
+      });
+    }
+
+    if (searchFromUrl) {
+      chips.push({ id: "search", label: `"${searchFromUrl}"` });
+    }
+
+    if (minPriceFromUrl !== null || maxPriceFromUrl !== null) {
+      const low = minPriceFromUrl ?? 0;
+      const high = maxPriceFromUrl ?? PRICE_CEILING;
+      chips.push({ id: "price", label: `₹${low} – ₹${high}` });
+    }
+
+    if (cuttingOptionFromUrl) {
+      chips.push({ id: "cut", label: cuttingOptionFromUrl });
+    }
+
+    return chips;
+  }, [
+    selectedSlug,
+    selectedCategory,
+    searchFromUrl,
+    minPriceFromUrl,
+    maxPriceFromUrl,
+    cuttingOptionFromUrl,
+  ]);
+
+  const displayedProducts = useMemo(
+    () => sortProducts(products, sortBy),
+    [products, sortBy],
+  );
 
   // Edge case: URL has min > max (hand-edited / stale) -> clear price + toast once
   useEffect(() => {
@@ -117,7 +182,7 @@ export default function ProductsPage() {
     setSearchParams,
   ]);
 
-  // Load categories once (sidebar)
+  // Load categories once (sidebar + tabs)
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -222,7 +287,7 @@ export default function ProductsPage() {
     fetchProducts,
   ]);
 
-  // Category radio — preserve search + price + cut
+  // Category — preserve search + price + cut
   const handleSelectCategory = (slug) => {
     setSearchParams(
       buildProductParams({
@@ -232,7 +297,17 @@ export default function ProductsPage() {
     );
   };
 
-  // Price chip — preserve category + search + cut
+  // View All — clears category only (Elite showAllFromMenu)
+  const handleViewAll = () => {
+    setSearchParams(
+      buildProductParams({
+        ...currentFilters,
+        category: "",
+      }),
+    );
+  };
+
+  // Price range — preserve category + search + cut
   const handleSelectPrice = ({ minPrice, maxPrice }) => {
     setSearchParams(
       buildProductParams({
@@ -264,6 +339,35 @@ export default function ProductsPage() {
     );
   };
 
+  // Clear a single chip
+  const handleClearChip = (chipId) => {
+    if (chipId === "category") {
+      handleSelectCategory("");
+      return;
+    }
+
+    if (chipId === "search") {
+      handleClearSearch();
+      return;
+    }
+
+    if (chipId === "price") {
+      handleSelectPrice({ minPrice: null, maxPrice: null });
+      return;
+    }
+
+    if (chipId === "cut") {
+      handleSelectCuttingOption(null);
+    }
+  };
+
+  // Clear all filters (keep nothing — Elite reset)
+  const handleClearFilters = () => {
+    setSearchInput("");
+    setSortBy("");
+    setSearchParams(buildProductParams({}));
+  };
+
   const emptyTitle = searchFromUrl
     ? "No products match your search"
     : hasActiveNonSearchFilters
@@ -276,39 +380,75 @@ export default function ProductsPage() {
       ? "Try another category, price, or cut."
       : "Check back soon — fresh items are added regularly.";
 
-  const productCount = products.length;
+  const productCount = displayedProducts.length;
   const countLabel =
     productCount === 1
-      ? "Showing 1 product"
-      : `Showing ${productCount} products`;
+      ? "1 product"
+      : `${productCount} products`;
 
   return (
     <FrontendLayout>
-        <div className="my-10 flex flex-col items-start gap-5 sm:flex-row">
+      <section className="my-8 sm:my-10" id="from-our-menu" aria-labelledby="categoryPageTitle">
+        {/* Heading + breadcrumb */}
+        <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <h2
+            id="categoryPageTitle"
+            className="text-xl font-semibold text-foreground sm:text-2xl"
+          >
+            {pageTitle}
+          </h2>
+
+          <nav
+            className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#b80e32] px-3 py-2 text-sm text-white"
+            aria-label="Breadcrumb"
+          >
+            <Link to="/" className="transition hover:underline">
+              Home
+            </Link>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{pageTitle}</span>
+          </nav>
+        </div>
+
+        {/* Category tabs + View All */}
+        <FromMenuTabs
+          categories={categories}
+          selectedSlug={selectedSlug}
+          onSelectCategory={handleSelectCategory}
+          onViewAll={handleViewAll}
+        />
+
+        {/* Catalog layout */}
+        <div className="flex flex-col items-start gap-5 md:flex-row md:gap-5">
           <CategoryFilters
             categories={categories}
             selectedSlug={selectedSlug}
             onSelect={handleSelectCategory}
+            filterCountLabel={!isLoading ? countLabel : ""}
+            onClearFilters={handleClearFilters}
+            chipsSlot={
+              <CatalogFilterChips
+                chips={filterChips}
+                onClearChip={handleClearChip}
+              />
+            }
           >
-            <PriceFilters
+            <PriceRangeFilters
               selectedMinPrice={minPriceFromUrl}
               selectedMaxPrice={maxPriceFromUrl}
+              ceiling={PRICE_CEILING}
               onSelect={handleSelectPrice}
             />
             <CutFilters
               selectedCuttingOption={cuttingOptionFromUrl}
               onSelect={handleSelectCuttingOption}
             />
+            <ProductSortSelect value={sortBy} onChange={setSortBy} />
           </CategoryFilters>
 
           <div className="min-w-0 flex-1">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-primary sm:text-2xl">
-                Products
-              </h2>
-            </div>
-
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/* Search */}
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <ProductSearchBar
                 value={searchInput}
                 onChange={setSearchInput}
@@ -317,16 +457,12 @@ export default function ProductsPage() {
               />
             </div>
 
-            {!isLoading ? (
-              <p className="mb-6 text-sm text-muted-foreground">{countLabel}</p>
-            ) : null}
-
             {isLoading ? (
               <p className="py-16 text-center text-sm text-muted-foreground">
                 Loading products...
               </p>
-            ) : products.length === 0 ? (
-              <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
+            ) : displayedProducts.length === 0 ? (
+              <div className="rounded-2xl border border-[#efdee1] bg-white px-6 py-16 text-center">
                 <h3 className="text-lg font-semibold text-foreground">
                   {emptyTitle}
                 </h3>
@@ -335,14 +471,19 @@ export default function ProductsPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
-                {products.map((product) => (
+              <div
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+                id="fromMenuGrid"
+                aria-live="polite"
+              >
+                {displayedProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             )}
           </div>
         </div>
+      </section>
     </FrontendLayout>
   );
 }
