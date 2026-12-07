@@ -210,10 +210,11 @@ export default function HeroSection({ onBrowseCategories }) {
     }, 700);
   };
 
-  // Elite `.hero-section` live background (styles.css override)
+  // Previous Elite hero wash:
+  // "radial-gradient(ellipse 52% 80% at 0% 0%, #eed6d9 0%, transparent 100%), radial-gradient(ellipse 55% 82% at 100% 100%, #efd3df 0%, transparent 100%), #f8f7fa"
   const heroSectionBackground = {
     background:
-      "radial-gradient(ellipse 52% 80% at 0% 0%, #eed6d9 0%, transparent 100%), radial-gradient(ellipse 55% 82% at 100% 100%, #efd3df 0%, transparent 100%), #f8f7fa",
+      'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #fff',
   };
 
   return (
