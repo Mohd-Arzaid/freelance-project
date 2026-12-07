@@ -20,6 +20,11 @@
   --color-primary-foreground: #ffffff;
   --color-primary-hover: #000000;
 
+  /* Brand (Elite red — rgb(211, 35, 35)) */
+  --color-brand: #d32323;
+  --color-brand-hover: #b71c1c;
+  --color-brand-foreground: #ffffff;
+
   /* Accent */
   --color-accent: #2563eb;
   --color-accent-foreground: #ffffff;

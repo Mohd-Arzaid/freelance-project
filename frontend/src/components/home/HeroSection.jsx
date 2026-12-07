@@ -1,6 +1,4 @@
-﻿import { Link } from "react-router-dom";
-
-import Button from "@/components/ui/button";
+﻿import { FaShoppingCart } from "react-icons/fa";
 
 export default function HeroSection({ onBrowseCategories }) {
   return (
@@ -23,36 +21,24 @@ export default function HeroSection({ onBrowseCategories }) {
 
       <div className="mx-auto mt-6 flex flex-col-reverse items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
         <div className="max-w-xl text-center lg:text-left">
-          <span className="inline-flex rounded-full bg-surface px-4 py-2 text-sm font-medium text-muted-foreground">
-            ✨ Fresh · Hyderabad
-          </span>
-
-          <h1 className="mt-6 text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-            Premium cuts, delivered fresh to your door
+          <h1 className="mt-6 text-xl font-bold italic leading-snug text-neutral-800 sm:text-xl lg:text-2xl">
+            Premium Black Pomfret hygienically filleted and cold-packed to lock
+            in freshness.
           </h1>
 
-          <p className="mt-6 text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Chicken, mutton, fish, and seafood — cut after you order, with
-            hygienic packing and reliable Hyderabad delivery slots.
+          <p className="mt-8 text-2xl font-bold italic text-brand sm:text-3xl lg:text-4xl">
+            Only first order 20% OFF
           </p>
 
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start">
-            <Link to="/products">
-              <Button
-                type="button"
-                className="h-auto w-full px-8 py-4 font-semibold sm:w-auto"
-              >
-                Shop products
-              </Button>
-            </Link>
-            <Button
+          <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:justify-center lg:justify-start">
+            <button
               type="button"
-              variant="outline"
-              className="h-auto px-8 py-4 font-semibold"
               onClick={onBrowseCategories}
+              className="inline-flex h-auto w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-8 py-4 text-base font-semibold tracking-wide text-brand-foreground uppercase shadow-[0_8px_20px_rgba(211,35,35,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-hover hover:shadow-[0_12px_26px_rgba(211,35,35,0.45)] sm:w-auto"
             >
-              Browse categories
-            </Button>
+              <FaShoppingCart size={16} aria-hidden="true" />
+              Buy now
+            </button>
           </div>
         </div>
 
