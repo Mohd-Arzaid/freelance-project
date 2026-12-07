@@ -104,7 +104,7 @@ export default function Navbar() {
   };
 
   const navLinkClass =
-    "relative text-sm font-medium uppercase text-white transition-colors hover:text-white";
+    "relative text-sm font-semibold uppercase text-white transition-colors hover:text-white";
 
   const mobileLinkClass =
     "rounded-md px-2 py-3 text-[#38252a] transition hover:bg-[#fff0f2] hover:text-[#d32323]";
