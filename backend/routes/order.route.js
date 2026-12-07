@@ -2,6 +2,7 @@ import express from "express";
 import {
   createOrder,
   getMyOrders,
+  getAllOrders,
   getOrderById,
   updateOrderFulfillmentStatus,
 } from "../controllers/order.controller.js";
@@ -16,7 +17,10 @@ const router = express.Router();
 router.route("/").get(isAuthenticated, getMyOrders);
 router.route("/").post(isAuthenticated, createOrder);
 
-// Admin — update tracker stage (more specific path before /:orderId is fine)
+// Admin — all orders (must be above /:orderId so "all" is not treated as id)
+router.route("/all").get(isAuthenticated, isAdmin, getAllOrders);
+
+// Admin — update tracker stage
 router
   .route("/:orderId/fulfillment-status")
   .patch(isAuthenticated, isAdmin, updateOrderFulfillmentStatus);

@@ -53,6 +53,30 @@ const formatOrderListItem = (order) => {
   };
 };
 
+// ADMIN LIST SUMMARY
+// Purpose -> getAllOrders cards: list fields + customer kaun hai
+// Example: { orderNumber: "ELT-12345", customer: { fullName, phoneNumber } }
+const formatAdminOrderListItem = (order) => {
+  const base = formatOrderListItem(order);
+  const customerDoc = order.customer;
+
+  // populate ke baad customer object hota hai; warna sirf ObjectId / null
+  const customerSummary =
+    customerDoc && typeof customerDoc === "object" && customerDoc._id
+      ? {
+          id: customerDoc._id,
+          fullName: customerDoc.fullName || "",
+          email: customerDoc.email || "",
+          phoneNumber: customerDoc.phoneNumber || "",
+        }
+      : null;
+
+  return {
+    ...base,
+    customer: customerSummary,
+  };
+};
+
 // Unique ELT-##### banane ke liye thodi retries (duplicate key edge case)
 const createOrderWithUniqueOrderNumber = async (orderPayload) => {
   const maxAttempts = 5;
@@ -286,6 +310,34 @@ export const getMyOrders = async (req, res) => {
     });
   } catch (error) {
     console.error("Get my orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// GET ALL ORDERS (admin only — route pe isAdmin)
+// Purpose -> Panel pe saari customers ki orders, newest pehle
+// getMyOrders se farq: koi customer filter nahi + customer populate
+// Example: Admin dekhe ELT-12345 → customer "Rahul" phone ...
+export const getAllOrders = async (req, res) => {
+  try {
+    // 1. Saari orders + lean customer fields (password kabhi nahi)
+    const orders = await Order.find()
+      .populate("customer", "fullName email phoneNumber")
+      .sort({ createdAt: -1 });
+
+    // 2. Admin list cards (summary + customer)
+    // Empty [] bhi 200 — abhi orders na hon toh bhi success
+    return res.status(200).json({
+      success: true,
+      message: "Orders fetched successfully",
+      data: orders.map(formatAdminOrderListItem),
+    });
+  } catch (error) {
+    console.error("Get all orders error:", error);
 
     return res.status(500).json({
       success: false,
