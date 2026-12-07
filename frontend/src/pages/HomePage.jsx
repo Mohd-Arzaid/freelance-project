@@ -4,6 +4,7 @@ import HeroSection from "@/components/home/HeroSection";
 import OrderGuideSection from "@/components/home/OrderGuideSection";
 import PromoGridSection from "@/components/home/PromoGridSection";
 import SellerShowcaseSection from "@/components/home/SellerShowcaseSection";
+import ServicesSection from "@/components/home/ServicesSection";
 import TodayMenuSection from "@/components/home/TodayMenuSection";
 import TrustRibbonSection from "@/components/home/TrustRibbonSection";
 import WhyChooseSection from "@/components/home/WhyChooseSection";
@@ -26,6 +27,7 @@ export default function HomePage() {
       <SellerShowcaseSection />
       <WhyChooseSection />
       <OrderGuideSection />
+      <ServicesSection />
     </div>
   );
 }
