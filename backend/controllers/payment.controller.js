@@ -2,7 +2,15 @@ import crypto from "crypto";
 import { Product } from "../models/product.model.js";
 import razorpayInstance from "../config/razorpay.js";
 import { computeOrderBill } from "../utils/orderBill.helper.js";
-import { createRazorpayOrderSchema } from "../validators/payment.validator.js";
+import {
+  placeEliteOrder,
+  PlaceEliteOrderError,
+} from "../utils/placeEliteOrder.helper.js";
+import { formatOrderResponse } from "./order.controller.js";
+import {
+  createRazorpayOrderSchema,
+  verifyRazorpayPaymentSchema,
+} from "../validators/payment.validator.js";
 
 // Unique receipt — Razorpay max 40 ASCII chars; duplicate receipt reject hota hai
 // Example: "elt_m1abc2_a3f9c1d2"
@@ -120,7 +128,81 @@ export const createRazorpayOrder = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: error?.error?.description || error.message || "Could not create Razorpay order",
+      message:
+        error?.error?.description ||
+        error.message ||
+        "Could not create Razorpay order",
+    });
+  }
+};
+
+// VERIFY RAZORPAY PAYMENT
+// Purpose -> Checkout success ke baad signature check, phir paid Elite order + stock
+// Official: HMAC-SHA256(order_id + "|" + payment_id, KEY_SECRET) === signature
+// Example: valid signature → paymentStatus "paid", razorpay ids store
+export const verifyRazorpayPayment = async (req, res) => {
+  try {
+    // 1. Validate body (Razorpay triple + place-order fields, no client bill)
+    const validationResult = verifyRazorpayPaymentSchema.safeParse(req.body);
+
+    if (!validationResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: validationResult.error.issues.map((issue) => issue.message),
+      });
+    }
+
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      ...orderInput
+    } = validationResult.data;
+
+    const customerId = req.user.userId;
+
+    // 2. Signature verify — spoofed "paid" POST block
+    const signaturePayload = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(signaturePayload)
+      .digest("hex");
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment verification failed. Invalid signature.",
+      });
+    }
+
+    // 3. Paid Elite order + stock (same helper as COD path)
+    const createdOrder = await placeEliteOrder({
+      customerId,
+      orderInput,
+      paymentStatus: "paid",
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Payment verified and order placed successfully",
+      data: formatOrderResponse(createdOrder),
+    });
+  } catch (error) {
+    if (error instanceof PlaceEliteOrderError) {
+      return res.status(error.statusCode || 400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    console.error("Verify Razorpay payment error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
     });
   }
 };

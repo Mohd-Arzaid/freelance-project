@@ -260,6 +260,25 @@ const orderSchema = new mongoose.Schema(
       uppercase: true,
       default: "",
     },
+
+    // 12. RAZORPAY ORDER ID
+    // Online pay pe Razorpay Orders API ka id — admin reconcile / idempotency ke liye
+    // COD pe empty string
+    // Example: "order_RB58MiP5SPFYyM"
+    razorpayOrderId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    // 13. RAZORPAY PAYMENT ID
+    // Checkout success ke baad milta hai — verify HMAC ke saath store
+    // Example: "pay_xxxxxxxx"
+    razorpayPaymentId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
   },
   // timestamps -> automatically createdAt aur updatedAt add karta hai
   { timestamps: true },

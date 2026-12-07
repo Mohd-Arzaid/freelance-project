@@ -39,7 +39,7 @@ export const CHECKOUT_PAY_METHODS = [
     id: "card",
     icon: "card",
     label: "Card / Net Banking",
-    hint: "Secure card payment (preview)",
+    hint: "Pay securely with card or net banking",
   },
 ];
 

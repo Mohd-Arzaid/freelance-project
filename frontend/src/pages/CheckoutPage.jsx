@@ -18,9 +18,52 @@ import { computeCartBill } from "@/components/cart/cart-pricing";
 import FrontendLayout from "@/pages/FrontendLayout";
 import { getMyAddresses } from "@/api-services/address.service";
 import { createOrder } from "@/api-services/order.service";
+import {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+} from "@/api-services/payment.service";
+import openRazorpayCheckout from "@/lib/openRazorpayCheckout";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
+
+const buildSuccessSnapshot = ({
+  placedOrder,
+  validatedAddress,
+  validatedSlot,
+  paymentMethod,
+  couponCode,
+  fallbackBill,
+}) => ({
+  orderId: placedOrder.orderNumber,
+  createdAt: Date.now(),
+  items: (placedOrder.items || []).map((line) => ({
+    id: `${line.product}__${line.selectedCuttingStyle}`,
+    productId: line.product,
+    name: line.productNameAtOrderTime,
+    image: line.productImageAtOrderTime || "",
+    price: line.pricePerPackAtOrderTime,
+    selectedCut: line.selectedCuttingStyle,
+    quantity: line.packQuantity,
+  })),
+  bill: {
+    subtotal: placedOrder.billBreakdown?.itemsSubtotal ?? fallbackBill.subtotal,
+    itemsSubtotal: placedOrder.billBreakdown?.itemsSubtotal,
+    discount: placedOrder.billBreakdown?.discount ?? fallbackBill.discount,
+    deliveryFee:
+      placedOrder.billBreakdown?.deliveryFee ?? fallbackBill.deliveryFee,
+    toPay: placedOrder.billBreakdown?.amountPayable ?? fallbackBill.toPay,
+  },
+  address: {
+    ...validatedAddress,
+    locality:
+      placedOrder.deliveryAddressSnapshot?.deliveryLocality ||
+      validatedAddress.locality,
+  },
+  slot: placedOrder.selectedDeliverySlot || validatedSlot,
+  payment: placedOrder.selectedPaymentMethod || paymentMethod,
+  couponCode: placedOrder.appliedCouponCode || couponCode,
+});
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -135,6 +178,38 @@ export default function CheckoutPage() {
     setStep(3);
   };
 
+  const finishPlacedOrder = ({
+    placedOrder,
+    paymentMethod,
+    fallbackBill,
+  }) => {
+    if (!placedOrder?.orderNumber) {
+      throw new Error("Order placed but no order number returned");
+    }
+
+    const snapshot = buildSuccessSnapshot({
+      placedOrder,
+      validatedAddress,
+      validatedSlot,
+      paymentMethod,
+      couponCode,
+      fallbackBill,
+    });
+
+    try {
+      localStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(snapshot));
+    } catch (storageError) {
+      console.error("SAVE LAST ORDER ERROR............", storageError.message);
+    }
+
+    setValidatedPayment(paymentMethod);
+    setOrderSnapshot(snapshot);
+    setOrderId(placedOrder.orderNumber);
+    setStep(4);
+    clearCart();
+    toast.success(`Order ${placedOrder.orderNumber} placed successfully`);
+  };
+
   const handleConfirmOrder = async ({ payment }) => {
     if (isConfirming) return;
 
@@ -192,72 +267,86 @@ export default function CheckoutPage() {
     };
 
     try {
-      const response = await createOrder(orderPayload);
-      const placedOrder = response?.data;
-
-      if (!placedOrder?.orderNumber) {
-        throw new Error("Order placed but no order number returned");
+      // COD — direct Elite order (pending)
+      if (paymentMethod === "cod") {
+        const response = await createOrder(orderPayload);
+        finishPlacedOrder({
+          placedOrder: response?.data,
+          paymentMethod,
+          fallbackBill: bill,
+        });
+        return;
       }
 
-      const snapshot = {
-        orderId: placedOrder.orderNumber,
-        createdAt: Date.now(),
-        items: (placedOrder.items || []).map((line) => ({
-          id: `${line.product}__${line.selectedCuttingStyle}`,
-          productId: line.product,
-          name: line.productNameAtOrderTime,
-          image: line.productImageAtOrderTime || "",
-          price: line.pricePerPackAtOrderTime,
-          selectedCut: line.selectedCuttingStyle,
-          quantity: line.packQuantity,
+      // UPI / card — Razorpay Order → Checkout → verify → paid Elite order
+      const razorpayResponse = await createRazorpayOrder({
+        items: items.map((item) => ({
+          product: item.productId,
+          packQuantity: item.quantity,
         })),
-        bill: {
-          subtotal: placedOrder.billBreakdown?.itemsSubtotal ?? bill.subtotal,
-          itemsSubtotal: placedOrder.billBreakdown?.itemsSubtotal,
-          discount: placedOrder.billBreakdown?.discount ?? bill.discount,
-          deliveryFee:
-            placedOrder.billBreakdown?.deliveryFee ?? bill.deliveryFee,
-          toPay: placedOrder.billBreakdown?.amountPayable ?? bill.toPay,
-        },
-        address: {
-          ...validatedAddress,
-          locality:
-            placedOrder.deliveryAddressSnapshot?.deliveryLocality ||
-            validatedAddress.locality,
-        },
-        slot: placedOrder.selectedDeliverySlot || validatedSlot,
-        payment: placedOrder.selectedPaymentMethod || paymentMethod,
-        couponCode: placedOrder.appliedCouponCode || couponCode,
-      };
+        appliedCouponCode: couponCode || "",
+      });
 
-      try {
-        localStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(snapshot));
-      } catch (storageError) {
-        console.error(
-          "SAVE LAST ORDER ERROR............",
-          storageError.message,
-        );
+      const razorpayData = razorpayResponse?.data;
+
+      if (!razorpayData?.razorpayOrderId || !razorpayData?.keyId) {
+        throw new Error("Could not start online payment");
       }
 
-      setValidatedPayment(paymentMethod);
-      setOrderSnapshot(snapshot);
-      setOrderId(placedOrder.orderNumber);
-      setStep(4);
-      clearCart();
-      toast.success(`Order ${placedOrder.orderNumber} placed successfully`);
+      const paymentResult = await openRazorpayCheckout({
+        key: razorpayData.keyId,
+        amount: razorpayData.amount,
+        currency: razorpayData.currency || "INR",
+        orderId: razorpayData.razorpayOrderId,
+        description: "Elite Nonveg fresh order",
+        prefill: {
+          name: user.fullName || validatedAddress.fullName || "",
+          email: user.email || "",
+          contact: user.phoneNumber || validatedAddress.phoneNumber || "",
+        },
+      });
+
+      const { billBreakdown: _clientBill, ...verifyBase } = orderPayload;
+
+      const verifyResponse = await verifyRazorpayPayment({
+        ...verifyBase,
+        razorpay_order_id: paymentResult.razorpay_order_id,
+        razorpay_payment_id: paymentResult.razorpay_payment_id,
+        razorpay_signature: paymentResult.razorpay_signature,
+      });
+
+      finishPlacedOrder({
+        placedOrder: verifyResponse?.data,
+        paymentMethod,
+        fallbackBill: {
+          subtotal: razorpayData.billBreakdown?.itemsSubtotal ?? bill.subtotal,
+          discount: razorpayData.billBreakdown?.discount ?? bill.discount,
+          deliveryFee:
+            razorpayData.billBreakdown?.deliveryFee ?? bill.deliveryFee,
+          toPay: razorpayData.billBreakdown?.amountPayable ?? bill.toPay,
+        },
+      });
     } catch (error) {
       console.error(
-        "CREATE ORDER API ERROR............",
+        "CHECKOUT PLACE ORDER ERROR............",
         error.response?.data || error.message,
       );
 
-      const errorMessage =
-        error.response?.data?.errors?.[0] ||
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to place order. Please try again.";
+      const isCancelled =
+        error?.message === "Payment cancelled" ||
+        /cancelled|canceled/i.test(String(error?.message || ""));
 
-      toast.error(errorMessage);
+      if (isCancelled) {
+        toast.error("Payment cancelled. Your cart is still saved.");
+      } else {
+        const errorMessage =
+          error.response?.data?.errors?.[0] ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to place order. Please try again.";
+
+        toast.error(errorMessage);
+      }
     } finally {
       setIsConfirming(false);
     }

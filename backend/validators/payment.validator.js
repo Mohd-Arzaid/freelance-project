@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createOrderSchema } from "./order.validator.js";
 
 // CREATE RAZORPAY ORDER VALIDATOR
 // Purpose -> Checkout se pehle Razorpay Order create API ka body check karna
@@ -47,3 +48,31 @@ export const createRazorpayOrderSchema = z.object({
     z.string().max(40, "Coupon code must be at most 40 characters").default(""),
   ),
 });
+
+// VERIFY RAZORPAY PAYMENT + PLACE ELITE ORDER
+// Purpose -> Checkout handler ke baad HMAC verify + paid Mongo order
+// billBreakdown client se nahi — server dubara compute karega
+// Example: razorpay_order_id "order_xxx" + upi cart payload
+export const verifyRazorpayPaymentSchema = createOrderSchema
+  .omit({ billBreakdown: true })
+  .extend({
+    razorpay_order_id: z
+      .string()
+      .trim()
+      .min(1, "Razorpay order id is required"),
+
+    razorpay_payment_id: z
+      .string()
+      .trim()
+      .min(1, "Razorpay payment id is required"),
+
+    razorpay_signature: z
+      .string()
+      .trim()
+      .min(1, "Razorpay signature is required"),
+
+    // Online only — COD is POST /orders
+    selectedPaymentMethod: z.enum(["upi", "card"], {
+      error: () => "Online payment method must be upi or card",
+    }),
+  });

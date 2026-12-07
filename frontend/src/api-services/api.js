@@ -45,3 +45,8 @@ export const orderEndpoints = {
   UPDATE_ORDER_FULFILLMENT_STATUS_API: (id) =>
     BASE_URL + `/orders/${id}/fulfillment-status`,
 };
+
+export const paymentEndpoints = {
+  CREATE_RAZORPAY_ORDER_API: BASE_URL + "/payments/razorpay/order",
+  VERIFY_RAZORPAY_PAYMENT_API: BASE_URL + "/payments/razorpay/verify",
+};
