@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
 import { FaMotorcycle } from "react-icons/fa6";
 
 import FrontendLayout from "@/pages/FrontendLayout";
@@ -63,6 +65,90 @@ const EXPLORE_CATEGORIES = [
   },
 ];
 
+const RING_IDLE_SHADOW = "0 4px 14px rgba(0, 0, 0, 0.06), 0 0 0 0 rgba(211, 35, 35, 0.08)";
+const RING_GLOW_SHADOW =
+  "0 4px 16px rgba(0, 0, 0, 0.07), 0 0 0 5px rgba(211, 35, 35, 0.08)";
+const RING_HOVER_SHADOW = "0 8px 20px rgba(211, 35, 35, 0.2)";
+
+function CategoryCircleCard({ category }) {
+  const [hovered, setHovered] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  const ringAnimate = reduceMotion
+    ? {
+        scale: 1,
+        borderColor: "#d9252a",
+        boxShadow: RING_IDLE_SHADOW,
+      }
+    : hovered
+      ? {
+          scale: 1.12,
+          borderColor: "#d32323",
+          boxShadow: RING_HOVER_SHADOW,
+        }
+      : {
+          scale: 1,
+          borderColor: ["#d9252a", "#a8141a", "#d9252a"],
+          boxShadow: [RING_IDLE_SHADOW, RING_GLOW_SHADOW, RING_IDLE_SHADOW],
+        };
+
+  const ringTransition = reduceMotion
+    ? { duration: 0 }
+    : hovered
+      ? { duration: 0.25, ease: "easeOut" }
+      : {
+          borderColor: { duration: 3.2, ease: "easeInOut", repeat: Infinity },
+          boxShadow: { duration: 3.2, ease: "easeInOut", repeat: Infinity },
+          scale: { duration: 0.25, ease: "easeOut" },
+        };
+
+  return (
+    <Link
+      to={`/products?category=${encodeURIComponent(category.slug)}`}
+      className="flex flex-col items-center gap-3 text-center"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <motion.span
+        className="flex size-24 items-center justify-center overflow-hidden rounded-full border-2 bg-white sm:size-28"
+        style={{ borderStyle: "solid" }}
+        animate={ringAnimate}
+        transition={ringTransition}
+      >
+        <motion.img
+          src={category.image}
+          alt={category.name}
+          className="max-w-none rounded-full object-cover"
+          style={{ width: "124%", height: "124%", flex: "0 0 124%" }}
+          animate={
+            reduceMotion
+              ? { rotate: 0 }
+              : hovered
+                ? { rotate: [0, 360] }
+                : { rotate: 0 }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : hovered
+                ? { repeat: Infinity, duration: 3, ease: "linear" }
+                : { duration: 0.3, ease: "easeOut" }
+          }
+        />
+      </motion.span>
+      <motion.span
+        className="text-sm font-semibold"
+        animate={{
+          color: hovered ? "#d32323" : "#333333",
+        }}
+        transition={{ duration: reduceMotion ? 0 : 0.2 }}
+      >
+        {category.name}
+      </motion.span>
+    </Link>
+  );
+}
+
 export default function ExploreCategories() {
   return (
     <FrontendLayout
@@ -86,22 +172,10 @@ export default function ExploreCategories() {
         <div className="my-10">
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
             {EXPLORE_CATEGORIES.map((category) => (
-              <Link
+              <CategoryCircleCard
                 key={`${category.slug}-${category.name}`}
-                to={`/products?category=${encodeURIComponent(category.slug)}`}
-                className="group flex flex-col items-center gap-3 text-center"
-              >
-                <span className="flex size-24 items-center justify-center overflow-hidden rounded-full border border-border bg-surface transition group-hover:border-primary sm:size-28">
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                </span>
-                <span className="text-sm font-medium text-foreground">
-                  {category.name}
-                </span>
-              </Link>
+                category={category}
+              />
             ))}
           </div>
         </div>
