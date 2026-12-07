@@ -26,4 +26,14 @@ export const adminSidebarLinks = [
       },
     ],
   },
+  {
+    title: "ORDERS",
+    items: [
+      {
+        to: "/admin/orders",
+        label: "Orders",
+        icon: "FiShoppingBag",
+      },
+    ],
+  },
 ];

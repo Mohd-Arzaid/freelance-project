@@ -6,6 +6,7 @@ import AdminDashboardLayout from "@/pages/AdminDashboardLayout";
 import AdminHomePage from "@/pages/AdminHomePage";
 import AdminCategoriesPage from "@/pages/AdminCategoriesPage";
 import AdminProductsPage from "@/pages/AdminProductsPage";
+import AdminOrdersPage from "@/pages/AdminOrdersPage";
 import HomePage from "@/pages/HomePage";
 import ProductsPage from "@/pages/ProductsPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -39,6 +40,7 @@ export default function App() {
           <Route index element={<AdminHomePage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="products" element={<AdminProductsPage />} />
+          <Route path="orders" element={<AdminOrdersPage />} />
         </Route>
 
         <Route
