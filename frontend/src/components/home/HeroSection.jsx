@@ -1,6 +1,12 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { animate, motion, useMotionValue } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import {
   FaCartShopping,
   FaEgg,
@@ -10,6 +16,67 @@ import {
   FaUtensils,
 } from "react-icons/fa6";
 import { GiCrab, GiShrimp } from "react-icons/gi";
+
+const HERO_SLIDES = [
+  {
+    headline: "Fresh Prawns",
+    image: "/images/hero-prawns.png",
+    alt: "Fresh prawns served with lemon and herbs",
+    caption:
+      "Ocean-fresh prawns, hygienically cleaned and vacuum-sealed for peak flavor.",
+  },
+  {
+    headline: "Authentic Pickles",
+    image: "/images/hero-pickles.png",
+    alt: "Assorted chicken, mutton, fish and prawn pickles",
+    caption:
+      "Preservative-free pickles, crafted in a spotless kitchen for authentic homestyle flavor.",
+  },
+  {
+    headline: "Fresh Mutton",
+    image: "/images/hero-mutton.png",
+    alt: "Fresh mutton cuts on a serving platter",
+    caption:
+      "Tender, farm-fresh cuts processed under strict hygiene standards for safe cooking.",
+  },
+  {
+    headline: "Fresh Fish",
+    image: "/images/hero-fish.png",
+    alt: "Fresh fish cuts served with herbs and lemon",
+    caption:
+      "Sustainably sourced catch, hygienically gutted and chilled straight from the coast.",
+  },
+  {
+    headline: "Fresh Chicken",
+    image: "/images/hero-chicken.png",
+    alt: "Fresh chicken cuts served with herbs and lemon",
+    caption:
+      "Farm-fresh, antibiotic-free poultry handled with uncompromising hygiene from farm to pack.",
+  },
+  {
+    headline: "Black Pomfret",
+    image: "/images/hero-black-fish.png",
+    alt: "Premium Black Pomfret, filleted and cold-packed",
+    caption:
+      "Premium Black Pomfret hygienically filleted and cold-packed to lock in freshness.",
+  },
+  {
+    headline: "Ready-to-Cook Favorites",
+    image: "/images/hero-ready-to-cook.png",
+    alt: "Marinated ready-to-cook chicken pieces",
+    caption:
+      "Chef-crafted, hygienically marinated meals ready for your pan in minutes.",
+  },
+  {
+    headline: "Fresh Sare Fish",
+    image: "/images/hero-sarefish.png",
+    alt: "Whole fresh sare fish with fish cuts and lemon",
+    caption:
+      "Finest Sare fish cuts, cleaned in purified water and packed for zero-compromise freshness.",
+  },
+];
+
+const CROSSFADE = { duration: 0.95, ease: "easeInOut" };
 
 const HERO_PILLS = [
   { label: "Fish", slug: "fish", Icon: FaFish },
@@ -47,8 +114,24 @@ export default function HeroSection({ onBrowseCategories }) {
   const firstCardRef = useRef(null);
   const [pills, setPills] = useState(HERO_PILLS);
   const [spinningLabel, setSpinningLabel] = useState(null);
+  const [slideIndex, setSlideIndex] = useState(0);
   const x = useMotionValue(0);
   const isAnimatingRef = useRef(false);
+  const reduceMotion = useReducedMotion();
+  const slide = HERO_SLIDES[slideIndex];
+  const crossfadeTransition = reduceMotion
+    ? { duration: 0 }
+    : CROSSFADE;
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setSlideIndex((current) => (current + 1) % HERO_SLIDES.length);
+    }, 5000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -147,10 +230,32 @@ export default function HeroSection({ onBrowseCategories }) {
 
       <div className="mx-auto mt-6 flex flex-col-reverse items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
         <div className="max-w-xl text-center lg:text-left">
-          <h1 className="mx-auto mt-6 max-w-md text-base font-bold italic leading-snug text-neutral-800 sm:text-lg lg:mx-0 lg:text-xl">
-            Premium Black Pomfret hygienically filleted and cold-packed to lock
-            in freshness.
-          </h1>
+          <div
+            className="mx-auto mt-6 grid max-w-md lg:mx-0"
+            aria-live="polite"
+          >
+            {HERO_SLIDES.map((item) => (
+              <span
+                key={`measure-${item.headline}`}
+                className="invisible pointer-events-none col-start-1 row-start-1 text-base font-bold italic leading-snug text-neutral-800 sm:text-lg lg:text-xl"
+                aria-hidden="true"
+              >
+                {item.caption}
+              </span>
+            ))}
+            <AnimatePresence mode="sync" initial={false}>
+              <motion.h1
+                key={slide.caption}
+                className="col-start-1 row-start-1 text-base font-bold italic leading-snug text-neutral-800 sm:text-lg lg:text-xl"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={crossfadeTransition}
+              >
+                {slide.caption}
+              </motion.h1>
+            </AnimatePresence>
+          </div>
 
           <p className="mt-8 text-2xl font-bold italic text-brand sm:text-3xl lg:text-4xl">
             Only first order 20% OFF
@@ -252,12 +357,19 @@ export default function HeroSection({ onBrowseCategories }) {
         <div className="relative w-full max-w-md lg:max-w-none">
           <div className="absolute inset-0 rounded-3xl bg-surface" />
 
-          <div className="relative overflow-hidden rounded-3xl">
-            <img
-              src="/images/hero-chicken.png"
-              alt="Fresh chicken"
-              className="h-auto w-full object-cover lg:h-130"
-            />
+          <div className="relative grid overflow-hidden rounded-3xl">
+            <AnimatePresence mode="sync" initial={false}>
+              <motion.img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.alt}
+                className="col-start-1 row-start-1 h-auto w-full object-cover lg:h-130"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={crossfadeTransition}
+              />
+            </AnimatePresence>
           </div>
 
           <div className="absolute bottom-4 left-4 rounded-2xl bg-white p-4 shadow-xl sm:bottom-6 sm:left-6 sm:p-5">
