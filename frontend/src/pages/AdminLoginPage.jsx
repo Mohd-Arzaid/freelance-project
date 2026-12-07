@@ -3,11 +3,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
-import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { adminLoginSchema } from "@/schemas/admin.schema";
 import { adminLogin } from "@/api-services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
+import { cn } from "@/lib/utils";
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -30,8 +30,8 @@ export default function AdminLoginPage() {
   // Already logged-in admin — login form mat dikhao
   if (isAuthLoading) {
     return (
-      <div className="flex min-h-[70vh] w-full items-center justify-center bg-background px-4">
-        <p className="text-sm text-muted-foreground">Checking session...</p>
+      <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4">
+        <p className="text-sm text-[#594950]">Checking session...</p>
       </div>
     );
   }
@@ -68,18 +68,20 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <section className="flex min-h-[70vh] w-full items-center justify-center px-4 py-16">
+    <section className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-16 sm:py-20">
       <div className="w-full max-w-md">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-foreground">Admin Login</h1>
-          <p className="mt-3 text-muted-foreground">
+        <div className="mb-8 text-center">
+          <h1 className="text-xl font-semibold text-[#281c20] sm:text-2xl">
+            Admin Login
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-[#594950]">
             Login with your email and password to manage the admin panel.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit(handleAdminLogin)}
-          className="mt-8 space-y-5"
+          className="space-y-5"
         >
           <Input
             label="Email"
@@ -99,16 +101,25 @@ export default function AdminLoginPage() {
             {...register("password")}
           />
 
-          <Button type="submit" fullWidth disabled={isSubmitting}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={cn(
+              "inline-flex h-12 w-full items-center justify-center rounded-lg px-7 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition",
+              isSubmitting
+                ? "cursor-not-allowed bg-[#d32323]/60"
+                : "cursor-pointer bg-[#d32323] hover:bg-[#b71c1c]",
+            )}
+          >
             {isSubmitting ? "Please wait..." : "Login"}
-          </Button>
+          </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="mt-8 text-center text-sm text-[#594950]">
           Customer account?{" "}
           <Link
             to="/login"
-            className="font-semibold text-primary hover:underline"
+            className="font-semibold text-[#d32323] transition hover:underline"
           >
             Login with OTP
           </Link>
