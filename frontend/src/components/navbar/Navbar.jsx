@@ -119,7 +119,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-border font-sans">
       <div
         className={cn(
-          "relative mx-auto grid w-full items-center bg-[#d32323]",
+          "relative mx-auto grid w-full items-center bg-brand",
           "grid-cols-[auto_minmax(0,1fr)_auto] gap-2 px-4 py-2",
           "min-[651px]:grid-cols-[auto_auto_minmax(170px,1fr)_auto] min-[651px]:gap-3",
           "sm:px-6 lg:grid-cols-[auto_minmax(max-content,1fr)_minmax(260px,320px)_auto] lg:gap-4 lg:px-8",
@@ -155,7 +155,7 @@ export default function Navbar() {
           className="hidden items-center gap-8 lg:flex"
           aria-label="Main menu"
         >
-          <span className="grow-[3] basis-0" aria-hidden="true" />
+          <span className="grow-3 basis-0" aria-hidden="true" />
 
           <Link to="/" className={navLinkClass}>
             Home
@@ -233,7 +233,7 @@ export default function Navbar() {
             FAQ
           </button>
 
-          <span className="grow-[7] basis-0" aria-hidden="true" />
+          <span className="grow-7 basis-0" aria-hidden="true" />
         </nav>
 
         {/* Search */}
@@ -269,7 +269,7 @@ export default function Navbar() {
             />
           </div>
 
-          <label className="flex min-w-0 flex-1 items-center gap-2 px-2 text-[#d32323]">
+          <label className="flex min-w-0 flex-1 items-center gap-2 px-2 text-brand">
             <FiSearch size={16} className="shrink-0" aria-hidden="true" />
             <input
               type="search"
@@ -339,7 +339,7 @@ export default function Navbar() {
                 About
               </Link>
 
-              <p className="px-2 pt-2 pb-1 text-xs font-semibold tracking-wide text-[#d32323] uppercase">
+              <p className="px-2 pt-2 pb-1 text-xs font-semibold tracking-wide text-brand uppercase">
                 Shop
               </p>
               <Link
@@ -415,7 +415,7 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={closeMenu}
-                  className="mt-4 block rounded-lg bg-[#d32323] py-3 text-center text-sm font-medium text-white transition hover:bg-[#b71c1c]"
+                  className="mt-4 block rounded-lg bg-brand py-3 text-center text-sm font-medium text-white transition hover:bg-brand-hover"
                 >
                   Sign In
                 </Link>
