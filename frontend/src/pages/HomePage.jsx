@@ -5,6 +5,7 @@ import PromoGridSection from "@/components/home/PromoGridSection";
 import SellerShowcaseSection from "@/components/home/SellerShowcaseSection";
 import TodayMenuSection from "@/components/home/TodayMenuSection";
 import TrustRibbonSection from "@/components/home/TrustRibbonSection";
+import WhyChooseSection from "@/components/home/WhyChooseSection";
 
 export default function HomePage() {
   const scrollToCategories = () => {
@@ -22,6 +23,7 @@ export default function HomePage() {
       <TodayMenuSection />
       <BestSellingSection />
       <SellerShowcaseSection />
+      <WhyChooseSection />
     </div>
   );
 }
