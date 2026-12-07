@@ -45,11 +45,13 @@ export default function App() {
 
         <Route
           element={
-            <>
+            <div className="flex min-h-dvh flex-col">
               <Navbar />
-              <Outlet />
+              <div className="flex min-h-0 flex-1 flex-col">
+                <Outlet />
+              </div>
               <Footer />
-            </>
+            </div>
           }
         >
           <Route
