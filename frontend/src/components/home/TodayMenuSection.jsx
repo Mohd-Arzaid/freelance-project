@@ -374,7 +374,7 @@ export default function TodayMenuSection() {
           'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #eef3f6',
       }}
     >
-      <section id="today-menu" className="scroll-mt-20 pb-10" aria-label="Today's menu">
+      <section id="today-menu" className="scroll-mt-20 pb-12" aria-label="Today's menu">
         <div className="flex flex-col gap-3 border-b border-brand/30 py-8 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-sans text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Today&apos;s Menu

@@ -103,14 +103,14 @@ export default function TrustRibbonSection() {
           'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #eef3f6',
       }}
     >
-      <section aria-label="Trust features">
+      <section className="pb-12" aria-label="Trust features">
         <div className="border-b border-brand/30 py-8">
           <h2 className="font-sans text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Fresh and Healthy. Always.
           </h2>
         </div>
 
-        <div className="my-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {TRUST_FEATURES.map((feature, index) => (
             <TrustFeatureCard
               key={feature.title}

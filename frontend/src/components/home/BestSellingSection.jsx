@@ -208,6 +208,7 @@ function BestPillCard({ item }) {
         reduceMotion
           ? undefined
           : {
+              borderColor: showMotion ? "#f3263d" : "#f1d4d6",
               boxShadow: showMotion
                 ? "0 14px 30px rgba(0,0,0,0.11)"
                 : "0 8px 24px rgba(0,0,0,0.055)",
@@ -362,7 +363,7 @@ export default function BestSellingSection() {
           'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #fff',
       }}
     >
-      <section id="best-selling" className="scroll-mt-20 pb-10" aria-label="Best selling">
+      <section id="best-selling" className="scroll-mt-20 pb-12" aria-label="Best selling">
         <div className="flex flex-col gap-3 border-b border-brand/30 py-8 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-sans text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Best Selling

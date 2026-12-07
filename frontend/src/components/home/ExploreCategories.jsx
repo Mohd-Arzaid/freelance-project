@@ -158,7 +158,7 @@ export default function ExploreCategories() {
           'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #fff',
       }}
     >
-      <section id="explore-categories" className="scroll-mt-20">
+      <section id="explore-categories" className="scroll-mt-20 pb-12">
         <div className="flex flex-col gap-3 border-b border-brand/30 py-8 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Explore categories
@@ -169,7 +169,7 @@ export default function ExploreCategories() {
           </span>
         </div>
 
-        <div className="my-10">
+        <div className="mt-10">
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
             {EXPLORE_CATEGORIES.map((category) => (
               <CategoryCircleCard
