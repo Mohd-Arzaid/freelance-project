@@ -217,11 +217,11 @@ export default function HeroSection({ onBrowseCategories }) {
   };
 
   return (
-    <FrontendLayout className="min-h-0 bg-transparent" style={heroSectionBackground}>
-      <section
-        id="hero"
-        className="relative overflow-x-clip"
-      >
+    <FrontendLayout
+      className="min-h-0 bg-transparent"
+      style={heroSectionBackground}
+    >
+      <section id="hero" className="relative overflow-x-clip">
         <div className="mx-auto mt-6 flex flex-col items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
           <div className="w-full max-w-xl text-center lg:text-left">
             <div
@@ -231,7 +231,7 @@ export default function HeroSection({ onBrowseCategories }) {
               {HERO_SLIDES.map((item) => (
                 <span
                   key={`measure-${item.headline}`}
-                  className="invisible pointer-events-none col-start-1 row-start-1 w-full text-base font-bold italic leading-snug wrap-break-word text-neutral-800 sm:text-lg lg:text-xl"
+                  className="invisible pointer-events-none col-start-1 row-start-1 w-full text-base font-bold italic leading-snug wrap-break-word text-black sm:text-lg lg:text-xl"
                   aria-hidden="true"
                 >
                   {item.caption}
@@ -240,7 +240,7 @@ export default function HeroSection({ onBrowseCategories }) {
               <AnimatePresence mode="sync" initial={false}>
                 <motion.h1
                   key={slide.caption}
-                  className="col-start-1 row-start-1 w-full text-base font-bold italic leading-snug wrap-break-word text-neutral-800 sm:text-lg lg:text-xl"
+                  className="col-start-1 row-start-1 w-full text-base font-bold italic leading-snug wrap-break-word text-black sm:text-lg lg:text-xl"
                   initial={reduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -355,8 +355,7 @@ export default function HeroSection({ onBrowseCategories }) {
             <div
               className="absolute inset-0 rounded-3xl"
               style={{
-                background:
-                  "linear-gradient(140deg, #d32323 0%, #b71c1c 100%)",
+                background: "linear-gradient(140deg, #d32323 0%, #b71c1c 100%)",
               }}
               aria-hidden="true"
             />
@@ -419,7 +418,7 @@ export default function HeroSection({ onBrowseCategories }) {
                 className="size-1.5 shrink-0 rounded-full bg-brand sm:size-2"
                 aria-hidden="true"
               />
-              <span className="text-xs font-semibold text-neutral-800 sm:text-sm">
+              <span className="text-xs font-semibold text-black sm:text-sm">
                 20% OFF
               </span>
             </div>
@@ -429,7 +428,7 @@ export default function HeroSection({ onBrowseCategories }) {
                 className="size-1.5 shrink-0 rounded-full bg-brand sm:size-2"
                 aria-hidden="true"
               />
-              <span className="text-xs font-semibold text-neutral-800 sm:text-sm">
+              <span className="text-xs font-semibold text-black sm:text-sm">
                 Hyderabad delivery
               </span>
             </div>
@@ -439,7 +438,7 @@ export default function HeroSection({ onBrowseCategories }) {
                 className="size-1.5 shrink-0 rounded-full bg-brand sm:size-2"
                 aria-hidden="true"
               />
-              <span className="text-xs font-semibold text-neutral-800 sm:text-sm">
+              <span className="text-xs font-semibold text-black sm:text-sm">
                 Cut after you order
               </span>
             </div>
