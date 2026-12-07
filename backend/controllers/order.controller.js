@@ -8,7 +8,7 @@ import {
   generateEliteOrderNumber,
 } from "../utils/orderBill.helper.js";
 
-// Shared order payload for create / later list-detail
+// Shared order payload for create / detail
 const formatOrderResponse = (order) => ({
   id: order._id,
   orderNumber: order.orderNumber,
@@ -25,6 +25,30 @@ const formatOrderResponse = (order) => ({
   createdAt: order.createdAt,
   updatedAt: order.updatedAt,
 });
+
+// LIST CARD SUMMARY
+// Purpose -> My Orders list pe halka payload (full items/address nahi)
+// Example: { orderNumber: "ELT-12345", amountPayable: 480, itemCount: 3 }
+const formatOrderListItem = (order) => {
+  const itemCount = Array.isArray(order.items)
+    ? order.items.reduce(
+        (sum, line) => sum + (Number(line.packQuantity) || 0),
+        0,
+      )
+    : 0;
+
+  return {
+    id: order._id,
+    orderNumber: order.orderNumber,
+    fulfillmentStatus: order.fulfillmentStatus,
+    paymentStatus: order.paymentStatus,
+    selectedDeliverySlot: order.selectedDeliverySlot,
+    selectedPaymentMethod: order.selectedPaymentMethod,
+    amountPayable: order.billBreakdown?.amountPayable ?? 0,
+    itemCount,
+    createdAt: order.createdAt,
+  };
+};
 
 // Unique ELT-##### banane ke liye thodi retries (duplicate key edge case)
 const createOrderWithUniqueOrderNumber = async (orderPayload) => {
@@ -228,6 +252,81 @@ export const createOrder = async (req, res) => {
     });
   } catch (error) {
     console.error("Create order error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// GET MY ORDERS
+// Purpose -> Logged-in customer ke saare orders, newest pehle
+// IDOR safe: sirf req.user.userId se filter — body/query userId trust nahi
+// Empty list [] OK — 404 nahi (abhi koi order na ho toh bhi success)
+export const getMyOrders = async (req, res) => {
+  try {
+    // 1. Customer id JWT se
+    const customerId = req.user.userId;
+
+    // 2. Index { customer: 1, createdAt: -1 } use hota hai
+    // Example: User A ke 5 orders → newest ELT pehle
+    const orders = await Order.find({ customer: customerId }).sort({
+      createdAt: -1,
+    });
+
+    // 3. Summary cards return
+    return res.status(200).json({
+      success: true,
+      message: "Orders fetched successfully",
+      data: orders.map(formatOrderListItem),
+    });
+  } catch (error) {
+    console.error("Get my orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// GET ORDER BY ID
+// Purpose -> Ek order ka full detail (items + address + bill)
+// Ownership check: _id + customer dono match hone chahiye
+// Example: dusre user ka orderId → 404 (IDOR block)
+export const getOrderById = async (req, res) => {
+  try {
+    // 1. Param validate
+    const { orderId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order id",
+      });
+    }
+
+    const customerId = req.user.userId;
+
+    // 2. Sirf apna order
+    const order = await Order.findOne({ _id: orderId, customer: customerId });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    // 3. Full detail
+    return res.status(200).json({
+      success: true,
+      message: "Order fetched successfully",
+      data: formatOrderResponse(order),
+    });
+  } catch (error) {
+    console.error("Get order by id error:", error);
 
     return res.status(500).json({
       success: false,

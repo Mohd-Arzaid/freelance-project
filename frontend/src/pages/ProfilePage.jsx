@@ -76,6 +76,20 @@ export default function ProfilePage() {
             <p className="mt-3 text-base leading-7 text-muted-foreground">
               Keep your name, email, and phone up to date for delivery.
             </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
+              <Link
+                to="/orders"
+                className="inline-flex h-10 items-center rounded-lg border border-[#eddee1] bg-white px-4 text-sm font-semibold text-[#281c20] transition hover:border-[#d32323] hover:text-[#d32323]"
+              >
+                My Orders
+              </Link>
+              <Link
+                to="/addresses"
+                className="inline-flex h-10 items-center rounded-lg border border-[#eddee1] bg-white px-4 text-sm font-semibold text-[#281c20] transition hover:border-[#d32323] hover:text-[#d32323]"
+              >
+                Addresses
+              </Link>
+            </div>
           </div>
 
       <form onSubmit={handleSubmit(handleUpdateProfile)} className="space-y-6">

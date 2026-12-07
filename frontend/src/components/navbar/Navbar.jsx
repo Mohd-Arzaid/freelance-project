@@ -433,6 +433,13 @@ export default function Navbar() {
                     Profile
                   </Link>
                   <Link
+                    to="/orders"
+                    onClick={closeMenu}
+                    className={mobileLinkClass}
+                  >
+                    My Orders
+                  </Link>
+                  <Link
                     to="/addresses"
                     onClick={closeMenu}
                     className={mobileLinkClass}

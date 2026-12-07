@@ -39,4 +39,6 @@ export const productEndpoints = {
 
 export const orderEndpoints = {
   CREATE_ORDER_API: BASE_URL + "/orders",
+  GET_MY_ORDERS_API: BASE_URL + "/orders",
+  GET_ORDER_BY_ID_API: (id) => BASE_URL + `/orders/${id}`,
 };
