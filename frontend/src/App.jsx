@@ -18,6 +18,7 @@ import RedirectIfAuthenticated from "@/routes/RedirectIfAuthenticated";
 import AuthBootstrap from "@/components/auth/AuthBootstrap";
 import RootRedirect from "@/components/auth/RootRedirect";
 import Navbar from "@/components/navbar/Navbar";
+import Footer from "@/components/footer/Footer";
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
             <>
               <Navbar />
               <Outlet />
+              <Footer />
             </>
           }
         >
