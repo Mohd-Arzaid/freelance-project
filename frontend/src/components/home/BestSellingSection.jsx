@@ -201,7 +201,7 @@ function BestPillCard({ item }) {
 
   return (
     <motion.article
-      className="relative isolate grid min-h-[148px] grid-cols-[minmax(0,clamp(96px,12vw,140px))_minmax(0,1fr)] items-stretch gap-3 rounded-xl border border-[#f1d4d6] bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.055)] sm:min-h-[160px] sm:gap-4 sm:p-5"
+      className="relative isolate grid min-h-37 grid-cols-[minmax(0,clamp(96px,12vw,140px))_minmax(0,1fr)] items-stretch gap-3 rounded-xl border border-[#f1d4d6] bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.055)] sm:min-h-40 sm:gap-4 sm:p-5"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       animate={
@@ -243,12 +243,12 @@ function BestPillCard({ item }) {
         alt={item.name}
         loading="lazy"
         decoding="async"
-        className="relative z-[1] aspect-square w-full self-center rounded-full object-cover"
+        className="relative z-1 aspect-square w-full self-center rounded-full object-cover"
         animate={{ scale: showMotion ? 1.08 : 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
       />
 
-      <div className="relative z-[1] flex min-w-0 flex-col">
+      <div className="relative z-1 flex min-w-0 flex-col">
         <motion.h4
           className="text-lg font-bold leading-tight"
           animate={{ color: showMotion ? "#ffffff" : "#262626" }}
@@ -320,7 +320,7 @@ function BestPillCard({ item }) {
         type="button"
         onClick={handleAddToCart}
         aria-label={`Add ${item.name} to cart`}
-        className="absolute right-0 bottom-0 z-[4] flex size-12 cursor-pointer items-center justify-center rounded-[12px_0_12px_0] text-white"
+        className="absolute right-0 bottom-0 z-4 flex size-12 cursor-pointer items-center justify-center rounded-[12px_0_12px_0] text-white"
         animate={
           reduceMotion
             ? { backgroundColor: "#d32323", color: "#ffffff" }
@@ -373,7 +373,7 @@ export default function BestSellingSection() {
               type="button"
               onClick={() => scrollPages(-1)}
               aria-label="Previous"
-              className="grid size-[42px] cursor-pointer place-items-center rounded-full bg-brand text-white shadow-[0_4px_12px_rgba(211,35,35,0.24)] transition hover:scale-[1.08] hover:bg-brand-hover"
+              className="grid size-10.5 cursor-pointer place-items-center rounded-full bg-brand text-white shadow-[0_4px_12px_rgba(211,35,35,0.24)] transition hover:scale-[1.08] hover:bg-brand-hover"
             >
               <FaChevronLeft size={14} aria-hidden="true" />
             </button>
@@ -381,7 +381,7 @@ export default function BestSellingSection() {
               type="button"
               onClick={() => scrollPages(1)}
               aria-label="Next"
-              className="grid size-[42px] cursor-pointer place-items-center rounded-full bg-brand text-white shadow-[0_4px_12px_rgba(211,35,35,0.24)] transition hover:scale-[1.08] hover:bg-brand-hover"
+              className="grid size-10.5 cursor-pointer place-items-center rounded-full bg-brand text-white shadow-[0_4px_12px_rgba(211,35,35,0.24)] transition hover:scale-[1.08] hover:bg-brand-hover"
             >
               <FaChevronRight size={14} aria-hidden="true" />
             </button>
@@ -391,7 +391,7 @@ export default function BestSellingSection() {
         <div
           id="bestSellingRow"
           ref={trackRef}
-          className="mt-8 flex gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-8 flex gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth snap-x snap-mandatory [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           {BEST_SELLING_PAGES.map((pageItems, pageIndex) => (
             <div

@@ -141,7 +141,7 @@ function SellerShowcaseCard({ item }) {
     <article
       data-seller-card
       className={cn(
-        "group relative flex min-h-[320px] flex-[0_0_86%] snap-start flex-col overflow-hidden rounded-[11px] border border-[#f1d4d6] bg-white shadow-[0_8px_22px_rgba(46,61,33,0.08)] transition-[border-color,box-shadow] duration-300",
+        "group relative flex min-h-80 flex-[0_0_86%] snap-start flex-col overflow-hidden rounded-[11px] border border-[#f1d4d6] bg-white shadow-[0_8px_22px_rgba(46,61,33,0.08)] transition-[border-color,box-shadow] duration-300",
         "sm:flex-[0_0_calc((100%-1.25rem)/2)]",
         "lg:flex-[0_0_calc((100%-4.5rem)/4)]",
         "hover:border-[#f3263d] hover:shadow-[0_12px_28px_rgba(15,55,91,0.15)]",
@@ -155,14 +155,14 @@ function SellerShowcaseCard({ item }) {
             ? `/products/${item.slug}`
             : `/products?category=${encodeURIComponent(item.category)}`
         }
-        className="absolute inset-0 z-[2]"
+        className="absolute inset-0 z-2"
         aria-label={item.name}
       />
 
       {/* Photo */}
       <div
         className={cn(
-          "absolute inset-x-0 top-0 z-0 h-[clamp(155px,18vw,255px)] overflow-hidden bg-[#dfe5d7] transition-[height] duration-[350ms] ease-out",
+          "absolute inset-x-0 top-0 z-0 h-[clamp(155px,18vw,255px)] overflow-hidden bg-[#dfe5d7] transition-[height] duration-350 ease-out",
           "group-hover:h-full group-focus-within:h-full",
           "[@media(hover:none)]:h-full",
           "motion-reduce:transition-none",
@@ -173,7 +173,7 @@ function SellerShowcaseCard({ item }) {
           alt={item.name}
           loading="lazy"
           className={cn(
-            "block size-full object-cover transition-transform duration-[450ms] ease-out",
+            "block size-full object-cover transition-transform duration-450 ease-out",
             "group-hover:scale-[1.045] group-focus-within:scale-[1.045]",
             "motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-within:scale-100",
           )}
@@ -183,7 +183,7 @@ function SellerShowcaseCard({ item }) {
       {/* Idle info */}
       <div
         className={cn(
-          "relative z-[1] mt-[clamp(155px,18vw,255px)] flex min-h-[125px] flex-1 flex-col items-center bg-white px-4 pb-5 pt-4 text-center transition-opacity duration-200",
+          "relative z-1 mt-[clamp(155px,18vw,255px)] flex min-h-31.25 flex-1 flex-col items-center bg-white px-4 pb-5 pt-4 text-center transition-opacity duration-200",
           "group-hover:opacity-0 group-focus-within:opacity-0",
           "[@media(hover:none)]:opacity-0",
           "motion-reduce:transition-none",
@@ -192,7 +192,7 @@ function SellerShowcaseCard({ item }) {
         <h3 className="mb-2 text-lg font-extrabold leading-tight text-[#202020] sm:text-xl">
           {item.name}
         </h3>
-        <p className="mx-auto max-w-[250px] text-sm leading-relaxed text-[#777]">
+        <p className="mx-auto max-w-62.5 text-sm leading-relaxed text-[#777]">
           {item.description}
         </p>
         <PriceLabel price={item.price} />
@@ -201,7 +201,7 @@ function SellerShowcaseCard({ item }) {
       {/* Overlay */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 z-[3] flex items-end justify-between gap-2.5 bg-linear-to-b from-transparent from-[28%] to-[rgba(12,25,34,0.87)] px-[1.15rem] py-5 text-white opacity-0 transition-opacity duration-[250ms]",
+          "pointer-events-none absolute inset-0 z-3 flex items-end justify-between gap-2.5 bg-linear-to-b from-transparent from-28% to-[rgba(12,25,34,0.87)] px-[1.15rem] py-5 text-white opacity-0 transition-opacity duration-250",
           "group-hover:opacity-100 group-focus-within:opacity-100",
           "[@media(hover:none)]:opacity-100",
           "motion-reduce:transition-none",
@@ -220,7 +220,7 @@ function SellerShowcaseCard({ item }) {
             onClick={handleAddToCart}
             aria-label={`Add ${item.name} to cart`}
             className={cn(
-              "relative z-[4] grid size-[46px] shrink-0 cursor-pointer place-items-center rounded-lg bg-white text-[#333] transition",
+              "relative z-4 grid size-11.5 shrink-0 cursor-pointer place-items-center rounded-lg bg-white text-[#333] transition",
               "pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto",
               "[@media(hover:none)]:pointer-events-auto",
               "hover:-translate-y-0.5 hover:text-brand",
@@ -235,7 +235,7 @@ function SellerShowcaseCard({ item }) {
             to={`/products?category=${encodeURIComponent(item.category)}`}
             aria-label={`Browse ${item.category}`}
             className={cn(
-              "relative z-[4] grid size-[46px] shrink-0 place-items-center rounded-lg bg-white text-[#333] transition",
+              "relative z-4 grid size-11.5 shrink-0 place-items-center rounded-lg bg-white text-[#333] transition",
               "pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto",
               "[@media(hover:none)]:pointer-events-auto",
               "hover:-translate-y-0.5 hover:text-brand",
@@ -330,7 +330,7 @@ export default function SellerShowcaseSection() {
           tabIndex={0}
           role="group"
           aria-label="Ready-to-cook and homemade pickle products"
-          className="mt-8 flex gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-8 flex gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth snap-x snap-mandatory [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           {SHOWCASE_ITEMS.map((item) => (
             <SellerShowcaseCard key={item.id} item={item} />
