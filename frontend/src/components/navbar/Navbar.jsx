@@ -12,6 +12,11 @@ import { FaShoppingBag, FaUser, FaWallet } from "react-icons/fa";
 
 import { getActiveCategories } from "@/api-services/category.service";
 import useLogout from "@/hooks/useLogout";
+import {
+  buildProductParams,
+  parseCuttingOptionParam,
+  parsePriceParam,
+} from "@/lib/product-query-params";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
@@ -73,28 +78,58 @@ export default function Navbar() {
     closeShop();
   }, [location.pathname, location.search]);
 
-  const runHeaderSearch = () => {
-    const params = new URLSearchParams();
-    const trimmed = searchQuery.trim();
+  // Sync header search UI from /products URL
+  useEffect(() => {
+    if (!location.pathname.startsWith("/products")) return;
 
-    if (trimmed) {
-      params.set("search", trimmed);
+    const params = new URLSearchParams(location.search);
+    setSearchCategory(params.get("category")?.trim() || "all");
+    setSearchQuery(params.get("search")?.trim() || "");
+  }, [location.pathname, location.search]);
+
+  const runHeaderSearch = (overrides = {}) => {
+    const nextCategory =
+      overrides.category !== undefined ? overrides.category : searchCategory;
+    const nextQuery =
+      overrides.search !== undefined ? overrides.search : searchQuery;
+    const trimmed = String(nextQuery || "").trim();
+    const category =
+      nextCategory && nextCategory !== "all" ? nextCategory : "";
+
+    let minPrice = null;
+    let maxPrice = null;
+    let cuttingOption = null;
+
+    // Preserve price/cut filters when already browsing the catalog
+    if (location.pathname.startsWith("/products")) {
+      const current = new URLSearchParams(location.search);
+      minPrice = parsePriceParam(current.get("minPrice"));
+      maxPrice = parsePriceParam(current.get("maxPrice"));
+      cuttingOption = parseCuttingOptionParam(current.get("cuttingOption"));
     }
 
-    if (searchCategory && searchCategory !== "all") {
-      params.set("category", searchCategory);
-    }
+    const params = buildProductParams({
+      category,
+      search: trimmed,
+      minPrice,
+      maxPrice,
+      cuttingOption,
+    });
+    const query = new URLSearchParams(params).toString();
 
-    const query = params.toString();
     navigate(query ? `/products?${query}` : "/products");
     closeMenu();
   };
 
-  const handleSearchKeyDown = (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      runHeaderSearch();
-    }
+  const handleCategoryChange = (event) => {
+    const nextCategory = event.target.value;
+    setSearchCategory(nextCategory);
+    runHeaderSearch({ category: nextCategory });
+  };
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    runHeaderSearch();
   };
 
   const handleComingSoon = (label) => {
@@ -237,18 +272,19 @@ export default function Navbar() {
         </nav>
 
         {/* Search */}
-        <div
+        <form
+          role="search"
+          onSubmit={handleSearchSubmit}
           className={cn(
             "flex h-10 w-full overflow-hidden rounded-xl border border-[#e7e7e7] bg-white",
             "max-[650px]:col-span-full max-[650px]:row-start-2",
             "focus-within:ring-2 focus-within:ring-white/80",
           )}
-          role="search"
         >
           <div className="relative shrink-0 border-r border-[#eee]">
             <select
               value={searchCategory}
-              onChange={(event) => setSearchCategory(event.target.value)}
+              onChange={handleCategoryChange}
               className="h-full appearance-none bg-white py-0 pl-3 pr-7 text-sm font-medium text-[#555] outline-none max-[650px]:pl-2.5 max-[650px]:pr-6 max-[650px]:text-xs"
               aria-label="Search category"
             >
@@ -269,19 +305,24 @@ export default function Navbar() {
             />
           </div>
 
-          <label className="flex min-w-0 flex-1 items-center gap-2 px-2 text-brand">
-            <FiSearch size={16} className="shrink-0" aria-hidden="true" />
+          <div className="flex min-w-0 flex-1 items-center gap-1 px-1.5 text-brand">
+            <button
+              type="submit"
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-brand transition hover:bg-[#fff0f2]"
+              aria-label="Search products"
+            >
+              <FiSearch size={16} aria-hidden="true" />
+            </button>
             <input
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              onKeyDown={handleSearchKeyDown}
               placeholder="Search products"
               className="w-full min-w-0 bg-transparent text-sm text-[#1a1a1a] outline-none placeholder:text-[#62585a]"
               aria-label="Search products"
             />
-          </label>
-        </div>
+          </div>
+        </form>
 
         {/* Actions */}
         <div
