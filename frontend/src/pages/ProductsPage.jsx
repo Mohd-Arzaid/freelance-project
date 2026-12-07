@@ -419,7 +419,7 @@ export default function ProductsPage() {
         />
 
         {/* Catalog layout */}
-        <div className="flex flex-col items-start gap-5 md:flex-row md:gap-5">
+        <div className="flex w-full flex-col gap-5 md:flex-row md:items-start md:gap-5">
           <CategoryFilters
             categories={categories}
             selectedSlug={selectedSlug}
@@ -446,9 +446,9 @@ export default function ProductsPage() {
             <ProductSortSelect value={sortBy} onChange={setSortBy} />
           </CategoryFilters>
 
-          <div className="min-w-0 flex-1">
+          <div className="w-full min-w-0 flex-1">
             {/* Search */}
-            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mb-5 flex w-full flex-col gap-3 sm:flex-row sm:items-center">
               <ProductSearchBar
                 value={searchInput}
                 onChange={setSearchInput}
@@ -472,7 +472,7 @@ export default function ProductsPage() {
               </div>
             ) : (
               <div
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+                className="grid w-full grid-cols-1 gap-4 min-[481px]:grid-cols-2 min-[481px]:gap-5 xl:grid-cols-3"
                 id="fromMenuGrid"
                 aria-live="polite"
               >

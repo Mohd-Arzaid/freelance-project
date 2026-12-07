@@ -8,7 +8,7 @@ export default function ProductSearchBar({
   placeholder = "Search by product name like chicken, mutton, fish...",
 }) {
   return (
-    <div className="relative flex flex-1 items-center rounded-xl border border-border bg-card px-3.5 transition focus-within:border-primary">
+    <div className="relative flex w-full flex-1 items-center rounded-xl border border-border bg-card px-3.5 transition focus-within:border-primary">
       <LuSearch size={18} className="shrink-0 text-muted-foreground" />
 
       <input
