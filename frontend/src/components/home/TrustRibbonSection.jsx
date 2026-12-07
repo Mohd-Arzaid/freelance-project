@@ -35,7 +35,7 @@ function TrustFeatureCard({ feature, isAutoHovered }) {
 
   return (
     <motion.div
-      className="relative flex min-h-[170px] flex-col items-center justify-center rounded-xl border border-border bg-white px-3 py-5 text-center sm:min-h-[190px] sm:px-4 sm:py-6"
+      className="relative flex min-h-42.5 flex-col items-center justify-center rounded-xl border border-border bg-white px-3 py-5 text-center sm:min-h-47.5 sm:px-4 sm:py-6"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       animate={
@@ -54,7 +54,7 @@ function TrustFeatureCard({ feature, isAutoHovered }) {
       transition={{ duration: reduceMotion ? 0 : 0.24, ease: "easeOut" }}
     >
       <motion.span
-        className="mb-4 flex size-[58px] items-center justify-center rounded-full text-white shadow-[0_7px_15px_rgba(211,35,35,0.2)]"
+        className="mb-4 flex size-14.5 items-center justify-center rounded-full text-white shadow-[0_7px_15px_rgba(211,35,35,0.2)]"
         animate={{
           backgroundColor: isActive && !reduceMotion ? "#0f375b" : "#d32323",
           scale: isActive && !reduceMotion ? 1.08 : 1,
@@ -74,7 +74,7 @@ function TrustFeatureCard({ feature, isAutoHovered }) {
       <span className="mb-1 font-sans text-sm font-semibold text-foreground sm:text-base">
         {title}
       </span>
-      <span className="max-w-[210px] font-sans text-sm leading-relaxed text-muted-foreground">
+      <span className="max-w-52.5 font-sans text-sm leading-relaxed text-muted-foreground">
         {sub}
       </span>
     </motion.div>

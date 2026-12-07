@@ -1,6 +1,7 @@
 import ExploreCategories from "@/components/home/ExploreCategories";
 import HeroSection from "@/components/home/HeroSection";
 import PromoGridSection from "@/components/home/PromoGridSection";
+import TodayMenuSection from "@/components/home/TodayMenuSection";
 import TrustRibbonSection from "@/components/home/TrustRibbonSection";
 
 export default function HomePage() {
@@ -16,6 +17,7 @@ export default function HomePage() {
       <ExploreCategories />
       <PromoGridSection />
       <TrustRibbonSection />
+      <TodayMenuSection />
     </div>
   );
 }
