@@ -179,7 +179,7 @@ function TodayMenuCard({ item }) {
         "relative flex min-h-75 flex-[0_0_100%] snap-start flex-col overflow-hidden rounded-lg border border-[#f1d4d6] bg-white p-3.5 text-center",
         "md:flex-[0_0_calc((100%-1.25rem)/2)]",
         "lg:flex-[0_0_calc((100%-3.75rem)/4)]",
-        hasBadges && "pt-9",
+        "pt-9",
       )}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -252,7 +252,7 @@ function TodayMenuCard({ item }) {
       <motion.span
         className={cn(
           "pointer-events-none absolute left-1/2 z-3 max-w-[calc(100%-1rem)] -translate-x-1/2 truncate rounded-full bg-white px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-[#0f375b]",
-          hasBadges ? "top-8" : "top-1.5",
+          hasBadges ? "top-8" : "top-2",
         )}
         animate={{ opacity: isActive && !reduceMotion ? 1 : 0 }}
         transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
@@ -298,7 +298,7 @@ function TodayMenuCard({ item }) {
 
       <motion.h4
         className="relative z-1 min-h-[2.4em] text-balance text-base font-semibold leading-tight"
-        animate={{ color: isActive ? "#0f375b" : "#202020" }}
+        animate={{ color: isActive ? "#0f375b" : "#ac202d" }}
         transition={{
           duration: reduceMotion ? 0 : 0.4,
           ease: "easeInOut",
