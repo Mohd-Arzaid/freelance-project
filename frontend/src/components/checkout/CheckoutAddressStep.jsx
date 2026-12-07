@@ -1,10 +1,8 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FiChevronDown } from "react-icons/fi";
 
 import Input from "@/components/ui/input";
-import { CHECKOUT_LOCALITIES } from "@/components/checkout/checkout-constants";
 import { mapSavedAddressToForm } from "@/components/checkout/checkout-constants";
 import { checkoutAddressSchema } from "@/schemas/checkout.schema";
 import { cn } from "@/lib/utils";
@@ -32,7 +30,7 @@ export default function CheckoutAddressStep({
       fullName: "",
       phoneNumber: "",
       street: "",
-      locality: CHECKOUT_LOCALITIES[0],
+      locality: "",
       pincode: "",
     },
   });
@@ -126,38 +124,12 @@ export default function CheckoutAddressStep({
         />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="w-full space-y-2">
-            <label className="block text-sm font-medium text-foreground">
-              Locality
-            </label>
-            <div className="relative">
-              <select
-                {...register("locality")}
-                className={cn(
-                  "mt-1 h-12 w-full appearance-none rounded-lg border bg-background py-2.5 pl-4 pr-9 text-sm text-foreground outline-none",
-                  errors.locality
-                    ? "border-destructive focus:border-destructive"
-                    : "border-border focus:border-primary",
-                )}
-              >
-                {CHECKOUT_LOCALITIES.map((locality) => (
-                  <option key={locality} value={locality}>
-                    {locality}
-                  </option>
-                ))}
-              </select>
-              <FiChevronDown
-                size={14}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#555]"
-              />
-            </div>
-            {errors.locality?.message ? (
-              <p className="text-sm text-destructive">
-                {errors.locality.message}
-              </p>
-            ) : null}
-          </div>
-
+          <Input
+            label="Locality *"
+            placeholder="e.g. Banjara Hills, Madhapur"
+            error={errors.locality?.message}
+            {...register("locality")}
+          />
           <Input
             label="Pincode"
             type="text"
@@ -169,18 +141,18 @@ export default function CheckoutAddressStep({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={onBackToCart}
-            className="rounded-lg border border-[#eddee1] bg-white px-4 py-2.5 text-sm font-semibold text-[#444] transition hover:border-[#d32323] hover:text-[#d32323]"
+            className="order-2 rounded-lg border border-[#eddee1] bg-white px-4 py-2.5 text-sm font-semibold text-[#444] transition hover:border-[#d32323] hover:text-[#d32323] sm:order-1"
           >
             Back to cart
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-lg bg-[#d32323] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#b71c1c] disabled:opacity-60"
+            className="order-1 w-full rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c] disabled:opacity-60 sm:order-2 sm:max-w-xs"
           >
             Continue to Slot Selection
           </button>

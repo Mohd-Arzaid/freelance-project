@@ -9,6 +9,7 @@ import CheckoutSlotStep from "@/components/checkout/CheckoutSlotStep";
 import CheckoutStepper from "@/components/checkout/CheckoutStepper";
 import CheckoutSuccessStep from "@/components/checkout/CheckoutSuccessStep";
 import {
+  CHECKOUT_PAYMENT_FORM_ID,
   LAST_ORDER_STORAGE_KEY,
   createEmptyAddressForm,
   generateOrderId,
@@ -19,6 +20,7 @@ import FrontendLayout from "@/pages/FrontendLayout";
 import { getMyAddresses } from "@/api-services/address.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
+import { cn } from "@/lib/utils";
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -41,15 +43,25 @@ export default function CheckoutPage() {
   const [validatedPayment, setValidatedPayment] = useState("upi");
   const [orderId, setOrderId] = useState("");
   const [isConfirming, setIsConfirming] = useState(false);
-  const [confirmedItems, setConfirmedItems] = useState([]);
+  const [orderSnapshot, setOrderSnapshot] = useState(null);
 
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [items],
   );
 
+  const liveBill = useMemo(
+    () => computeCartBill({ subtotal, couponCode }),
+    [subtotal, couponCode],
+  );
+
   const displayItems =
-    step === 4 && confirmedItems.length ? confirmedItems : items;
+    step === 4 && orderSnapshot?.items?.length ? orderSnapshot.items : items;
+
+  const displaySubtotal =
+    step === 4 && orderSnapshot?.bill
+      ? orderSnapshot.bill.subtotal
+      : subtotal;
 
   // Empty cart → /cart (unless success / already confirmed)
   useEffect(() => {
@@ -160,7 +172,7 @@ export default function CheckoutPage() {
     }
 
     setValidatedPayment(paymentMethod);
-    setConfirmedItems(snapshot.items);
+    setOrderSnapshot(snapshot);
     setOrderId(nextOrderId);
     setStep(4);
     clearCart();
@@ -170,15 +182,23 @@ export default function CheckoutPage() {
 
   return (
     <FrontendLayout>
-      <section className="py-8 sm:py-10" aria-labelledby="checkoutPageTitle">
+      <section
+        className={cn("py-8 sm:py-10", step === 3 && "pb-28 lg:pb-10")}
+        aria-labelledby="checkoutPageTitle"
+      >
         {/* Shop crumb */}
         <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <h1
-            id="checkoutPageTitle"
-            className="text-xl font-semibold text-foreground sm:text-2xl"
-          >
-            Checkout
-          </h1>
+          <div>
+            <h1
+              id="checkoutPageTitle"
+              className="text-xl font-semibold text-foreground sm:text-2xl"
+            >
+              Checkout
+            </h1>
+            <p className="mt-1 text-sm text-[#594950]">
+              Fresh cut · Hygienic pack · Hyderabad
+            </p>
+          </div>
           <nav
             className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#b80e32] px-3 py-2 text-sm text-white"
             aria-label="Breadcrumb"
@@ -204,7 +224,7 @@ export default function CheckoutPage() {
               : "mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.9fr)] lg:gap-8"
           }
         >
-          <div className="rounded-2xl border border-[#eddee1] bg-white p-4 shadow-[0_8px_24px_rgba(40,28,32,0.05)] sm:p-6">
+          <div className="rounded-3xl border border-[#eddee1] bg-white p-4 shadow-[0_12px_32px_rgba(40,28,32,0.06)] sm:p-6">
             {step === 1 ? (
               <CheckoutAddressStep
                 defaultValues={addressDefaults}
@@ -238,6 +258,7 @@ export default function CheckoutPage() {
             {step === 4 ? (
               <CheckoutSuccessStep
                 orderId={orderId}
+                snapshot={orderSnapshot}
                 onDone={() => navigate("/", { replace: true })}
               />
             ) : null}
@@ -246,12 +267,40 @@ export default function CheckoutPage() {
           {step < 4 ? (
             <CheckoutOrderSummary
               items={displayItems}
-              subtotal={subtotal}
+              subtotal={displaySubtotal}
               couponCode={couponCode}
+              address={validatedAddress}
+              slot={step >= 2 ? validatedSlot : ""}
+              payment={step >= 3 ? validatedPayment : ""}
+              emphasizeTotal={step === 3}
             />
           ) : null}
         </div>
       </section>
+
+      {/* Mobile sticky Place Order — payment step only */}
+      {step === 3 ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#eddee1] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(40,28,32,0.08)] backdrop-blur-sm lg:hidden">
+          <div className="mx-auto flex max-w-7xl items-center gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-wide text-[#594950] uppercase">
+                To Pay
+              </p>
+              <p className="text-lg font-extrabold text-[#d32323]">
+                ₹{liveBill.toPay}
+              </p>
+            </div>
+            <button
+              type="submit"
+              form={CHECKOUT_PAYMENT_FORM_ID}
+              disabled={isConfirming}
+              className="min-w-0 flex-1 rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c] disabled:opacity-60"
+            >
+              {isConfirming ? "Placing order..." : "Place Order Now"}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </FrontendLayout>
   );
 }

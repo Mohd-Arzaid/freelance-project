@@ -1,16 +1,7 @@
 import { z } from "zod";
 
-import { CHECKOUT_LOCALITIES } from "@/components/checkout/checkout-constants";
-
 const emptyToUndefined = (value) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
-
-const localityEnum = z.enum(
-  /** @type {[string, ...string[]]} */ (CHECKOUT_LOCALITIES),
-  {
-    error: () => "Please select a locality",
-  },
-);
 
 export const checkoutAddressSchema = z.object({
   fullName: z
@@ -29,7 +20,11 @@ export const checkoutAddressSchema = z.object({
     .trim()
     .min(5, "Street address must be at least 5 characters"),
 
-  locality: localityEnum,
+  locality: z
+    .string()
+    .trim()
+    .min(2, "Locality is required")
+    .max(80, "Locality must be at most 80 characters"),
 
   pincode: z.preprocess(
     emptyToUndefined,

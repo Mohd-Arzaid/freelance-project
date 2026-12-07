@@ -1,13 +1,20 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { FaBolt, FaMoon, FaSun } from "react-icons/fa6";
 
 import { CHECKOUT_SLOTS } from "@/components/checkout/checkout-constants";
 import { checkoutSlotSchema } from "@/schemas/checkout.schema";
 import { cn } from "@/lib/utils";
 
+const SLOT_ICONS = {
+  morning: FaSun,
+  express: FaBolt,
+  evening: FaMoon,
+};
+
 /**
  * CheckoutSlotStep
- * Login pattern — useForm + Zod for slot radio.
+ * Elite slot cards — icon wells + cart-weight Continue.
  */
 export default function CheckoutSlotStep({
   defaultSlot = "morning",
@@ -48,24 +55,30 @@ export default function CheckoutSlotStep({
         >
           {CHECKOUT_SLOTS.map((slot) => {
             const selected = selectedSlot === slot.id;
+            const Icon = SLOT_ICONS[slot.icon] || FaSun;
 
             return (
               <label
                 key={slot.id}
                 className={cn(
-                  "flex cursor-pointer gap-3 rounded-xl border p-4 transition",
+                  "flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition motion-reduce:transition-none",
                   selected
-                    ? "border-[#d32323] bg-[#fef7f7]"
-                    : "border-[#eddee1] bg-white hover:border-[#d32323]",
+                    ? "border-[#d32323] bg-[#fef7f7] shadow-[0_4px_14px_rgba(211,35,35,0.12)]"
+                    : "border-[#eddee1] bg-white hover:-translate-y-0.5 hover:border-[#d32323] motion-reduce:hover:translate-y-0",
                 )}
               >
-                <input
-                  type="radio"
-                  value={slot.id}
-                  {...register("slot")}
-                  className="mt-1 accent-[#d32323]"
-                />
-                <span className="min-w-0">
+                <span
+                  className={cn(
+                    "grid size-10 shrink-0 place-items-center rounded-xl transition-colors",
+                    selected
+                      ? "bg-[#d32323] text-white"
+                      : "bg-[#fff0f2] text-[#d32323]",
+                  )}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+
+                <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-[#281c20]">
                     {slot.label}
                   </span>
@@ -76,6 +89,13 @@ export default function CheckoutSlotStep({
                     {slot.hint}
                   </span>
                 </span>
+
+                <input
+                  type="radio"
+                  value={slot.id}
+                  {...register("slot")}
+                  className="size-4 shrink-0 accent-[#d32323]"
+                />
               </label>
             );
           })}
@@ -85,18 +105,18 @@ export default function CheckoutSlotStep({
           <p className="mt-2 text-sm text-destructive">{errors.slot.message}</p>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={onBack}
-            className="rounded-lg border border-[#eddee1] bg-white px-4 py-2.5 text-sm font-semibold text-[#444] transition hover:border-[#d32323] hover:text-[#d32323]"
+            className="order-2 rounded-lg border border-[#eddee1] bg-white px-4 py-2.5 text-sm font-semibold text-[#444] transition hover:border-[#d32323] hover:text-[#d32323] sm:order-1"
           >
             Back
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-lg bg-[#d32323] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#b71c1c] disabled:opacity-60"
+            className="order-1 w-full rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c] disabled:opacity-60 sm:order-2 sm:max-w-xs"
           >
             Continue to Payment
           </button>
