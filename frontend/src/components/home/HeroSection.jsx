@@ -389,18 +389,38 @@ export default function HeroSection({ onBrowseCategories }) {
             />
             */}
 
-            <AnimatePresence mode="sync" initial={false}>
-              <motion.img
-                key={slide.image}
-                src={slide.image}
-                alt={slide.alt}
-                className="absolute top-1/2 left-1/2 h-[92%] w-[92%] max-h-full max-w-full -translate-x-1/2 -translate-y-[56%] object-contain object-center"
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={crossfadeTransition}
-              />
-            </AnimatePresence>
+            <motion.div
+              className="absolute inset-0"
+              style={{ perspective: 1000, transformStyle: "preserve-3d" }}
+              animate={
+                reduceMotion
+                  ? undefined
+                  : {
+                      y: [0, -9, 0],
+                      rotateX: [0, 1.5, 0],
+                      rotateY: [-1, 1.5, -1],
+                      scale: [1, 1.012, 1],
+                    }
+              }
+              transition={{
+                duration: 4.8,
+                ease: "easeInOut",
+                repeat: Infinity,
+              }}
+            >
+              <AnimatePresence mode="sync" initial={false}>
+                <motion.img
+                  key={slide.image}
+                  src={slide.image}
+                  alt={slide.alt}
+                  className="absolute top-1/2 left-1/2 h-[92%] w-[92%] max-h-full max-w-full -translate-x-1/2 -translate-y-[56%] object-contain object-center"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={crossfadeTransition}
+                />
+              </AnimatePresence>
+            </motion.div>
           </div>
 
           <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:top-6 sm:left-6 sm:px-4 sm:py-3">
