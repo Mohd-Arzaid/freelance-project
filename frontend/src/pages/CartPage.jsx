@@ -21,32 +21,29 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <FrontendLayout>
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-surface">
-              <IoBagHandleOutline className="text-muted-foreground" size={48} />
-            </div>
+        <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-surface">
+            <IoBagHandleOutline className="text-muted-foreground" size={48} />
+          </div>
 
-            <h1 className="mt-8 text-3xl font-bold text-foreground">
-              Your cart is empty
-            </h1>
-            <p className="mt-3 max-w-md text-muted-foreground">
-              You haven&apos;t added any products yet. Browse fresh cuts and start
-              your order.
-            </p>
+          <h1 className="mt-8 text-3xl font-bold text-foreground">
+            Your cart is empty
+          </h1>
+          <p className="mt-3 max-w-md text-muted-foreground">
+            You haven&apos;t added any products yet. Browse fresh cuts and start
+            your order.
+          </p>
 
-            <Link to="/products" className="mt-8">
-              <Button type="button">Continue Shopping</Button>
-            </Link>
-          </section>
-        </div>
+          <Link to="/products" className="mt-8">
+            <Button type="button">Continue Shopping</Button>
+          </Link>
+        </section>
       </FrontendLayout>
     );
   }
 
   return (
     <FrontendLayout>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <section className="mx-auto max-w-6xl py-12">
           <div>
             <Breadcrumb
@@ -195,7 +192,6 @@ export default function CartPage() {
             </aside>
           </div>
         </section>
-      </div>
     </FrontendLayout>
   );
 }

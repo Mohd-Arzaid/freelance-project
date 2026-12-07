@@ -220,7 +220,7 @@ export default function HeroSection({ onBrowseCategories }) {
     <FrontendLayout className="min-h-0 bg-transparent" style={heroSectionBackground}>
       <section
         id="hero"
-        className="relative mx-auto w-full max-w-7xl overflow-x-clip px-4 sm:px-6 lg:px-8"
+        className="relative overflow-x-clip"
       >
         <div className="mx-auto mt-6 flex flex-col items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
           <div className="w-full max-w-xl text-center lg:text-left">

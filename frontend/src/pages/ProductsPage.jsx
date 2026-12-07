@@ -284,7 +284,6 @@ export default function ProductsPage() {
 
   return (
     <FrontendLayout>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="my-10 flex flex-col items-start gap-5 sm:flex-row">
           <CategoryFilters
             categories={categories}
@@ -344,7 +343,6 @@ export default function ProductsPage() {
             )}
           </div>
         </div>
-      </div>
     </FrontendLayout>
   );
 }

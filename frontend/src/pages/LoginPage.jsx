@@ -62,7 +62,6 @@ export default function LoginPage() {
 
   return (
     <FrontendLayout>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <section className="flex min-h-[70vh] items-center justify-center py-16">
           <div className="w-full max-w-md">
             <div className="text-center">
@@ -175,7 +174,6 @@ export default function LoginPage() {
             </p>
           </div>
         </section>
-      </div>
     </FrontendLayout>
   );
 }

@@ -201,7 +201,6 @@ export default function AddressesPage() {
 
   return (
     <FrontendLayout>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <section className="mx-auto w-full max-w-3xl space-y-6 py-12 sm:py-16">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -467,7 +466,6 @@ export default function AddressesPage() {
             onConfirm={confirmDelete}
           />
         </section>
-      </div>
     </FrontendLayout>
   );
 }

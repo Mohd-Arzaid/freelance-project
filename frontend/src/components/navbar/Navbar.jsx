@@ -116,10 +116,10 @@ export default function Navbar() {
     "relative rounded-full p-2 text-white transition-colors hover:bg-white/10";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border font-sans">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-brand font-sans">
       <div
         className={cn(
-          "relative mx-auto grid w-full items-center bg-brand",
+          "relative mx-auto grid w-full max-w-7xl items-center",
           "grid-cols-[auto_minmax(0,1fr)_auto] gap-2 px-4 py-2",
           "min-[651px]:grid-cols-[auto_auto_minmax(170px,1fr)_auto] min-[651px]:gap-3",
           "sm:px-6 lg:grid-cols-[auto_minmax(max-content,1fr)_minmax(260px,320px)_auto] lg:gap-4 lg:px-8",
