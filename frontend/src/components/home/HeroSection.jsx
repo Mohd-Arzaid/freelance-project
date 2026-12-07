@@ -352,10 +352,13 @@ export default function HeroSection({ onBrowseCategories }) {
           </div>
         </div>
 
-        <div className="relative isolate mx-auto w-full max-w-[760px] lg:mx-0 lg:h-[460px]">
-          {/* Elite grey dot patches */}
+        <div className="relative isolate h-[min(460px,70vw)] w-full max-w-md lg:h-[460px] lg:max-w-none">
+          {/* Old surface card — backdrop only */}
+          <div className="absolute inset-0 rounded-3xl bg-surface" aria-hidden="true" />
+
+          {/* Elite grey dot patches — mirrored corners */}
           <div
-            className="pointer-events-none absolute bottom-[24%] left-[3%] z-0 h-[26%] w-[20%]"
+            className="pointer-events-none absolute bottom-3 left-3 z-[1] h-[28%] w-[24%]"
             style={{
               background:
                 "radial-gradient(circle, #8195a4 2px, transparent 2.6px) 0 0 / 14px 14px",
@@ -363,7 +366,7 @@ export default function HeroSection({ onBrowseCategories }) {
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute top-[2%] right-[7%] z-0 h-[26%] w-[20%]"
+            className="pointer-events-none absolute top-3 right-3 z-[1] h-[28%] w-[24%]"
             style={{
               background:
                 "radial-gradient(circle, #8195a4 2px, transparent 2.6px) 0 0 / 14px 14px",
@@ -372,7 +375,7 @@ export default function HeroSection({ onBrowseCategories }) {
           />
 
           {/* Composite stage: dark blob + red organic blob + food */}
-          <div className="relative isolate mx-auto h-[min(460px,70vw)] w-full max-w-[760px] overflow-visible lg:h-full">
+          <div className="absolute inset-0 z-[1] isolate overflow-hidden rounded-3xl">
             {/* Dark/blue blob — temporarily off
             <div
               className="pointer-events-none absolute inset-[10%_18%_9%_16%] z-0 rotate-[13deg] rounded-[15%_74%_48%_18%/22%_53%_33%_47%] bg-[#17364a]"
@@ -386,27 +389,48 @@ export default function HeroSection({ onBrowseCategories }) {
             />
             */}
 
-            <div className="relative z-10 grid h-full w-full place-items-center">
-              <AnimatePresence mode="sync" initial={false}>
-                <motion.img
-                  key={slide.image}
-                  src={slide.image}
-                  alt={slide.alt}
-                  className="col-start-1 row-start-1 h-[88%] w-[83%] object-contain"
-                  initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={crossfadeTransition}
-                />
-              </AnimatePresence>
-            </div>
+            <AnimatePresence mode="sync" initial={false}>
+              <motion.img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.alt}
+                className="absolute top-1/2 left-1/2 h-[92%] w-[92%] max-h-full max-w-full -translate-x-1/2 -translate-y-[56%] object-contain object-center"
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={crossfadeTransition}
+              />
+            </AnimatePresence>
           </div>
 
-          <div className="absolute bottom-4 left-4 z-20 rounded-2xl bg-white p-4 shadow-xl sm:bottom-6 sm:left-6 sm:p-5">
-            <p className="text-sm text-muted-foreground">Cut after order</p>
-            <h3 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
-              Fresh daily
-            </h3>
+          <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:top-6 sm:left-6 sm:px-4 sm:py-3">
+            <span
+              className="size-2 shrink-0 rounded-full bg-brand"
+              aria-hidden="true"
+            />
+            <span className="text-sm font-semibold text-neutral-800">
+              20% OFF
+            </span>
+          </div>
+
+          <div className="absolute top-[28%] right-2 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:right-4 sm:px-4 sm:py-3">
+            <span
+              className="size-2 shrink-0 rounded-full bg-brand"
+              aria-hidden="true"
+            />
+            <span className="text-sm font-semibold text-neutral-800">
+              Hyderabad delivery
+            </span>
+          </div>
+
+          <div className="absolute right-2 bottom-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:right-4 sm:bottom-6 sm:px-4 sm:py-3">
+            <span
+              className="size-2 shrink-0 rounded-full bg-brand"
+              aria-hidden="true"
+            />
+            <span className="text-sm font-semibold text-neutral-800">
+              Cut after you order
+            </span>
           </div>
         </div>
       </div>
