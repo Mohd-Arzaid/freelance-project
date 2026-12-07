@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { FaBan, FaBoxOpen, FaClock, FaShieldHalved } from "react-icons/fa6";
 
@@ -27,25 +27,26 @@ const TRUST_FEATURES = [
   },
 ];
 
-function TrustFeatureCard({ feature }) {
+function TrustFeatureCard({ feature, isAutoHovered }) {
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
   const { Icon, title, sub } = feature;
+  const isActive = hovered || isAutoHovered;
 
   return (
     <motion.div
-      className="relative flex min-h-[170px] flex-col items-center justify-center rounded-xl border border-border bg-surface px-3 py-5 text-center sm:min-h-[190px] sm:px-4 sm:py-6"
+      className="relative flex min-h-[170px] flex-col items-center justify-center rounded-xl border border-border bg-white px-3 py-5 text-center sm:min-h-[190px] sm:px-4 sm:py-6"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       animate={
         reduceMotion
           ? { y: 0 }
           : {
-              y: hovered ? -5 : 0,
-              borderColor: hovered
+              y: isActive ? -5 : 0,
+              borderColor: isActive
                 ? "rgba(211, 35, 35, 0.35)"
                 : "var(--color-border)",
-              boxShadow: hovered
+              boxShadow: isActive
                 ? "0 12px 28px rgba(0, 0, 0, 0.08)"
                 : "0 0 0 rgba(0, 0, 0, 0)",
             }
@@ -55,10 +56,9 @@ function TrustFeatureCard({ feature }) {
       <motion.span
         className="mb-4 flex size-[58px] items-center justify-center rounded-full text-white shadow-[0_7px_15px_rgba(211,35,35,0.2)]"
         animate={{
-          backgroundColor:
-            hovered && !reduceMotion ? "#0f375b" : "#d32323",
-          scale: hovered && !reduceMotion ? 1.08 : 1,
-          rotate: hovered && !reduceMotion ? -4 : 0,
+          backgroundColor: isActive && !reduceMotion ? "#0f375b" : "#d32323",
+          scale: isActive && !reduceMotion ? 1.08 : 1,
+          rotate: isActive && !reduceMotion ? -4 : 0,
         }}
         transition={{
           backgroundColor: {
@@ -82,6 +82,19 @@ function TrustFeatureCard({ feature }) {
 }
 
 export default function TrustRibbonSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setActiveIndex((index) => (index + 1) % TRUST_FEATURES.length);
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [reduceMotion]);
+
   return (
     <FrontendLayout
       className="min-h-0 bg-transparent font-sans"
@@ -98,8 +111,12 @@ export default function TrustRibbonSection() {
         </div>
 
         <div className="my-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {TRUST_FEATURES.map((feature) => (
-            <TrustFeatureCard key={feature.title} feature={feature} />
+          {TRUST_FEATURES.map((feature, index) => (
+            <TrustFeatureCard
+              key={feature.title}
+              feature={feature}
+              isAutoHovered={activeIndex === index}
+            />
           ))}
         </div>
       </section>
