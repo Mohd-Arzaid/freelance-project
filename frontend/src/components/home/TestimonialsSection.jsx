@@ -9,7 +9,6 @@ import {
   FaUtensils,
 } from "react-icons/fa6";
 
-import FrontendLayout from "@/pages/FrontendLayout";
 import { cn } from "@/lib/utils";
 
 const PORTRAIT = "clamp(100px,9vw,120px)";
@@ -238,18 +237,23 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <FrontendLayout
-      className="min-h-0 bg-transparent font-sans"
+    <section
+      id="testimonials"
+      className="relative isolate w-full scroll-mt-20 overflow-hidden pb-12 font-sans"
       style={{
         background:
           'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #fff',
       }}
+      aria-labelledby="testimonials-title"
     >
-      <section
-        id="testimonials"
-        className="scroll-mt-20 pb-12"
-        aria-labelledby="testimonials-title"
-      >
+      {/* Elite full-bleed red ellipse wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[58%] w-full bg-brand"
+        style={{ clipPath: "ellipse(83% 88% at 68% 100%)" }}
+      />
+
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="border-b border-brand/30 py-8">
           <h2
             id="testimonials-title"
@@ -293,21 +297,21 @@ export default function TestimonialsSection() {
               aria-controls="testimonial-slides"
               aria-current={activePage === index ? "true" : "false"}
               onClick={() => scrollToPage(index)}
-              className="grid h-7 w-[26px] cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="grid h-7 w-[26px] cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "block rounded-full border border-brand transition-[width,background-color] duration-[240ms]",
+                  "block rounded-full border border-white transition-[width,background-color] duration-[240ms]",
                   activePage === index
-                    ? "h-2 w-[17px] rounded-[10px] bg-brand"
+                    ? "h-2 w-[17px] rounded-[10px] bg-white"
                     : "size-2 bg-transparent",
                 )}
               />
             </button>
           ))}
         </div>
-      </section>
-    </FrontendLayout>
+      </div>
+    </section>
   );
 }
