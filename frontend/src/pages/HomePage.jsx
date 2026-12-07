@@ -1,6 +1,7 @@
 import ExploreCategories from "@/components/home/ExploreCategories";
 import HeroSection from "@/components/home/HeroSection";
 import PromoGridSection from "@/components/home/PromoGridSection";
+import TrustRibbonSection from "@/components/home/TrustRibbonSection";
 
 export default function HomePage() {
   const scrollToCategories = () => {
@@ -14,6 +15,7 @@ export default function HomePage() {
       <HeroSection onBrowseCategories={scrollToCategories} />
       <ExploreCategories />
       <PromoGridSection />
+      <TrustRibbonSection />
     </div>
   );
 }
