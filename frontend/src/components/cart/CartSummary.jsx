@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiX } from "react-icons/fi";
 
 import {
@@ -10,13 +10,18 @@ import { cn } from "@/lib/utils";
 
 /**
  * CartSummary
- * Coupon + Elite bill rows + disabled checkout CTA.
+ * Coupon + Elite bill rows + Proceed to Checkout CTA.
  */
 export default function CartSummary({ subtotal, couponCode, onApplyCoupon }) {
+  const navigate = useNavigate();
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
 
   const bill = computeCartBill({ subtotal, couponCode });
+
+  const handleCheckout = () => {
+    navigate("/checkout", { state: { couponCode: couponCode || "" } });
+  };
 
   const handleApply = (event) => {
     event.preventDefault();
@@ -134,10 +139,10 @@ export default function CartSummary({ subtotal, couponCode, onApplyCoupon }) {
 
       <button
         type="button"
-        disabled
-        className="mt-5 w-full rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] opacity-70"
+        onClick={handleCheckout}
+        className="mt-5 w-full rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c]"
       >
-        Checkout coming soon
+        Proceed to Checkout
       </button>
 
       <Link
