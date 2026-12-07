@@ -102,17 +102,31 @@ const QUALITY_SLIDES = [
 ];
 
 function QualitySlide({ slide }) {
+  const isContain =
+    slide.variant === "poster" || slide.variant === "fish";
+
   const image = (
     <img
       src={slide.image}
       alt={slide.alt}
-      loading="limage.pngazy"
-      className="absolute inset-0 size-full scale-110 object-cover object-center"
+      loading="lazy"
+      className={cn(
+        "absolute inset-0 size-full object-center transition-transform duration-300",
+        isContain
+          ? "object-contain"
+          : "object-cover group-hover/slide:scale-[1.035] motion-reduce:group-hover/slide:scale-100",
+        slide.variant === "fish" && "bg-[#322621]",
+      )}
     />
   );
 
   return (
-    <figure className="group/slide relative m-0 aspect-[4/3] w-full min-h-0 min-w-0 flex-[0_0_100%] snap-start overflow-hidden bg-[#321e1d]">
+    <figure
+      className={cn(
+        "group/slide relative m-0 w-full min-h-[290px] min-w-0 flex-[0_0_100%] snap-start overflow-hidden bg-[#321e1d]",
+        "max-[650px]:min-h-[220px] max-[650px]:aspect-[4/3]",
+      )}
+    >
       {slide.href ? (
         <Link
           to={slide.href}
@@ -131,8 +145,8 @@ function QualitySlide({ slide }) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-[40%] bottom-0 z-[1] bg-linear-to-b from-transparent to-[rgba(21,14,13,0.92)]"
           />
-          <figcaption className="absolute right-4 bottom-4 left-4 z-[2] font-sans text-white [text-shadow:0_1px_4px_#000]">
-            <strong className="block text-base font-extrabold leading-tight sm:text-lg">
+          <figcaption className="absolute right-[1.15rem] bottom-[1.15rem] left-[1.15rem] z-[2] font-sans text-white [text-shadow:0_1px_4px_#000]">
+            <strong className="block text-[clamp(1.25rem,2.5vw,1.7rem)] font-extrabold leading-[1.2]">
               {slide.caption}
             </strong>
           </figcaption>
@@ -185,9 +199,9 @@ export default function WhyChooseSection() {
           </h2>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.8fr)] lg:gap-5">
+        <div className="mt-8 grid grid-cols-1 items-stretch gap-4 min-[981px]:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.8fr)] min-[981px]:gap-5">
           {/* Quality panel */}
-          <div className="flex flex-col rounded-3xl border border-[#ebe6e3] bg-white p-5 shadow-[0_16px_45px_rgba(43,27,24,0.07)] sm:p-8">
+          <div className="flex flex-col rounded-3xl border border-[#ebe6e3] bg-white p-[clamp(1.25rem,3vw,2.4rem)] shadow-[0_16px_45px_rgba(43,27,24,0.07)]">
             <span className="mb-2 block font-sans text-xs font-bold tracking-wider text-brand uppercase">
               Freshness you can trust
             </span>
@@ -297,7 +311,7 @@ export default function WhyChooseSection() {
 
           {/* Order / delivery aside */}
           <aside
-            className="grid grid-cols-1 gap-4 max-lg:grid-cols-3 max-[760px]:grid-cols-1 lg:grid-cols-1"
+            className="grid grid-cols-1 gap-4 max-[980px]:min-[761px]:grid-cols-3 min-[981px]:grid-cols-1"
             aria-label="Ordering and delivery information"
           >
             {/* Track order */}
@@ -317,7 +331,7 @@ export default function WhyChooseSection() {
                   <span className="block text-xs font-bold tracking-wider text-brand uppercase">
                     Order updates
                   </span>
-                  <h3 className="mt-1.5 mb-2 text-base font-extrabold text-[#0f375b] sm:text-lg">
+                  <h3 className="mt-1.5 mb-2 text-[1.23rem] font-extrabold text-[#0f375b]">
                     Track your order
                   </h3>
                   <p className="m-0 text-sm leading-relaxed text-muted-foreground">
@@ -359,7 +373,7 @@ export default function WhyChooseSection() {
               <span className="block font-sans text-xs font-bold tracking-wider text-white uppercase transition-colors group-hover:text-brand">
                 Seafood pre-booking
               </span>
-              <h3 className="mt-1.5 mb-2 font-sans text-base font-extrabold text-white sm:text-lg">
+              <h3 className="mt-1.5 mb-2 font-sans text-[1.23rem] font-extrabold text-white">
                 Two seafood delivery slots
               </h3>
               <p className="m-0 font-sans text-sm leading-relaxed text-white/85">
@@ -393,7 +407,7 @@ export default function WhyChooseSection() {
               <span className="block font-sans text-xs font-bold tracking-wider text-brand uppercase">
                 All other products
               </span>
-              <h3 className="mt-1.5 mb-2 font-sans text-base font-extrabold text-[#0f375b] sm:text-lg">
+              <h3 className="mt-1.5 mb-2 font-sans text-[1.23rem] font-extrabold text-[#0f375b]">
                 Same-day delivery
               </h3>
               <p className="m-0 font-sans text-sm leading-relaxed text-muted-foreground">

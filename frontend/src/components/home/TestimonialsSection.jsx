@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   FaDrumstickBite,
   FaFish,
@@ -95,14 +95,25 @@ function TestimonialCard({ item, reduceMotion }) {
   const Icon = item.Icon;
 
   return (
-    <article
+    <motion.article
       data-testi-card
       className={cn(
         "group relative isolate flex min-w-0 snap-start flex-col gap-4 rounded-[24px_24px_24px_8px] border border-[#224d6c] bg-linear-to-br from-[#174d75] to-[#0c395a] pt-[1.1rem] px-[clamp(1.15rem,2vw,1.6rem)] pb-6 text-white shadow-[0_14px_28px_rgba(12,57,90,0.22)]",
         "flex-[0_0_100%] md:flex-[0_0_calc((100%-1.5rem)/2)] lg:flex-[0_0_calc((100%-5rem)/3)]",
-        !reduceMotion &&
-          "transition-[transform,box-shadow] duration-[240ms] hover:-translate-y-[3px] hover:shadow-[0_17px_30px_rgba(12,57,90,0.3)]",
       )}
+      whileHover={
+        reduceMotion
+          ? undefined
+          : {
+              y: -3,
+              boxShadow: "0 17px 30px rgba(12,57,90,0.3)",
+            }
+      }
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 380, damping: 28, mass: 0.6 }
+      }
     >
       {/* Red L-frame accent (Elite testi-card::before) */}
       <span
@@ -174,7 +185,7 @@ function TestimonialCard({ item, reduceMotion }) {
         </span>
         <p className="m-0">{item.quote}</p>
       </blockquote>
-    </article>
+    </motion.article>
   );
 }
 
