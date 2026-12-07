@@ -159,7 +159,7 @@ export default function ExploreCategories() {
       }}
     >
       <section id="explore-categories" className="scroll-mt-20">
-        <div className="flex flex-col gap-3 border-b border-border py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-brand/30 py-8 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Explore categories
           </h2>
