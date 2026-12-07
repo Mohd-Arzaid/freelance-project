@@ -12,7 +12,6 @@ import {
   LAST_ORDER_STORAGE_KEY,
   createEmptyAddressForm,
   generateOrderId,
-  isValidPhone,
   mapSavedAddressToForm,
 } from "@/components/checkout/checkout-constants";
 import { computeCartBill } from "@/components/cart/cart-pricing";
@@ -32,14 +31,16 @@ export default function CheckoutPage() {
   const couponCode = location.state?.couponCode || "";
 
   const [step, setStep] = useState(1);
-  const [addressForm, setAddressForm] = useState(createEmptyAddressForm);
+  const [addressDefaults, setAddressDefaults] = useState(() =>
+    createEmptyAddressForm(),
+  );
+  const [validatedAddress, setValidatedAddress] = useState(null);
   const [selectedSavedId, setSelectedSavedId] = useState("");
   const [savedAddresses, setSavedAddresses] = useState([]);
-  const [selectedSlot, setSelectedSlot] = useState("morning");
-  const [selectedPayment, setSelectedPayment] = useState("upi");
+  const [validatedSlot, setValidatedSlot] = useState("morning");
+  const [validatedPayment, setValidatedPayment] = useState("upi");
   const [orderId, setOrderId] = useState("");
   const [isConfirming, setIsConfirming] = useState(false);
-  // Keep item snapshot after cart clear for success summary
   const [confirmedItems, setConfirmedItems] = useState([]);
 
   const subtotal = useMemo(
@@ -47,7 +48,8 @@ export default function CheckoutPage() {
     [items],
   );
 
-  const displayItems = step === 4 && confirmedItems.length ? confirmedItems : items;
+  const displayItems =
+    step === 4 && confirmedItems.length ? confirmedItems : items;
 
   // Empty cart → /cart (unless success / already confirmed)
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function CheckoutPage() {
   // Prefill name/phone from auth user
   useEffect(() => {
     if (!user) return;
-    setAddressForm((prev) => ({
+    setAddressDefaults((prev) => ({
       ...prev,
       fullName: prev.fullName || user.fullName || "",
       phoneNumber: prev.phoneNumber || user.phoneNumber || "",
@@ -87,7 +89,7 @@ export default function CheckoutPage() {
           list.find((address) => address.isDefault) || list[0];
         if (defaultAddress) {
           setSelectedSavedId(defaultAddress.id);
-          setAddressForm(mapSavedAddressToForm(defaultAddress));
+          setAddressDefaults(mapSavedAddressToForm(defaultAddress));
         }
       } catch (error) {
         console.error(
@@ -103,30 +105,25 @@ export default function CheckoutPage() {
     };
   }, [user]);
 
-  const handleSelectSaved = (address) => {
+  const handleSelectSaved = (address, mapped) => {
     setSelectedSavedId(address.id);
-    setAddressForm(mapSavedAddressToForm(address));
+    if (mapped) {
+      setAddressDefaults(mapped);
+    }
   };
 
-  const goToSlot = () => {
-    const name = addressForm.fullName.trim();
-    const phone = addressForm.phoneNumber.trim();
-    const street = addressForm.street.trim();
-
-    if (!name || !phone || !street) {
-      toast.error("Please fill name, phone, and address.");
-      return;
-    }
-
-    if (!isValidPhone(phone)) {
-      toast.error("Enter a valid 10-digit mobile number.");
-      return;
-    }
-
+  const handleAddressContinue = (data) => {
+    setValidatedAddress(data);
+    setAddressDefaults(data);
     setStep(2);
   };
 
-  const handleConfirmOrder = () => {
+  const handleSlotContinue = (data) => {
+    setValidatedSlot(data.slot);
+    setStep(3);
+  };
+
+  const handleConfirmOrder = ({ payment }) => {
     if (isConfirming) return;
     if (!items.length) {
       toast.error("Your cart is empty.");
@@ -134,18 +131,25 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!validatedAddress) {
+      toast.error("Please complete your delivery address.");
+      setStep(1);
+      return;
+    }
+
     setIsConfirming(true);
 
     const bill = computeCartBill({ subtotal, couponCode });
     const nextOrderId = generateOrderId();
+    const paymentMethod = payment || validatedPayment;
     const snapshot = {
       orderId: nextOrderId,
       createdAt: Date.now(),
       items: items.map((item) => ({ ...item })),
       bill,
-      address: { ...addressForm },
-      slot: selectedSlot,
-      payment: selectedPayment,
+      address: { ...validatedAddress },
+      slot: validatedSlot,
+      payment: paymentMethod,
       couponCode,
     };
 
@@ -155,7 +159,7 @@ export default function CheckoutPage() {
       console.error("SAVE LAST ORDER ERROR............", error.message);
     }
 
-    // Set success state before clearing cart (avoids empty-cart redirect race)
+    setValidatedPayment(paymentMethod);
     setConfirmedItems(snapshot.items);
     setOrderId(nextOrderId);
     setStep(4);
@@ -203,29 +207,26 @@ export default function CheckoutPage() {
           <div className="rounded-2xl border border-[#eddee1] bg-white p-4 shadow-[0_8px_24px_rgba(40,28,32,0.05)] sm:p-6">
             {step === 1 ? (
               <CheckoutAddressStep
-                form={addressForm}
-                onChange={setAddressForm}
+                defaultValues={addressDefaults}
                 savedAddresses={savedAddresses}
                 selectedSavedId={selectedSavedId}
                 onSelectSaved={handleSelectSaved}
-                onContinue={goToSlot}
+                onContinue={handleAddressContinue}
                 onBackToCart={() => navigate("/cart")}
               />
             ) : null}
 
             {step === 2 ? (
               <CheckoutSlotStep
-                selectedSlot={selectedSlot}
-                onSelectSlot={setSelectedSlot}
+                defaultSlot={validatedSlot}
                 onBack={() => setStep(1)}
-                onContinue={() => setStep(3)}
+                onContinue={handleSlotContinue}
               />
             ) : null}
 
             {step === 3 ? (
               <CheckoutPaymentStep
-                selectedPayment={selectedPayment}
-                onSelectPayment={setSelectedPayment}
+                defaultPayment={validatedPayment}
                 subtotal={subtotal}
                 couponCode={couponCode}
                 onBack={() => setStep(2)}

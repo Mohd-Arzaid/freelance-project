@@ -1,23 +1,56 @@
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { FiChevronDown } from "react-icons/fi";
 
+import Input from "@/components/ui/input";
 import { CHECKOUT_LOCALITIES } from "@/components/checkout/checkout-constants";
+import { mapSavedAddressToForm } from "@/components/checkout/checkout-constants";
+import { checkoutAddressSchema } from "@/schemas/checkout.schema";
 import { cn } from "@/lib/utils";
 
 /**
  * CheckoutAddressStep
- * Elite address form + optional saved-address picker when logged in.
+ * Login/Addresses pattern — useForm + Zod + Input errors.
  */
 export default function CheckoutAddressStep({
-  form,
-  onChange,
+  defaultValues,
   savedAddresses = [],
   selectedSavedId = "",
   onSelectSaved,
   onContinue,
   onBackToCart,
 }) {
-  const handleField = (key) => (event) => {
-    onChange?.({ ...form, [key]: event.target.value });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(checkoutAddressSchema),
+    defaultValues: defaultValues || {
+      fullName: "",
+      phoneNumber: "",
+      street: "",
+      locality: CHECKOUT_LOCALITIES[0],
+      pincode: "",
+    },
+  });
+
+  // Sync defaults when parent prefills (user / saved address)
+  useEffect(() => {
+    if (!defaultValues) return;
+    reset(defaultValues);
+  }, [defaultValues, reset]);
+
+  const handleSavedClick = (address) => {
+    const mapped = mapSavedAddressToForm(address);
+    reset(mapped);
+    onSelectSaved?.(address, mapped);
+  };
+
+  const onSubmit = (data) => {
+    onContinue?.(data);
   };
 
   return (
@@ -39,7 +72,7 @@ export default function CheckoutAddressStep({
                 <button
                   key={address.id}
                   type="button"
-                  onClick={() => onSelectSaved?.(address)}
+                  onClick={() => handleSavedClick(address)}
                   className={cn(
                     "rounded-xl border p-3 text-left text-sm transition",
                     selected
@@ -66,59 +99,46 @@ export default function CheckoutAddressStep({
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-[#281c20]">
-              Full Name *
-            </span>
-            <input
-              type="text"
-              value={form.fullName}
-              onChange={handleField("fullName")}
-              placeholder="Full Name"
-              className="w-full rounded-lg border border-[#e7e7e7] bg-[#f8f8f9] px-3 py-2.5 text-sm text-[#1a1a1a] outline-none focus:border-[#d32323]"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-[#281c20]">
-              Mobile Number *
-            </span>
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={10}
-              value={form.phoneNumber}
-              onChange={handleField("phoneNumber")}
-              placeholder="10-Digit Mobile Number"
-              className="w-full rounded-lg border border-[#e7e7e7] bg-[#f8f8f9] px-3 py-2.5 text-sm text-[#1a1a1a] outline-none focus:border-[#d32323]"
-            />
-          </label>
+          <Input
+            label="Full Name *"
+            placeholder="Full Name"
+            error={errors.fullName?.message}
+            {...register("fullName")}
+          />
+          <Input
+            label="Mobile Number *"
+            type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            placeholder="10-Digit Mobile Number"
+            error={errors.phoneNumber?.message}
+            {...register("phoneNumber")}
+          />
         </div>
 
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-[#281c20]">
-            Address *
-          </span>
-          <input
-            type="text"
-            value={form.street}
-            onChange={handleField("street")}
-            placeholder="Flat / House No., Street, Landmark"
-            className="w-full rounded-lg border border-[#e7e7e7] bg-[#f8f8f9] px-3 py-2.5 text-sm text-[#1a1a1a] outline-none focus:border-[#d32323]"
-          />
-        </label>
+        <Input
+          label="Address *"
+          placeholder="Flat / House No., Street, Landmark"
+          error={errors.street?.message}
+          {...register("street")}
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-[#281c20]">
+          <div className="w-full space-y-2">
+            <label className="block text-sm font-medium text-foreground">
               Locality
-            </span>
+            </label>
             <div className="relative">
               <select
-                value={form.locality}
-                onChange={handleField("locality")}
-                className="w-full appearance-none rounded-lg border border-[#e7e7e7] bg-[#f8f8f9] py-2.5 pl-3 pr-9 text-sm text-[#1a1a1a] outline-none focus:border-[#d32323]"
+                {...register("locality")}
+                className={cn(
+                  "mt-1 h-12 w-full appearance-none rounded-lg border bg-background py-2.5 pl-4 pr-9 text-sm text-foreground outline-none",
+                  errors.locality
+                    ? "border-destructive focus:border-destructive"
+                    : "border-border focus:border-primary",
+                )}
               >
                 {CHECKOUT_LOCALITIES.map((locality) => (
                   <option key={locality} value={locality}>
@@ -131,40 +151,41 @@ export default function CheckoutAddressStep({
                 className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#555]"
               />
             </div>
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium text-[#281c20]">
-              Pincode
-            </span>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              value={form.pincode}
-              onChange={handleField("pincode")}
-              placeholder="e.g. 500034"
-              className="w-full rounded-lg border border-[#e7e7e7] bg-[#f8f8f9] px-3 py-2.5 text-sm text-[#1a1a1a] outline-none focus:border-[#d32323]"
-            />
-          </label>
-        </div>
-      </div>
+            {errors.locality?.message ? (
+              <p className="text-sm text-destructive">
+                {errors.locality.message}
+              </p>
+            ) : null}
+          </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBackToCart}
-          className="rounded-lg border border-[#eddee1] bg-white px-4 py-2.5 text-sm font-semibold text-[#444] transition hover:border-[#d32323] hover:text-[#d32323]"
-        >
-          Back to cart
-        </button>
-        <button
-          type="button"
-          onClick={onContinue}
-          className="rounded-lg bg-[#d32323] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#b71c1c]"
-        >
-          Continue to Slot Selection
-        </button>
-      </div>
+          <Input
+            label="Pincode"
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            placeholder="e.g. 500034"
+            error={errors.pincode?.message}
+            {...register("pincode")}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button
+            type="button"
+            onClick={onBackToCart}
+            className="rounded-lg border border-[#eddee1] bg-white px-4 py-2.5 text-sm font-semibold text-[#444] transition hover:border-[#d32323] hover:text-[#d32323]"
+          >
+            Back to cart
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="rounded-lg bg-[#d32323] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#b71c1c] disabled:opacity-60"
+          >
+            Continue to Slot Selection
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

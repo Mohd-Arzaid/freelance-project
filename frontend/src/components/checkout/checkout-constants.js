@@ -69,18 +69,19 @@ export function generateOrderId() {
   return `ELT-${Math.floor(10000 + Math.random() * 90000)}`;
 }
 
-export function isValidPhone(value) {
-  return /^\d{10}$/.test(String(value || "").trim());
-}
-
 export function mapSavedAddressToForm(address) {
   if (!address) return createEmptyAddressForm();
+
+  const city = String(address.city || "").trim();
+  const locality = CHECKOUT_LOCALITIES.includes(city)
+    ? city
+    : CHECKOUT_LOCALITIES[0];
 
   return {
     fullName: address.fullName || "",
     phoneNumber: address.phoneNumber || "",
     street: [address.street, address.landmark].filter(Boolean).join(", "),
-    locality: address.city || CHECKOUT_LOCALITIES[0],
+    locality,
     pincode: address.pincode || "",
   };
 }
