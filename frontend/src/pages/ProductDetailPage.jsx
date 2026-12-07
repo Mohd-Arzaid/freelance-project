@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 
 import Breadcrumb from "@/components/ui/breadcrumb";
 import Button from "@/components/ui/button";
+import FrontendLayout from "@/pages/FrontendLayout";
 import { getProductBySlug } from "@/api-services/product.service";
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
@@ -273,34 +274,48 @@ export default function ProductDetailPage() {
 
   if (isLoading) {
     return (
-      <section className="py-12">
-        <p className="py-16 text-center text-sm text-muted-foreground">
-          Loading product...
-        </p>
-      </section>
+      <FrontendLayout>
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <section className="py-12">
+            <p className="py-16 text-center text-sm text-muted-foreground">
+              Loading product...
+            </p>
+          </section>
+        </div>
+      </FrontendLayout>
     );
   }
 
   if (notFound || !product) {
     return (
-      <section className="py-12">
-        <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
-          <h1 className="text-2xl font-bold text-foreground">
-            Product not found
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            This item may be unavailable or the link is incorrect.
-          </p>
-          <Link
-            to="/products"
-            className="mt-6 inline-block text-sm font-medium text-primary hover:underline"
-          >
-            Back to products
-          </Link>
+      <FrontendLayout>
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <section className="py-12">
+            <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
+              <h1 className="text-2xl font-bold text-foreground">
+                Product not found
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                This item may be unavailable or the link is incorrect.
+              </p>
+              <Link
+                to="/products"
+                className="mt-6 inline-block text-sm font-medium text-primary hover:underline"
+              >
+                Back to products
+              </Link>
+            </div>
+          </section>
         </div>
-      </section>
+      </FrontendLayout>
     );
   }
 
-  return <ProductDetailContent key={product.id} product={product} />;
+  return (
+    <FrontendLayout>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <ProductDetailContent key={product.id} product={product} />
+      </div>
+    </FrontendLayout>
+  );
 }

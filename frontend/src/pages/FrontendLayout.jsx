@@ -1,15 +1,9 @@
-import { Outlet } from "react-router-dom";
-
 import { cn } from "@/lib/utils";
 
-export default function FrontendLayout({ className }) {
+export default function FrontendLayout({ children, className }) {
   return (
     <div className={cn("min-h-screen bg-background", className)}>
-      <div className="overflow-x-hidden">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Outlet />
-        </div>
-      </div>
+      <div className="overflow-x-hidden">{children}</div>
     </div>
   );
 }

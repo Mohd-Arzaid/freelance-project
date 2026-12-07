@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import Button from "@/components/ui/button";
 import ConfirmModal from "@/components/ui/confirm-modal";
 import Input from "@/components/ui/input";
+import FrontendLayout from "@/pages/FrontendLayout";
 import { addressFormSchema } from "@/schemas/address.schema";
 import {
   getMyAddresses,
@@ -199,16 +200,18 @@ export default function AddressesPage() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-6 py-12 sm:py-16">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Delivery addresses
-          </h1>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Add Home, Work, or Other and set a default for checkout.
-          </p>
-        </div>
+    <FrontendLayout>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="mx-auto w-full max-w-3xl space-y-6 py-12 sm:py-16">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Delivery addresses
+              </h1>
+              <p className="mt-3 text-base leading-7 text-muted-foreground">
+                Add Home, Work, or Other and set a default for checkout.
+              </p>
+            </div>
 
         {formMode === null && (
           <Button type="button" onClick={openCreateForm}>
@@ -452,17 +455,19 @@ export default function AddressesPage() {
         </Link>
       </div>
 
-      <ConfirmModal
-        open={Boolean(confirmAddressId)}
-        title="Delete address"
-        description="Delete this address? This cannot be undone."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
-        variant="destructive"
-        isLoading={Boolean(pendingId && confirmAddressId)}
-        onCancel={closeDeleteModal}
-        onConfirm={confirmDelete}
-      />
-    </section>
+          <ConfirmModal
+            open={Boolean(confirmAddressId)}
+            title="Delete address"
+            description="Delete this address? This cannot be undone."
+            confirmLabel="Delete"
+            cancelLabel="Cancel"
+            variant="destructive"
+            isLoading={Boolean(pendingId && confirmAddressId)}
+            onCancel={closeDeleteModal}
+            onConfirm={confirmDelete}
+          />
+        </section>
+      </div>
+    </FrontendLayout>
   );
 }

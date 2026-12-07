@@ -17,6 +17,8 @@ import {
 } from "react-icons/fa6";
 import { GiCrab, GiShrimp } from "react-icons/gi";
 
+import FrontendLayout from "@/pages/FrontendLayout";
+
 const HERO_SLIDES = [
   {
     headline: "Fresh Prawns",
@@ -209,7 +211,12 @@ export default function HeroSection({ onBrowseCategories }) {
   };
 
   return (
-    <section id="hero" className="relative overflow-x-clip">
+    <FrontendLayout className="bg-white">
+    <section
+      id="hero"
+      className="mx-auto w-full max-w-7xl px-4 sm:px-6 
+        lg:px-8 relative overflow-x-clip"
+    >
       {/* Full-bleed Elite background (no w-screen — avoids x-overflow) */}
       <div
         className="pointer-events-none absolute inset-y-0 -z-10"
@@ -354,7 +361,10 @@ export default function HeroSection({ onBrowseCategories }) {
 
         <div className="relative isolate h-[min(460px,70vw)] w-full max-w-md lg:h-[460px] lg:max-w-none">
           {/* Old surface card — backdrop only */}
-          <div className="absolute inset-0 rounded-3xl bg-surface" aria-hidden="true" />
+          <div
+            className="absolute inset-0 rounded-3xl bg-surface"
+            aria-hidden="true"
+          />
 
           {/* Elite grey dot patches — mirrored corners */}
           <div
@@ -455,5 +465,6 @@ export default function HeroSection({ onBrowseCategories }) {
         </div>
       </div>
     </section>
+    </FrontendLayout>
   );
 }

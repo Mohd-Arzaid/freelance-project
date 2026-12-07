@@ -7,6 +7,7 @@ import CutFilters from "@/components/products/CutFilters";
 import PriceFilters from "@/components/products/PriceFilters";
 import ProductCard from "@/components/products/ProductCard";
 import ProductSearchBar from "@/components/products/ProductSearchBar";
+import FrontendLayout from "@/pages/FrontendLayout";
 import { getActiveCategories } from "@/api-services/category.service";
 import { getActiveProducts } from "@/api-services/product.service";
 import {
@@ -282,62 +283,68 @@ export default function ProductsPage() {
       : `Showing ${productCount} products`;
 
   return (
-    <div className="my-10 flex flex-col items-start gap-5 sm:flex-row">
-      <CategoryFilters
-        categories={categories}
-        selectedSlug={selectedSlug}
-        onSelect={handleSelectCategory}
-      >
-        <PriceFilters
-          selectedMinPrice={minPriceFromUrl}
-          selectedMaxPrice={maxPriceFromUrl}
-          onSelect={handleSelectPrice}
-        />
-        <CutFilters
-          selectedCuttingOption={cuttingOptionFromUrl}
-          onSelect={handleSelectCuttingOption}
-        />
-      </CategoryFilters>
+    <FrontendLayout>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="my-10 flex flex-col items-start gap-5 sm:flex-row">
+          <CategoryFilters
+            categories={categories}
+            selectedSlug={selectedSlug}
+            onSelect={handleSelectCategory}
+          >
+            <PriceFilters
+              selectedMinPrice={minPriceFromUrl}
+              selectedMaxPrice={maxPriceFromUrl}
+              onSelect={handleSelectPrice}
+            />
+            <CutFilters
+              selectedCuttingOption={cuttingOptionFromUrl}
+              onSelect={handleSelectCuttingOption}
+            />
+          </CategoryFilters>
 
-      <div className="min-w-0 flex-1">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-primary sm:text-2xl">
-            Products
-          </h2>
-        </div>
+          <div className="min-w-0 flex-1">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-primary sm:text-2xl">
+                Products
+              </h2>
+            </div>
 
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <ProductSearchBar
-            value={searchInput}
-            onChange={setSearchInput}
-            onClear={handleClearSearch}
-            placeholder="Search by product name like chicken, mutton, fish..."
-          />
-        </div>
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <ProductSearchBar
+                value={searchInput}
+                onChange={setSearchInput}
+                onClear={handleClearSearch}
+                placeholder="Search by product name like chicken, mutton, fish..."
+              />
+            </div>
 
-        {!isLoading ? (
-          <p className="mb-6 text-sm text-muted-foreground">{countLabel}</p>
-        ) : null}
+            {!isLoading ? (
+              <p className="mb-6 text-sm text-muted-foreground">{countLabel}</p>
+            ) : null}
 
-        {isLoading ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">
-            Loading products...
-          </p>
-        ) : products.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
-            <h3 className="text-lg font-semibold text-foreground">
-              {emptyTitle}
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">{emptySubtitle}</p>
+            {isLoading ? (
+              <p className="py-16 text-center text-sm text-muted-foreground">
+                Loading products...
+              </p>
+            ) : products.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
+                <h3 className="text-lg font-semibold text-foreground">
+                  {emptyTitle}
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {emptySubtitle}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+                {products.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
+        </div>
       </div>
-    </div>
+    </FrontendLayout>
   );
 }

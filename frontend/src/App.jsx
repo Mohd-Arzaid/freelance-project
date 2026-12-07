@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import LoginPage from "@/pages/LoginPage";
 import VerifyOtpPage from "@/pages/VerifyOtpPage";
 import AdminLoginPage from "@/pages/AdminLoginPage";
@@ -6,7 +6,6 @@ import AdminDashboardLayout from "@/pages/AdminDashboardLayout";
 import AdminHomePage from "@/pages/AdminHomePage";
 import AdminCategoriesPage from "@/pages/AdminCategoriesPage";
 import AdminProductsPage from "@/pages/AdminProductsPage";
-import FrontendLayout from "@/pages/FrontendLayout";
 import HomePage from "@/pages/HomePage";
 import ProductsPage from "@/pages/ProductsPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -42,7 +41,7 @@ export default function App() {
           element={
             <>
               <Navbar />
-              <FrontendLayout />
+              <Outlet />
             </>
           }
         >

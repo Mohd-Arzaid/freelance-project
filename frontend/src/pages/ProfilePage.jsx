@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import FrontendLayout from "@/pages/FrontendLayout";
 import { updateProfileSchema } from "@/schemas/profile.schema";
 import { updateProfile } from "@/api-services/profile.service";
 import { useAuthStore } from "@/store/auth.store";
@@ -66,15 +67,17 @@ export default function ProfilePage() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl py-12 sm:py-16">
-      <div className="mb-10 text-center sm:text-left">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Your details
-        </h1>
-        <p className="mt-3 text-base leading-7 text-muted-foreground">
-          Keep your name, email, and phone up to date for delivery.
-        </p>
-      </div>
+    <FrontendLayout>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="mx-auto w-full max-w-3xl py-12 sm:py-16">
+          <div className="mb-10 text-center sm:text-left">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Your details
+            </h1>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">
+              Keep your name, email, and phone up to date for delivery.
+            </p>
+          </div>
 
       <form onSubmit={handleSubmit(handleUpdateProfile)} className="space-y-6">
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
@@ -130,6 +133,8 @@ export default function ProfilePage() {
           </Button>
         </div>
       </form>
-    </section>
+        </section>
+      </div>
+    </FrontendLayout>
   );
 }

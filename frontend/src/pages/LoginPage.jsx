@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import FrontendLayout from "@/pages/FrontendLayout";
 import { sendOtpSchema } from "@/schemas/auth.schema";
 import { sendOtp } from "@/api-services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
@@ -60,14 +61,18 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="flex min-h-[70vh] items-center justify-center py-16">
-      <div className="w-full max-w-md">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-foreground">Welcome Back</h1>
-          <p className="mt-3 text-muted-foreground">
-            Sign in with phone or email OTP to continue shopping.
-          </p>
-        </div>
+    <FrontendLayout>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="flex min-h-[70vh] items-center justify-center py-16">
+          <div className="w-full max-w-md">
+            <div className="text-center">
+              <h1 className="text-3xl font-bold text-foreground">
+                Welcome Back
+              </h1>
+              <p className="mt-3 text-muted-foreground">
+                Sign in with phone or email OTP to continue shopping.
+              </p>
+            </div>
 
         <form
           onSubmit={handleSubmit(handleSendOtp)}
@@ -159,16 +164,18 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          Admin access?{" "}
-          <Link
-            to="/admin/login"
-            className="font-semibold text-foreground hover:underline"
-          >
-            Sign in here
-          </Link>
-        </p>
+            <p className="mt-8 text-center text-sm text-muted-foreground">
+              Admin access?{" "}
+              <Link
+                to="/admin/login"
+                className="font-semibold text-foreground hover:underline"
+              >
+                Sign in here
+              </Link>
+            </p>
+          </div>
+        </section>
       </div>
-    </section>
+    </FrontendLayout>
   );
 }
