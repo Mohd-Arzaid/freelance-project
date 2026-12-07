@@ -1,3 +1,4 @@
+import BestSellingSection from "@/components/home/BestSellingSection";
 import ExploreCategories from "@/components/home/ExploreCategories";
 import HeroSection from "@/components/home/HeroSection";
 import PromoGridSection from "@/components/home/PromoGridSection";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <PromoGridSection />
       <TrustRibbonSection />
       <TodayMenuSection />
+      <BestSellingSection />
     </div>
   );
 }
