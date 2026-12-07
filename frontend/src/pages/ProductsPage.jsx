@@ -10,6 +10,8 @@ import PriceRangeFilters from "@/components/products/PriceRangeFilters";
 import ProductCard from "@/components/products/ProductCard";
 import ProductSearchBar from "@/components/products/ProductSearchBar";
 import ProductSortSelect from "@/components/products/ProductSortSelect";
+import ServicesSection from "@/components/home/ServicesSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
 import FrontendLayout from "@/pages/FrontendLayout";
 import { getActiveCategories } from "@/api-services/category.service";
 import { getActiveProducts } from "@/api-services/product.service";
@@ -387,6 +389,7 @@ export default function ProductsPage() {
       : `${productCount} products`;
 
   return (
+    <>
     <FrontendLayout>
       <section className="my-8 sm:my-10" id="from-our-menu" aria-labelledby="categoryPageTitle">
         {/* Heading + breadcrumb */}
@@ -453,7 +456,7 @@ export default function ProductsPage() {
                 value={searchInput}
                 onChange={setSearchInput}
                 onClear={handleClearSearch}
-                placeholder="Search by product name like chicken, mutton, fish..."
+                placeholder="Search chicken, mutton, fish..."
               />
             </div>
 
@@ -485,5 +488,10 @@ export default function ProductsPage() {
         </div>
       </section>
     </FrontendLayout>
+
+    {/* Below catalog — same as Home */}
+    <ServicesSection />
+    <TestimonialsSection />
+    </>
   );
 }
