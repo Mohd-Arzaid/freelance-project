@@ -291,4 +291,20 @@ const orderSchema = new mongoose.Schema(
 // Example: Profile "My Orders" list → Order.find({ customer }).sort({ createdAt: -1 }) tez chalega
 orderSchema.index({ customer: 1, createdAt: -1 });
 
+// Razorpay replay hard-stop — COD keeps "" so partial filter (not sparse-on-empty)
+orderSchema.index(
+  { razorpayPaymentId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { razorpayPaymentId: { $gt: "" } },
+  },
+);
+orderSchema.index(
+  { razorpayOrderId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { razorpayOrderId: { $gt: "" } },
+  },
+);
+
 export const Order = mongoose.model("Order", orderSchema);
