@@ -9,8 +9,7 @@ import {
 
 // PLACE ELITE ORDER HELPER
 // Purpose -> COD createOrder aur Razorpay verify dono same persist + stock path use karein
-// kyunki duplicate stock/race logic bug ka source ban sakta hai
-// Example: paymentStatus "pending" (COD) ya "paid" (UPI verify ke baad)
+// Stock: aggregate qty → reserve first → create order; fail pe compensate (no orphan drain)
 
 export class PlaceEliteOrderError extends Error {
   constructor(message, statusCode = 400) {
@@ -40,6 +39,27 @@ const createOrderWithUniqueOrderNumber = async (orderPayload) => {
   }
 
   throw new Error("Failed to generate a unique order number");
+};
+
+/**
+ * Best-effort restock after a failed reserve/create path.
+ * @param {Array<{ productId: string, qty: number }>} reserved
+ */
+const compensateReservedStock = async (reserved) => {
+  for (const entry of reserved) {
+    try {
+      await Product.updateOne(
+        { _id: entry.productId },
+        { $inc: { stock: entry.qty } },
+      );
+    } catch (compensateError) {
+      console.error(
+        "STOCK COMPENSATE ERROR............",
+        entry.productId,
+        compensateError.message,
+      );
+    }
+  }
 };
 
 /**
@@ -87,7 +107,7 @@ export const placeEliteOrder = async ({
     verifiedLinkedSavedAddress = savedAddress._id;
   }
 
-  // 2. Products — active + stock + cutting style
+  // 2. Products — active + cutting style + line snapshots
   const productIds = requestedLineItems.map((line) => line.product);
   const productsFromDatabase = await Product.find({
     _id: { $in: productIds },
@@ -107,12 +127,6 @@ export const placeEliteOrder = async ({
       );
     }
 
-    if (product.stock < requestedLine.packQuantity) {
-      throw new PlaceEliteOrderError(
-        `Insufficient stock for ${product.name}. Only ${product.stock} left.`,
-      );
-    }
-
     const selectedCuttingStyle =
       requestedLine.selectedCuttingStyle || "Standard";
     const hasCuttingOptions = Array.isArray(product.cuttingOptions)
@@ -129,7 +143,6 @@ export const placeEliteOrder = async ({
       );
     }
 
-    // Snapshot DB se — client price/name trust mat karo
     resolvedOrderLineItems.push({
       product: product._id,
       productNameAtOrderTime: product.name,
@@ -140,7 +153,30 @@ export const placeEliteOrder = async ({
     });
   }
 
-  // 3. Server bill
+  // 3. Aggregate qty per product (duplicate lines safe)
+  const qtyByProductId = new Map();
+  const nameByProductId = new Map();
+
+  for (const line of resolvedOrderLineItems) {
+    const id = String(line.product);
+    qtyByProductId.set(
+      id,
+      (qtyByProductId.get(id) || 0) + line.packQuantity,
+    );
+    nameByProductId.set(id, line.productNameAtOrderTime);
+  }
+
+  // 4. Precheck aggregated stock
+  for (const [productId, totalQty] of qtyByProductId) {
+    const product = productById.get(productId);
+    if (!product || product.stock < totalQty) {
+      throw new PlaceEliteOrderError(
+        `Insufficient stock for ${nameByProductId.get(productId) || productId}. Only ${product?.stock ?? 0} left.`,
+      );
+    }
+  }
+
+  // 5. Server bill
   const itemsSubtotal = resolvedOrderLineItems.reduce(
     (sum, line) => sum + line.pricePerPackAtOrderTime * line.packQuantity,
     0,
@@ -150,8 +186,7 @@ export const placeEliteOrder = async ({
     appliedCouponCode,
   });
 
-  // 4. Persist order
-  const createdOrder = await createOrderWithUniqueOrderNumber({
+  const orderPayload = {
     customer: customerId,
     items: resolvedOrderLineItems,
     deliveryAddressSnapshot: {
@@ -176,33 +211,39 @@ export const placeEliteOrder = async ({
     appliedCouponCode: serverBillBreakdown.appliedCouponCode,
     razorpayOrderId: razorpayOrderId || "",
     razorpayPaymentId: razorpayPaymentId || "",
-  });
+  };
 
-  // 5. Stock decrement — race ho toh order rollback
+  // 6. Reserve stock first, then create order — any fail → compensate reserved
+  const reserved = [];
+
   try {
-    for (const line of resolvedOrderLineItems) {
+    for (const [productId, totalQty] of qtyByProductId) {
       const updatedProduct = await Product.findOneAndUpdate(
         {
-          _id: line.product,
-          stock: { $gte: line.packQuantity },
+          _id: productId,
+          stock: { $gte: totalQty },
         },
-        { $inc: { stock: -line.packQuantity } },
-        { new: true },
+        { $inc: { stock: -totalQty } },
+        { returnDocument: "after" },
       );
 
       if (!updatedProduct) {
-        throw new Error(
-          `Stock changed for ${line.productNameAtOrderTime}. Please try again.`,
+        throw new PlaceEliteOrderError(
+          `Stock changed for ${nameByProductId.get(productId) || productId}. Please try again.`,
         );
       }
-    }
-  } catch (stockError) {
-    await Order.deleteOne({ _id: createdOrder._id });
-    throw new PlaceEliteOrderError(
-      stockError.message ||
-        "Could not reserve stock for this order. Please try again.",
-    );
-  }
 
-  return createdOrder;
+      reserved.push({ productId, qty: totalQty });
+    }
+
+    return await createOrderWithUniqueOrderNumber(orderPayload);
+  } catch (error) {
+    await compensateReservedStock(reserved);
+
+    if (error instanceof PlaceEliteOrderError) {
+      throw error;
+    }
+
+    throw error;
+  }
 };
