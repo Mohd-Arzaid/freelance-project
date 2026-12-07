@@ -21,7 +21,7 @@ export default function HeroSection({ onBrowseCategories }) {
 
       <div className="mx-auto mt-6 flex flex-col-reverse items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
         <div className="max-w-xl text-center lg:text-left">
-          <h1 className="mt-6 text-xl font-bold italic leading-snug text-neutral-800 sm:text-xl lg:text-2xl">
+          <h1 className="mt-6 text-base font-bold italic leading-snug text-neutral-800 sm:text-lg lg:text-xl">
             Premium Black Pomfret hygienically filleted and cold-packed to lock
             in freshness.
           </h1>
