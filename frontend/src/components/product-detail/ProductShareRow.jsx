@@ -1,15 +1,15 @@
 import { useState } from "react";
 import {
-  SiFacebook,
-  SiInstagram,
-  SiLinkedin,
-  SiWhatsapp,
-} from "react-icons/si";
+  FaFacebookF,
+  FaInstagram,
+  FaLinkedinIn,
+  FaWhatsapp,
+} from "react-icons/fa6";
 import { FiLink } from "react-icons/fi";
 
 /**
  * ProductShareRow
- * Elite share chips — clearer brand icons, larger hit targets.
+ * Elite share chips — fa6 brand icons (si LinkedIn missing in this react-icons build).
  */
 export default function ProductShareRow({ product }) {
   const [status, setStatus] = useState("");
@@ -53,7 +53,7 @@ export default function ProductShareRow({ product }) {
         aria-label="Share on Facebook"
         className={chipClass}
       >
-        <SiFacebook size={18} />
+        <FaFacebookF size={16} />
       </a>
       <a
         href={linkedInHref}
@@ -62,7 +62,7 @@ export default function ProductShareRow({ product }) {
         aria-label="Share on LinkedIn"
         className={chipClass}
       >
-        <SiLinkedin size={18} />
+        <FaLinkedinIn size={16} />
       </a>
       <a
         href={whatsAppHref}
@@ -71,7 +71,7 @@ export default function ProductShareRow({ product }) {
         aria-label="Share on WhatsApp"
         className={chipClass}
       >
-        <SiWhatsapp size={18} />
+        <FaWhatsapp size={17} />
       </a>
       <button
         type="button"
@@ -80,7 +80,7 @@ export default function ProductShareRow({ product }) {
         title="Copy link for Instagram"
         className={chipClass}
       >
-        <SiInstagram size={18} />
+        <FaInstagram size={17} />
       </button>
       <button
         type="button"
