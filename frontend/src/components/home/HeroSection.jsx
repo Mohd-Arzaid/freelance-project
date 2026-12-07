@@ -226,16 +226,16 @@ export default function HeroSection({ onBrowseCategories }) {
         aria-hidden="true"
       />
 
-      <div className="mx-auto mt-6 flex flex-col-reverse items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
-        <div className="max-w-xl text-center lg:text-left">
+      <div className="mx-auto mt-6 flex flex-col items-center gap-12 lg:mt-0 lg:grid lg:min-h-[calc(100vh-64px)] lg:grid-cols-2 lg:px-8">
+        <div className="w-full max-w-xl text-center lg:text-left">
           <div
-            className="mx-auto mt-6 grid max-w-md lg:mx-0"
+            className="mx-auto mt-6 grid w-full max-w-none px-4 sm:max-w-lg lg:mx-0 lg:max-w-md lg:px-0"
             aria-live="polite"
           >
             {HERO_SLIDES.map((item) => (
               <span
                 key={`measure-${item.headline}`}
-                className="invisible pointer-events-none col-start-1 row-start-1 text-base font-bold italic leading-snug text-neutral-800 sm:text-lg lg:text-xl"
+                className="invisible pointer-events-none col-start-1 row-start-1 w-full text-base font-bold italic leading-snug break-words text-neutral-800 sm:text-lg lg:text-xl"
                 aria-hidden="true"
               >
                 {item.caption}
@@ -244,7 +244,7 @@ export default function HeroSection({ onBrowseCategories }) {
             <AnimatePresence mode="sync" initial={false}>
               <motion.h1
                 key={slide.caption}
-                className="col-start-1 row-start-1 text-base font-bold italic leading-snug text-neutral-800 sm:text-lg lg:text-xl"
+                className="col-start-1 row-start-1 w-full text-base font-bold italic leading-snug break-words text-neutral-800 sm:text-lg lg:text-xl"
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -423,32 +423,32 @@ export default function HeroSection({ onBrowseCategories }) {
             </motion.div>
           </div>
 
-          <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:top-6 sm:left-6 sm:px-4 sm:py-3">
+          <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-2.5 py-1.5 shadow-xl sm:top-6 sm:left-6 sm:px-4 sm:py-3">
             <span
-              className="size-2 shrink-0 rounded-full bg-brand"
+              className="size-1.5 shrink-0 rounded-full bg-brand sm:size-2"
               aria-hidden="true"
             />
-            <span className="text-sm font-semibold text-neutral-800">
+            <span className="text-xs font-semibold text-neutral-800 sm:text-sm">
               20% OFF
             </span>
           </div>
 
-          <div className="absolute top-[28%] right-2 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:right-4 sm:px-4 sm:py-3">
+          <div className="absolute top-[28%] right-2 z-20 flex items-center gap-2 rounded-2xl bg-white px-2.5 py-1.5 shadow-xl sm:right-4 sm:px-4 sm:py-3">
             <span
-              className="size-2 shrink-0 rounded-full bg-brand"
+              className="size-1.5 shrink-0 rounded-full bg-brand sm:size-2"
               aria-hidden="true"
             />
-            <span className="text-sm font-semibold text-neutral-800">
+            <span className="text-xs font-semibold text-neutral-800 sm:text-sm">
               Hyderabad delivery
             </span>
           </div>
 
-          <div className="absolute right-2 bottom-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-xl sm:right-4 sm:bottom-6 sm:px-4 sm:py-3">
+          <div className="absolute right-2 bottom-4 z-20 flex items-center gap-2 rounded-2xl bg-white px-2.5 py-1.5 shadow-xl sm:right-4 sm:bottom-6 sm:px-4 sm:py-3">
             <span
-              className="size-2 shrink-0 rounded-full bg-brand"
+              className="size-1.5 shrink-0 rounded-full bg-brand sm:size-2"
               aria-hidden="true"
             />
-            <span className="text-sm font-semibold text-neutral-800">
+            <span className="text-xs font-semibold text-neutral-800 sm:text-sm">
               Cut after you order
             </span>
           </div>
