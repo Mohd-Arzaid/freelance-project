@@ -2,7 +2,10 @@ import mongoose from "mongoose";
 import { Order } from "../models/order.model.js";
 import { Product } from "../models/product.model.js";
 import { Address } from "../models/address.model.js";
-import { createOrderSchema } from "../validators/order.validator.js";
+import {
+  createOrderSchema,
+  updateOrderFulfillmentStatusSchema,
+} from "../validators/order.validator.js";
 import {
   computeOrderBill,
   generateEliteOrderNumber,
@@ -327,6 +330,77 @@ export const getOrderById = async (req, res) => {
     });
   } catch (error) {
     console.error("Get order by id error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+// UPDATE FULFILLMENT STATUS (admin only — route pe isAdmin)
+// Purpose -> Customer tracker move karna: placed → cut → packed → out_for_delivery → delivered
+// Example: Admin body { fulfillmentStatus: "cut" } → order Sanitized Cut pe
+export const updateOrderFulfillmentStatus = async (req, res) => {
+  try {
+    // 1. orderId param validate
+    const { orderId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order id",
+      });
+    }
+
+    // 2. Body Zod — sirf allowed enum values
+    const validationResult = updateOrderFulfillmentStatusSchema.safeParse(
+      req.body,
+    );
+
+    if (!validationResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation Failed",
+        errors: validationResult.error.issues.map((issue) => issue.message),
+      });
+    }
+
+    const { fulfillmentStatus } = validationResult.data;
+
+    // 3. Order fetch — admin kisi bhi customer ka order update kar sakta hai
+    const order = await Order.findById(orderId);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    // 4. Status set
+    order.fulfillmentStatus = fulfillmentStatus;
+
+    // 5. COD + delivered → cash collect ho gaya, payment paid mark karo
+    // UPI/card pe yeh auto-change nahi (gateway baad mein)
+    if (
+      fulfillmentStatus === "delivered" &&
+      order.selectedPaymentMethod === "cod"
+    ) {
+      order.paymentStatus = "paid";
+    }
+
+    // 6. Save
+    await order.save();
+
+    // 7. Updated order return
+    return res.status(200).json({
+      success: true,
+      message: "Order fulfillment status updated successfully",
+      data: formatOrderResponse(order),
+    });
+  } catch (error) {
+    console.error("Update order fulfillment status error:", error);
 
     return res.status(500).json({
       success: false,

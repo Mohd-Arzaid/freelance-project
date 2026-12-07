@@ -214,3 +214,15 @@ export const createOrderSchema = z.object({
       .default(""),
   ),
 });
+
+// UPDATE FULFILLMENT STATUS (admin)
+// Purpose -> Order tracker stage badalna (placed → cut → packed → …)
+// Example: fulfillmentStatus = "cut" → UI pe "Sanitized Cut" active
+export const updateOrderFulfillmentStatusSchema = z.object({
+  fulfillmentStatus: z.enum(
+    ["placed", "cut", "packed", "out_for_delivery", "delivered", "cancelled"],
+    {
+      error: () => "Invalid fulfillment status",
+    },
+  ),
+});
