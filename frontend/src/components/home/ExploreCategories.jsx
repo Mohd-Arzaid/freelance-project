@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
+import { FaMotorcycle } from "react-icons/fa6";
 
-import SectionHeader from "@/components/ui/section-header";
 import FrontendLayout from "@/pages/FrontendLayout";
 
 export default function ExploreCategories({ categories, isLoading }) {
@@ -14,10 +14,15 @@ export default function ExploreCategories({ categories, isLoading }) {
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <section id="explore-categories" className="scroll-mt-20">
-          <SectionHeader
-            title="Explore categories"
-            subTitle="Browse by type, then shop the full product list."
-          />
+          <div className="flex flex-col gap-3 border-b border-border py-8 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Explore categories
+            </h2>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-brand">
+              <FaMotorcycle size={18} aria-hidden="true" />
+              <span>Hyderabad doorstep delivery</span>
+            </span>
+          </div>
 
           <div className="my-10">
             {isLoading ? (
