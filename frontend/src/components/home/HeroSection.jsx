@@ -170,7 +170,7 @@ export default function HeroSection({ onBrowseCategories }) {
           {/* Category pills — Motion marquee + spin */}
           <div
             ref={viewportRef}
-            className="mt-10 w-full max-w-[508px] overflow-hidden pt-2"
+            className="mt-12 w-full max-w-[508px] overflow-hidden pt-2"
             aria-label="Food categories"
           >
             <motion.div
