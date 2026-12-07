@@ -12,12 +12,12 @@ import {
   CHECKOUT_PAYMENT_FORM_ID,
   LAST_ORDER_STORAGE_KEY,
   createEmptyAddressForm,
-  generateOrderId,
   mapSavedAddressToForm,
 } from "@/components/checkout/checkout-constants";
 import { computeCartBill } from "@/components/cart/cart-pricing";
 import FrontendLayout from "@/pages/FrontendLayout";
 import { getMyAddresses } from "@/api-services/address.service";
+import { createOrder } from "@/api-services/order.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ export default function CheckoutPage() {
 
   const displaySubtotal =
     step === 4 && orderSnapshot?.bill
-      ? orderSnapshot.bill.subtotal
+      ? orderSnapshot.bill.subtotal ?? orderSnapshot.bill.itemsSubtotal
       : subtotal;
 
   // Empty cart → /cart (unless success / already confirmed)
@@ -135,8 +135,15 @@ export default function CheckoutPage() {
     setStep(3);
   };
 
-  const handleConfirmOrder = ({ payment }) => {
+  const handleConfirmOrder = async ({ payment }) => {
     if (isConfirming) return;
+
+    if (!user) {
+      toast.error("Please log in to place your order.");
+      navigate("/login", { state: { from: "/checkout" } });
+      return;
+    }
+
     if (!items.length) {
       toast.error("Your cart is empty.");
       navigate("/cart", { replace: true });
@@ -151,33 +158,109 @@ export default function CheckoutPage() {
 
     setIsConfirming(true);
 
-    const bill = computeCartBill({ subtotal, couponCode });
-    const nextOrderId = generateOrderId();
     const paymentMethod = payment || validatedPayment;
-    const snapshot = {
-      orderId: nextOrderId,
-      createdAt: Date.now(),
-      items: items.map((item) => ({ ...item })),
-      bill,
-      address: { ...validatedAddress },
-      slot: validatedSlot,
-      payment: paymentMethod,
-      couponCode,
+    const bill = computeCartBill({ subtotal, couponCode });
+
+    // API body — field names Order validator / model se match
+    const orderPayload = {
+      items: items.map((item) => ({
+        product: item.productId,
+        productNameAtOrderTime: item.name,
+        productImageAtOrderTime: item.image || "",
+        selectedCuttingStyle: item.selectedCut || "Standard",
+        pricePerPackAtOrderTime: item.price,
+        packQuantity: item.quantity,
+      })),
+      deliveryAddressSnapshot: {
+        fullName: validatedAddress.fullName,
+        phoneNumber: validatedAddress.phoneNumber,
+        street: validatedAddress.street,
+        deliveryLocality: validatedAddress.locality,
+        pincode: validatedAddress.pincode || "",
+      },
+      linkedSavedAddress: selectedSavedId || undefined,
+      selectedDeliverySlot: validatedSlot,
+      selectedPaymentMethod: paymentMethod,
+      billBreakdown: {
+        itemsSubtotal: bill.subtotal,
+        discount: bill.discount,
+        deliveryFee: bill.deliveryFee,
+        hygienePackagingFee: 0,
+        amountPayable: bill.toPay,
+      },
+      appliedCouponCode: couponCode || "",
     };
 
     try {
-      localStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(snapshot));
-    } catch (error) {
-      console.error("SAVE LAST ORDER ERROR............", error.message);
-    }
+      const response = await createOrder(orderPayload);
+      const placedOrder = response?.data;
 
-    setValidatedPayment(paymentMethod);
-    setOrderSnapshot(snapshot);
-    setOrderId(nextOrderId);
-    setStep(4);
-    clearCart();
-    setIsConfirming(false);
-    toast.success(`Order ${nextOrderId} placed successfully`);
+      if (!placedOrder?.orderNumber) {
+        throw new Error("Order placed but no order number returned");
+      }
+
+      const snapshot = {
+        orderId: placedOrder.orderNumber,
+        createdAt: Date.now(),
+        items: (placedOrder.items || []).map((line) => ({
+          id: `${line.product}__${line.selectedCuttingStyle}`,
+          productId: line.product,
+          name: line.productNameAtOrderTime,
+          image: line.productImageAtOrderTime || "",
+          price: line.pricePerPackAtOrderTime,
+          selectedCut: line.selectedCuttingStyle,
+          quantity: line.packQuantity,
+        })),
+        bill: {
+          subtotal: placedOrder.billBreakdown?.itemsSubtotal ?? bill.subtotal,
+          itemsSubtotal: placedOrder.billBreakdown?.itemsSubtotal,
+          discount: placedOrder.billBreakdown?.discount ?? bill.discount,
+          deliveryFee:
+            placedOrder.billBreakdown?.deliveryFee ?? bill.deliveryFee,
+          toPay: placedOrder.billBreakdown?.amountPayable ?? bill.toPay,
+        },
+        address: {
+          ...validatedAddress,
+          locality:
+            placedOrder.deliveryAddressSnapshot?.deliveryLocality ||
+            validatedAddress.locality,
+        },
+        slot: placedOrder.selectedDeliverySlot || validatedSlot,
+        payment: placedOrder.selectedPaymentMethod || paymentMethod,
+        couponCode: placedOrder.appliedCouponCode || couponCode,
+      };
+
+      try {
+        localStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (storageError) {
+        console.error(
+          "SAVE LAST ORDER ERROR............",
+          storageError.message,
+        );
+      }
+
+      setValidatedPayment(paymentMethod);
+      setOrderSnapshot(snapshot);
+      setOrderId(placedOrder.orderNumber);
+      setStep(4);
+      clearCart();
+      toast.success(`Order ${placedOrder.orderNumber} placed successfully`);
+    } catch (error) {
+      console.error(
+        "CREATE ORDER API ERROR............",
+        error.response?.data || error.message,
+      );
+
+      const errorMessage =
+        error.response?.data?.errors?.[0] ||
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to place order. Please try again.";
+
+      toast.error(errorMessage);
+    } finally {
+      setIsConfirming(false);
+    }
   };
 
   return (

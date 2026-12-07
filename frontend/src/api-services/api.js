@@ -36,3 +36,7 @@ export const productEndpoints = {
   UPDATE_PRODUCT_API: (id) => BASE_URL + `/products/${id}`,
   DEACTIVATE_PRODUCT_API: (id) => BASE_URL + `/products/${id}/deactivate`,
 };
+
+export const orderEndpoints = {
+  CREATE_ORDER_API: BASE_URL + "/orders",
+};

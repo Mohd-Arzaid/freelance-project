@@ -24,6 +24,7 @@ import profileRoute from "./routes/profile.route.js";
 import addressRoute from "./routes/address.route.js";
 import categoryRoute from "./routes/category.route.js";
 import productRoute from "./routes/product.route.js";
+import orderRoute from "./routes/order.route.js";
 
 // API's
 app.use("/api/v1/auth", authRoute);
@@ -31,6 +32,7 @@ app.use("/api/v1/profile", profileRoute);
 app.use("/api/v1/addresses", addressRoute);
 app.use("/api/v1/categories", categoryRoute);
 app.use("/api/v1/products", productRoute);
+app.use("/api/v1/orders", orderRoute);
 
 app.listen(PORT, () => {
   connectDb();
