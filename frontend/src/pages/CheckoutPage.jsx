@@ -151,9 +151,11 @@ export default function CheckoutPage() {
   }, []);
 
   // Empty cart → /cart (unless success / pending verify)
+  // Sync storage reads: hydrate setState is async; don't race-redirect first paint
   useEffect(() => {
     if (step === 4 || orderId) return;
     if (pendingVerify || readPendingVerify()) return;
+    if (readLastOrder()) return;
     if (items.length === 0) {
       navigate("/cart", { replace: true });
     }
