@@ -18,6 +18,7 @@ import AdminRoute from "@/routes/AdminRoute";
 import RedirectIfAuthenticated from "@/routes/RedirectIfAuthenticated";
 import AuthBootstrap from "@/components/auth/AuthBootstrap";
 import RootRedirect from "@/components/auth/RootRedirect";
+import Navbar from "@/components/navbar/Navbar";
 
 export default function App() {
   return (
@@ -37,7 +38,14 @@ export default function App() {
           <Route path="products" element={<AdminProductsPage />} />
         </Route>
 
-        <Route element={<FrontendLayout />}>
+        <Route
+          element={
+            <>
+              <Navbar />
+              <FrontendLayout />
+            </>
+          }
+        >
           <Route
             path="/login"
             element={
