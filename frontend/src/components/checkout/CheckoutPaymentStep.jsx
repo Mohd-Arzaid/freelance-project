@@ -23,11 +23,13 @@ const PAYMENT_ICONS = {
 /**
  * CheckoutPaymentStep
  * Elite payment hero — icon method cards, secure chip, blush total.
+ * pendingVerify: Razorpay already paid — Confirm payment only (no new charge).
  */
 export default function CheckoutPaymentStep({
   defaultPayment = "upi",
   subtotal = 0,
   couponCode = "",
+  pendingVerify = false,
   onBack,
   onConfirm,
   isConfirming = false,
@@ -56,15 +58,38 @@ export default function CheckoutPaymentStep({
     .join(" · ");
 
   const onSubmit = (data) => {
-    onConfirm?.(data);
+    onConfirm?.(
+      pendingVerify
+        ? { payment: defaultPayment || data.payment }
+        : data,
+    );
   };
+
+  const methodsToShow = pendingVerify
+    ? CHECKOUT_PAY_METHODS.filter((method) => method.id === defaultPayment)
+    : CHECKOUT_PAY_METHODS;
 
   return (
     <div>
       <h2 className="text-lg font-bold text-[#281c20]">Payment</h2>
       <p className="mt-1 text-sm text-[#594950]">
-        Choose how you want to pay for this order.
+        {pendingVerify
+          ? "Your Razorpay payment was received. Confirm to finish the Elite order — you will not be charged again."
+          : "Choose how you want to pay for this order."}
       </p>
+
+      {pendingVerify ? (
+        <div
+          className="mt-4 rounded-xl border border-[#f3dce2] bg-[#fff7f8] px-4 py-3 text-sm text-[#281c20]"
+          role="status"
+        >
+          <p className="font-semibold text-[#d32323]">Payment received</p>
+          <p className="mt-1 text-[#594950]">
+            Tap <span className="font-semibold">Confirm payment</span> below to
+            place your Elite order. Do not start a new payment.
+          </p>
+        </div>
+      ) : null}
 
       <form
         id={CHECKOUT_PAYMENT_FORM_ID}
@@ -76,7 +101,7 @@ export default function CheckoutPaymentStep({
           role="radiogroup"
           aria-label="Payment method"
         >
-          {CHECKOUT_PAY_METHODS.map((method) => {
+          {methodsToShow.map((method) => {
             const selected = selectedPayment === method.id;
             const Icon = PAYMENT_ICONS[method.icon] || FaIndianRupeeSign;
 
@@ -84,7 +109,8 @@ export default function CheckoutPaymentStep({
               <label
                 key={method.id}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition motion-reduce:transition-none",
+                  "flex items-center gap-3 rounded-xl border p-4 transition motion-reduce:transition-none",
+                  pendingVerify ? "cursor-default" : "cursor-pointer",
                   selected
                     ? "border-[#d32323] bg-[#fef7f7] shadow-[0_4px_14px_rgba(211,35,35,0.12)]"
                     : "border-[#eddee1] bg-white hover:-translate-y-0.5 hover:border-[#d32323] motion-reduce:hover:translate-y-0",
@@ -114,7 +140,8 @@ export default function CheckoutPaymentStep({
                   type="radio"
                   value={method.id}
                   {...register("payment")}
-                  className="size-4 shrink-0 accent-[#d32323]"
+                  disabled={pendingVerify}
+                  className="size-4 shrink-0 accent-[#d32323] disabled:opacity-70"
                 />
               </label>
             );
@@ -149,13 +176,18 @@ export default function CheckoutPaymentStep({
             Back
           </button>
 
-          {/* Desktop Place Order — mobile uses sticky bar on CheckoutPage */}
           <button
             type="submit"
             disabled={busy}
             className="hidden w-full rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c] disabled:opacity-60 lg:block lg:max-w-xs"
           >
-            {busy ? "Placing order..." : "Place Order Now"}
+            {busy
+              ? pendingVerify
+                ? "Confirming…"
+                : "Placing order..."
+              : pendingVerify
+                ? "Confirm payment"
+                : "Place Order Now"}
           </button>
         </div>
       </form>

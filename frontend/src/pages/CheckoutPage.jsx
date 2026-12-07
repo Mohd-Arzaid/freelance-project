@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -10,7 +10,6 @@ import CheckoutStepper from "@/components/checkout/CheckoutStepper";
 import CheckoutSuccessStep from "@/components/checkout/CheckoutSuccessStep";
 import {
   CHECKOUT_PAYMENT_FORM_ID,
-  LAST_ORDER_STORAGE_KEY,
   createEmptyAddressForm,
   mapSavedAddressToForm,
 } from "@/components/checkout/checkout-constants";
@@ -23,6 +22,14 @@ import {
   verifyRazorpayPayment,
 } from "@/api-services/payment.service";
 import openRazorpayCheckout from "@/lib/openRazorpayCheckout";
+import {
+  clearLastOrder,
+  clearPendingVerify,
+  readLastOrder,
+  readPendingVerify,
+  writeLastOrder,
+  writePendingVerify,
+} from "@/lib/checkoutPersistence";
 import { useAuthStore } from "@/store/auth.store";
 import { useCartStore } from "@/store/cart.store";
 import { cn } from "@/lib/utils";
@@ -58,7 +65,7 @@ const buildSuccessSnapshot = ({
     ...validatedAddress,
     locality:
       placedOrder.deliveryAddressSnapshot?.deliveryLocality ||
-      validatedAddress.locality,
+      validatedAddress?.locality,
   },
   slot: placedOrder.selectedDeliverySlot || validatedSlot,
   payment: placedOrder.selectedPaymentMethod || paymentMethod,
@@ -68,12 +75,13 @@ const buildSuccessSnapshot = ({
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const didHydrateRef = useRef(false);
 
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
   const user = useAuthStore((state) => state.user);
 
-  const couponCode = location.state?.couponCode || "";
+  const locationCoupon = location.state?.couponCode || "";
 
   const [step, setStep] = useState(1);
   const [addressDefaults, setAddressDefaults] = useState(() =>
@@ -84,9 +92,11 @@ export default function CheckoutPage() {
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [validatedSlot, setValidatedSlot] = useState("morning");
   const [validatedPayment, setValidatedPayment] = useState("upi");
+  const [couponCode, setCouponCode] = useState(locationCoupon);
   const [orderId, setOrderId] = useState("");
   const [isConfirming, setIsConfirming] = useState(false);
   const [orderSnapshot, setOrderSnapshot] = useState(null);
+  const [pendingVerify, setPendingVerify] = useState(null);
 
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -106,13 +116,48 @@ export default function CheckoutPage() {
       ? orderSnapshot.bill.subtotal ?? orderSnapshot.bill.itemsSubtotal
       : subtotal;
 
-  // Empty cart → /cart (unless success / already confirmed)
+  // Mount: hydrate LAST_ORDER success or pending Razorpay verify
+  useEffect(() => {
+    if (didHydrateRef.current) return;
+    didHydrateRef.current = true;
+
+    const lastOrder = readLastOrder();
+    if (lastOrder?.orderId) {
+      setOrderSnapshot(lastOrder);
+      setOrderId(lastOrder.orderId);
+      setValidatedAddress(lastOrder.address || null);
+      setAddressDefaults(lastOrder.address || createEmptyAddressForm());
+      setValidatedSlot(lastOrder.slot || "morning");
+      setValidatedPayment(lastOrder.payment || "upi");
+      setCouponCode(lastOrder.couponCode || "");
+      setStep(4);
+      return;
+    }
+
+    const pending = readPendingVerify();
+    if (pending) {
+      setPendingVerify(pending);
+      if (pending.validatedAddress) {
+        setValidatedAddress(pending.validatedAddress);
+        setAddressDefaults(pending.validatedAddress);
+      }
+      if (pending.validatedSlot) setValidatedSlot(pending.validatedSlot);
+      if (pending.paymentMethod) setValidatedPayment(pending.paymentMethod);
+      if (pending.selectedSavedId) setSelectedSavedId(pending.selectedSavedId);
+      if (pending.couponCode) setCouponCode(pending.couponCode);
+      setStep(3);
+      toast("Payment received earlier. Confirm to finish your Elite order.");
+    }
+  }, []);
+
+  // Empty cart → /cart (unless success / pending verify)
   useEffect(() => {
     if (step === 4 || orderId) return;
+    if (pendingVerify || readPendingVerify()) return;
     if (items.length === 0) {
       navigate("/cart", { replace: true });
     }
-  }, [items.length, navigate, step, orderId]);
+  }, [items.length, navigate, step, orderId, pendingVerify]);
 
   // Prefill name/phone from auth user
   useEffect(() => {
@@ -140,6 +185,8 @@ export default function CheckoutPage() {
         const list = response?.data || [];
         setSavedAddresses(list);
 
+        if (validatedAddress) return;
+
         const defaultAddress =
           list.find((address) => address.isDefault) || list[0];
         if (defaultAddress) {
@@ -158,7 +205,7 @@ export default function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, validatedAddress]);
 
   const handleSelectSaved = (address, mapped) => {
     setSelectedSavedId(address.id);
@@ -182,6 +229,9 @@ export default function CheckoutPage() {
     placedOrder,
     paymentMethod,
     fallbackBill,
+    address = validatedAddress,
+    slot = validatedSlot,
+    coupon = couponCode,
   }) => {
     if (!placedOrder?.orderNumber) {
       throw new Error("Order placed but no order number returned");
@@ -189,18 +239,16 @@ export default function CheckoutPage() {
 
     const snapshot = buildSuccessSnapshot({
       placedOrder,
-      validatedAddress,
-      validatedSlot,
+      validatedAddress: address,
+      validatedSlot: slot,
       paymentMethod,
-      couponCode,
+      couponCode: coupon,
       fallbackBill,
     });
 
-    try {
-      localStorage.setItem(LAST_ORDER_STORAGE_KEY, JSON.stringify(snapshot));
-    } catch (storageError) {
-      console.error("SAVE LAST ORDER ERROR............", storageError.message);
-    }
+    clearPendingVerify();
+    setPendingVerify(null);
+    writeLastOrder(snapshot);
 
     setValidatedPayment(paymentMethod);
     setOrderSnapshot(snapshot);
@@ -210,12 +258,54 @@ export default function CheckoutPage() {
     toast.success(`Order ${placedOrder.orderNumber} placed successfully`);
   };
 
-  const handleConfirmOrder = async ({ payment }) => {
+  const runVerifyFromPending = async (pending) => {
+    const verifyResponse = await verifyRazorpayPayment({
+      ...pending.verifyPayload,
+      razorpay_order_id: pending.razorpay_order_id,
+      razorpay_payment_id: pending.razorpay_payment_id,
+      razorpay_signature: pending.razorpay_signature,
+    });
+
+    finishPlacedOrder({
+      placedOrder: verifyResponse?.data,
+      paymentMethod: pending.paymentMethod,
+      fallbackBill: pending.fallbackBill,
+      address: pending.validatedAddress || validatedAddress,
+      slot: pending.validatedSlot || validatedSlot,
+      coupon: pending.couponCode || couponCode,
+    });
+  };
+
+  const handleConfirmOrder = async ({ payment } = {}) => {
     if (isConfirming) return;
 
     if (!user) {
       toast.error("Please log in to place your order.");
       navigate("/login", { state: { from: "/checkout" } });
+      return;
+    }
+
+    // Pending online payment — retry verify only (no new Razorpay charge)
+    const existingPending = pendingVerify || readPendingVerify();
+    if (existingPending) {
+      setIsConfirming(true);
+      try {
+        await runVerifyFromPending(existingPending);
+      } catch (error) {
+        console.error(
+          "CHECKOUT VERIFY RETRY ERROR............",
+          error.response?.data || error.message,
+        );
+        setPendingVerify(existingPending);
+        writePendingVerify(existingPending);
+        toast.error(
+          error.response?.data?.message ||
+            error.message ||
+            "Payment received, but order confirm failed. Tap Confirm payment to retry.",
+        );
+      } finally {
+        setIsConfirming(false);
+      }
       return;
     }
 
@@ -236,7 +326,6 @@ export default function CheckoutPage() {
     const paymentMethod = payment || validatedPayment;
     const bill = computeCartBill({ subtotal, couponCode });
 
-    // API body — field names Order validator / model se match
     const orderPayload = {
       items: items.map((item) => ({
         product: item.productId,
@@ -267,7 +356,6 @@ export default function CheckoutPage() {
     };
 
     try {
-      // COD — direct Elite order (pending)
       if (paymentMethod === "cod") {
         const response = await createOrder(orderPayload);
         finishPlacedOrder({
@@ -278,7 +366,6 @@ export default function CheckoutPage() {
         return;
       }
 
-      // UPI / card — Razorpay Order → Checkout → verify → paid Elite order
       const razorpayResponse = await createRazorpayOrder({
         items: items.map((item) => ({
           product: item.productId,
@@ -308,15 +395,11 @@ export default function CheckoutPage() {
 
       const { billBreakdown: _clientBill, ...verifyBase } = orderPayload;
 
-      const verifyResponse = await verifyRazorpayPayment({
-        ...verifyBase,
+      const pending = {
         razorpay_order_id: paymentResult.razorpay_order_id,
         razorpay_payment_id: paymentResult.razorpay_payment_id,
         razorpay_signature: paymentResult.razorpay_signature,
-      });
-
-      finishPlacedOrder({
-        placedOrder: verifyResponse?.data,
+        verifyPayload: verifyBase,
         paymentMethod,
         fallbackBill: {
           subtotal: razorpayData.billBreakdown?.itemsSubtotal ?? bill.subtotal,
@@ -325,7 +408,29 @@ export default function CheckoutPage() {
             razorpayData.billBreakdown?.deliveryFee ?? bill.deliveryFee,
           toPay: razorpayData.billBreakdown?.amountPayable ?? bill.toPay,
         },
-      });
+        validatedAddress,
+        validatedSlot,
+        couponCode,
+        selectedSavedId,
+        savedAt: Date.now(),
+      };
+
+      writePendingVerify(pending);
+      setPendingVerify(pending);
+
+      try {
+        await runVerifyFromPending(pending);
+      } catch (verifyError) {
+        console.error(
+          "CHECKOUT VERIFY ERROR............",
+          verifyError.response?.data || verifyError.message,
+        );
+        toast.error(
+          verifyError.response?.data?.message ||
+            verifyError.message ||
+            "Payment received, but order confirm failed. Tap Confirm payment to retry — you will not be charged again.",
+        );
+      }
     } catch (error) {
       console.error(
         "CHECKOUT PLACE ORDER ERROR............",
@@ -338,7 +443,7 @@ export default function CheckoutPage() {
 
       if (isCancelled) {
         toast.error("Payment cancelled. Your cart is still saved.");
-      } else {
+      } else if (!pendingVerify && !readPendingVerify()) {
         const errorMessage =
           error.response?.data?.errors?.[0] ||
           error.response?.data?.message ||
@@ -352,13 +457,17 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleSuccessDone = () => {
+    clearLastOrder();
+    navigate("/", { replace: true });
+  };
+
   return (
     <FrontendLayout>
       <section
         className={cn("py-8 sm:py-10", step === 3 && "pb-28 lg:pb-10")}
         aria-labelledby="checkoutPageTitle"
       >
-        {/* Shop crumb */}
         <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div>
             <h1
@@ -419,9 +528,22 @@ export default function CheckoutPage() {
             {step === 3 ? (
               <CheckoutPaymentStep
                 defaultPayment={validatedPayment}
-                subtotal={subtotal}
+                subtotal={
+                  pendingVerify?.fallbackBill?.toPay != null
+                    ? pendingVerify.fallbackBill.subtotal ?? subtotal
+                    : subtotal
+                }
                 couponCode={couponCode}
-                onBack={() => setStep(2)}
+                pendingVerify={Boolean(pendingVerify)}
+                onBack={() => {
+                  if (pendingVerify) {
+                    toast.error(
+                      "Payment already received. Confirm your Elite order below — you will not be charged again.",
+                    );
+                    return;
+                  }
+                  setStep(2);
+                }}
                 onConfirm={handleConfirmOrder}
                 isConfirming={isConfirming}
               />
@@ -431,15 +553,30 @@ export default function CheckoutPage() {
               <CheckoutSuccessStep
                 orderId={orderId}
                 snapshot={orderSnapshot}
-                onDone={() => navigate("/", { replace: true })}
+                onDone={handleSuccessDone}
               />
             ) : null}
           </div>
 
           {step < 4 ? (
             <CheckoutOrderSummary
-              items={displayItems}
-              subtotal={displaySubtotal}
+              items={
+                pendingVerify && !items.length
+                  ? (
+                      pendingVerify.verifyPayload?.items || []
+                    ).map((line) => ({
+                      id: `${line.product}__${line.selectedCuttingStyle}`,
+                      name: line.productNameAtOrderTime,
+                      image: line.productImageAtOrderTime || "",
+                      price: line.pricePerPackAtOrderTime,
+                      selectedCut: line.selectedCuttingStyle,
+                      quantity: line.packQuantity,
+                    }))
+                  : displayItems
+              }
+              subtotal={
+                pendingVerify?.fallbackBill?.subtotal ?? displaySubtotal
+              }
               couponCode={couponCode}
               address={validatedAddress}
               slot={step >= 2 ? validatedSlot : ""}
@@ -450,7 +587,6 @@ export default function CheckoutPage() {
         </div>
       </section>
 
-      {/* Mobile sticky Place Order — payment step only */}
       {step === 3 ? (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#eddee1] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(40,28,32,0.08)] backdrop-blur-sm lg:hidden">
           <div className="mx-auto flex max-w-7xl items-center gap-3">
@@ -459,7 +595,7 @@ export default function CheckoutPage() {
                 To Pay
               </p>
               <p className="text-lg font-extrabold text-[#d32323]">
-                ₹{liveBill.toPay}
+                ₹{pendingVerify?.fallbackBill?.toPay ?? liveBill.toPay}
               </p>
             </div>
             <button
@@ -468,7 +604,13 @@ export default function CheckoutPage() {
               disabled={isConfirming}
               className="min-w-0 flex-1 rounded-lg bg-[#d32323] py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c] disabled:opacity-60"
             >
-              {isConfirming ? "Placing order..." : "Place Order Now"}
+              {isConfirming
+                ? pendingVerify
+                  ? "Confirming…"
+                  : "Placing order..."
+                : pendingVerify
+                  ? "Confirm payment"
+                  : "Place Order Now"}
             </button>
           </div>
         </div>

@@ -52,6 +52,8 @@ export const CHECKOUT_STEPPER_STEPS = [
 export const CHECKOUT_PAYMENT_FORM_ID = "checkout-payment-form";
 
 export const LAST_ORDER_STORAGE_KEY = "elite-nonveg-last-order";
+export const PENDING_RAZORPAY_VERIFY_KEY = "elite-nonveg-pending-rz-verify";
+export const LAST_ORDER_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
 export function createEmptyAddressForm() {
   return {
