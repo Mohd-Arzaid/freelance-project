@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { FiMinus, FiPackage, FiPlus } from "react-icons/fi";
-import { IoBagAddOutline } from "react-icons/io5";
 import toast from "react-hot-toast";
 
-import Breadcrumb from "@/components/ui/breadcrumb";
-import Button from "@/components/ui/button";
+import OrderGuideSection from "@/components/home/OrderGuideSection";
+import ProductBuyPanel from "@/components/product-detail/ProductBuyPanel";
+import ProductGallery from "@/components/product-detail/ProductGallery";
+import ProductInfoTabs from "@/components/product-detail/ProductInfoTabs";
+import RelatedProducts from "@/components/product-detail/RelatedProducts";
+import { getCategorySlug } from "@/components/product-detail/product-detail-content";
 import FrontendLayout from "@/pages/FrontendLayout";
 import { getProductBySlug } from "@/api-services/product.service";
-import { useCartStore } from "@/store/cart.store";
-import { cn } from "@/lib/utils";
-
-const TRUST_LINES = [
-  "Cut after order",
-  "Hygienic packing",
-  "Hyderabad delivery",
-];
 
 const getApiErrorMessage = (error, fallback) =>
   error.response?.data?.errors?.[0] ||
@@ -24,209 +18,53 @@ const getApiErrorMessage = (error, fallback) =>
   fallback;
 
 function ProductDetailContent({ product }) {
-  const addItem = useCartStore((state) => state.addItem);
-
-  const cuttingOptions = Array.isArray(product.cuttingOptions)
-    ? product.cuttingOptions.filter(Boolean)
-    : [];
-
-  const inStock = product.stock > 0;
-  const maxQty = inStock ? product.stock : 0;
-
-  const [selectedCut, setSelectedCut] = useState(cuttingOptions[0] || "");
-  const [quantity, setQuantity] = useState(inStock ? 1 : 0);
-
-  const handleAddToCart = () => {
-    if (!inStock) return;
-
-    addItem({
-      product,
-      selectedCut: selectedCut || "Standard",
-      quantity,
-    });
-    toast.success("Added to cart");
-  };
-
-  const showMrp =
-    typeof product.maxRetailPrice === "number" &&
-    product.maxRetailPrice > product.price;
-
-  const weightLabel =
-    product.netWeight != null && product.unit
-      ? `${product.netWeight}${product.unit}`
-      : null;
-
+  const categorySlug = getCategorySlug(product);
   const categoryName =
     product.category && typeof product.category === "object"
       ? product.category.name
       : null;
 
-  const lineTotal = product.price * quantity;
-
-  const decreaseQty = () => {
-    if (!inStock) return;
-    setQuantity((prev) => Math.max(1, prev - 1));
-  };
-
-  const increaseQty = () => {
-    if (!inStock) return;
-    setQuantity((prev) => Math.min(maxQty, prev + 1));
-  };
+  const midLabel = categoryName || "Products";
+  const midHref = categorySlug
+    ? `/products?category=${encodeURIComponent(categorySlug)}`
+    : "/products";
 
   return (
-    <section className="py-12">
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Products", href: "/products" },
-          { label: product.name },
-        ]}
-      />
+    <section className="py-8 sm:py-10" aria-labelledby="productName">
+      {/* Shop-style red crumb pill */}
+      <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
+          {product.name}
+        </h2>
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className="relative h-87.5 w-full overflow-hidden rounded-2xl bg-surface sm:h-125">
-          {product.image ? (
-            <img
-              src={product.image}
-              alt={product.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center text-muted-foreground">
-              <FiPackage size={48} />
-            </span>
-          )}
-        </div>
-
-        <div className="lg:sticky lg:top-24 lg:h-fit">
-          <div className="flex flex-wrap items-center gap-3">
-            {product.isPrebook ? (
-              <span className="rounded-lg bg-surface px-3 py-1 text-sm font-medium text-muted-foreground">
-                Pre-book
-              </span>
-            ) : null}
-            {!inStock ? (
-              <span className="rounded-lg bg-surface px-3 py-1 text-sm font-medium text-muted-foreground">
-                Out of stock
-              </span>
-            ) : null}
-          </div>
-
-          <h1 className="mt-4 text-3xl font-bold text-foreground sm:text-4xl">
+        <nav
+          className="inline-flex w-fit max-w-full flex-wrap items-center gap-2 rounded-lg bg-[#b80e32] px-3 py-2 text-sm text-white"
+          aria-label="Breadcrumb"
+        >
+          <Link to="/" className="transition hover:underline">
+            Home
+          </Link>
+          <span aria-hidden="true">›</span>
+          <Link to={midHref} className="transition hover:underline">
+            {midLabel}
+          </Link>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page" className="line-clamp-1">
             {product.name}
-          </h1>
+          </span>
+        </nav>
+      </div>
 
-          <div className="mt-6 flex flex-wrap items-baseline gap-3">
-            <p className="text-2xl font-bold text-foreground sm:text-3xl">
-              ₹{product.price}
-            </p>
-            {showMrp ? (
-              <p className="text-lg text-muted-foreground line-through">
-                ₹{product.maxRetailPrice}
-              </p>
-            ) : null}
-          </div>
-
-          {(weightLabel || categoryName) && (
-            <p className="mt-4 text-sm text-muted-foreground">
-              {[weightLabel, categoryName].filter(Boolean).join(" · ")}
-            </p>
-          )}
-
-          {product.description ? (
-            <p className="mt-6 leading-8 text-muted-foreground">
-              {product.description}
-            </p>
-          ) : null}
-
-          {cuttingOptions.length > 0 ? (
-            <div className="mt-8">
-              <p className="mb-3 font-semibold text-foreground">Select cut</p>
-              <div className="flex flex-wrap gap-3">
-                {cuttingOptions.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setSelectedCut(option)}
-                    className={cn(
-                      "rounded-lg border px-4 py-2 text-sm font-medium transition",
-                      selectedCut === option
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border text-foreground hover:border-primary",
-                    )}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-8">
-            <p className="mb-3 font-semibold text-foreground">Quantity</p>
-            <div className="inline-flex items-center gap-1 rounded-lg border border-border">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                disabled={!inStock || quantity <= 1}
-                onClick={decreaseQty}
-                className="flex h-11 w-11 items-center justify-center text-foreground transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <FiMinus size={16} />
-              </button>
-              <span className="min-w-10 text-center text-sm font-semibold text-foreground">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                disabled={!inStock || quantity >= maxQty}
-                onClick={increaseQty}
-                className="flex h-11 w-11 items-center justify-center text-foreground transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <FiPlus size={16} />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 rounded-xl bg-surface p-4">
-            <p className="text-sm text-foreground">
-              <span className="font-semibold">Selected cut:</span>{" "}
-              {selectedCut || "Standard"}
-            </p>
-            <p className="mt-2 text-sm text-foreground">
-              <span className="font-semibold">Quantity:</span> {quantity}
-            </p>
-            <p className="mt-2 text-sm text-foreground">
-              <span className="font-semibold">Total:</span> ₹{lineTotal}
-            </p>
-          </div>
-
-          <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-            {TRUST_LINES.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-
-          <div className="mt-8">
-            <Button
-              type="button"
-              disabled={!inStock}
-              leftIcon={<IoBagAddOutline size={20} />}
-              className="w-full px-20 sm:w-fit"
-              onClick={handleAddToCart}
-            >
-              Add to Cart
-            </Button>
-            <Link
-              to="/cart"
-              className="mt-4 block text-sm font-medium text-primary hover:underline sm:inline-block sm:mt-0 sm:ml-4"
-            >
-              View cart
-            </Link>
-          </div>
+      {/* Buy shell — gallery + details */}
+      <div className="mt-2 rounded-3xl border border-[#eddee1] bg-white p-4 shadow-[0_12px_32px_rgba(40,28,32,0.06)] sm:p-6 lg:p-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
+          <ProductGallery product={product} />
+          <ProductBuyPanel product={product} />
         </div>
       </div>
+
+      {/* Info tabs */}
+      <ProductInfoTabs product={product} />
     </section>
   );
 }
@@ -308,8 +146,17 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <FrontendLayout>
-      <ProductDetailContent key={product.id} product={product} />
-    </FrontendLayout>
+    <>
+      <FrontendLayout>
+        <ProductDetailContent key={product.id} product={product} />
+      </FrontendLayout>
+
+      {/* Elite stack: How to Order → Related */}
+      <OrderGuideSection />
+
+      <FrontendLayout className="min-h-0">
+        <RelatedProducts product={product} />
+      </FrontendLayout>
+    </>
   );
 }
