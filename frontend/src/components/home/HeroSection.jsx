@@ -119,9 +119,7 @@ export default function HeroSection({ onBrowseCategories }) {
   const isAnimatingRef = useRef(false);
   const reduceMotion = useReducedMotion();
   const slide = HERO_SLIDES[slideIndex];
-  const crossfadeTransition = reduceMotion
-    ? { duration: 0 }
-    : CROSSFADE;
+  const crossfadeTransition = reduceMotion ? { duration: 0 } : CROSSFADE;
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -354,25 +352,57 @@ export default function HeroSection({ onBrowseCategories }) {
           </div>
         </div>
 
-        <div className="relative w-full max-w-md lg:max-w-none">
-          <div className="absolute inset-0 rounded-3xl bg-surface" />
+        <div className="relative isolate mx-auto w-full max-w-[760px] lg:mx-0 lg:h-[460px]">
+          {/* Elite grey dot patches */}
+          <div
+            className="pointer-events-none absolute bottom-[24%] left-[3%] z-0 h-[26%] w-[20%]"
+            style={{
+              background:
+                "radial-gradient(circle, #8195a4 2px, transparent 2.6px) 0 0 / 14px 14px",
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute top-[2%] right-[7%] z-0 h-[26%] w-[20%]"
+            style={{
+              background:
+                "radial-gradient(circle, #8195a4 2px, transparent 2.6px) 0 0 / 14px 14px",
+            }}
+            aria-hidden="true"
+          />
 
-          <div className="relative grid overflow-hidden rounded-3xl">
-            <AnimatePresence mode="sync" initial={false}>
-              <motion.img
-                key={slide.image}
-                src={slide.image}
-                alt={slide.alt}
-                className="col-start-1 row-start-1 h-auto w-full object-cover lg:h-130"
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={crossfadeTransition}
-              />
-            </AnimatePresence>
+          {/* Composite stage: dark blob + red organic blob + food */}
+          <div className="relative isolate mx-auto h-[min(460px,70vw)] w-full max-w-[760px] overflow-visible lg:h-full">
+            {/* Dark/blue blob — temporarily off
+            <div
+              className="pointer-events-none absolute inset-[10%_18%_9%_16%] z-0 rotate-[13deg] rounded-[15%_74%_48%_18%/22%_53%_33%_47%] bg-[#17364a]"
+              aria-hidden="true"
+            />
+            */}
+            {/* Red blob — temporarily off
+            <div
+              className="pointer-events-none absolute inset-[2%_9%_8%_9%] z-0 -rotate-[8deg] rounded-[55%_32%_29%_47%/57%_26%_54%_28%] bg-brand"
+              aria-hidden="true"
+            />
+            */}
+
+            <div className="relative z-10 grid h-full w-full place-items-center">
+              <AnimatePresence mode="sync" initial={false}>
+                <motion.img
+                  key={slide.image}
+                  src={slide.image}
+                  alt={slide.alt}
+                  className="col-start-1 row-start-1 h-[88%] w-[83%] object-contain"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={crossfadeTransition}
+                />
+              </AnimatePresence>
+            </div>
           </div>
 
-          <div className="absolute bottom-4 left-4 rounded-2xl bg-white p-4 shadow-xl sm:bottom-6 sm:left-6 sm:p-5">
+          <div className="absolute bottom-4 left-4 z-20 rounded-2xl bg-white p-4 shadow-xl sm:bottom-6 sm:left-6 sm:p-5">
             <p className="text-sm text-muted-foreground">Cut after order</p>
             <h3 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
               Fresh daily
