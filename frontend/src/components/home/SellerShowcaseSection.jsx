@@ -1,6 +1,5 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import toast from "react-hot-toast";
 import {
   FaArrowLeft,
   FaArrowRight,
@@ -8,13 +7,13 @@ import {
 } from "react-icons/fa6";
 
 import FrontendLayout from "@/pages/FrontendLayout";
-import { useCartStore } from "@/store/cart.store";
+import addCatalogProductToCart from "@/lib/addCatalogProductToCart";
 import { cn } from "@/lib/utils";
 
 const SHOWCASE_ITEMS = [
   {
     id: "showcase-chicken-tikka",
-    slug: "chicken-tikka",
+    slug: "chicken-tikka-pack",
     name: "Chicken Tikka",
     description: "Chicken pieces in a spiced tikka marinade.",
     category: "starters",
@@ -115,26 +114,19 @@ function PriceLabel({ price, className, onOverlay = false }) {
 }
 
 function SellerShowcaseCard({ item }) {
-  const addItem = useCartStore((state) => state.addItem);
+  const [isAdding, setIsAdding] = useState(false);
   const hasPrice = item.price != null;
 
-  const handleAddToCart = (event) => {
+  const handleAddToCart = async (event) => {
     event.preventDefault();
     event.stopPropagation();
-
-    addItem({
-      product: {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        image: item.image,
-        price: item.price,
-        stock: 99,
-      },
-      selectedCut: "Standard",
-      quantity: 1,
+    if (isAdding) return;
+    setIsAdding(true);
+    await addCatalogProductToCart({
+      slug: item.slug,
+      fallbackName: item.name,
     });
-    toast.success("Added to cart");
+    setIsAdding(false);
   };
 
   return (

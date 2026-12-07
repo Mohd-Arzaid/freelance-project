@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import toast from "react-hot-toast";
 import { FaArrowLeft, FaArrowRight, FaPlus } from "react-icons/fa6";
 
 import FrontendLayout from "@/pages/FrontendLayout";
-import { useCartStore } from "@/store/cart.store";
+import addCatalogProductToCart from "@/lib/addCatalogProductToCart";
 import { cn } from "@/lib/utils";
 
 const BADGE_STYLES = {
@@ -30,7 +29,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-chicken-biryani-cuts",
-    slug: "chicken-biryani-cuts",
+    slug: "chicken-biryani-cut",
     name: "Chicken Biryani Cuts",
     category: "chicken",
     unit: "500 g",
@@ -52,7 +51,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-seer-fish-vanjaram",
-    slug: "seer-fish-vanjaram",
+    slug: "seer-fish-vanjaram-whole-slice",
     name: "Seer Fish / Vanjaram",
     category: "fish",
     unit: "300 g",
@@ -63,7 +62,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-big-white-prawns",
-    slug: "big-white-prawns",
+    slug: "jumbo-prawns-medium",
     name: "Big White Prawns",
     category: "prawns",
     unit: "300 g",
@@ -74,7 +73,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-chicken-curry-cuts",
-    slug: "chicken-curry-cuts",
+    slug: "chicken-curry-cut",
     name: "Chicken Curry Cuts",
     category: "chicken",
     unit: "500 g",
@@ -85,7 +84,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-mutton-boneless",
-    slug: "mutton-boneless",
+    slug: "mutton-boneless-cubes",
     name: "Mutton Boneless",
     category: "mutton",
     unit: "500 g",
@@ -96,7 +95,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-black-pomfret",
-    slug: "black-pomfret-chanduva",
+    slug: "fish-fry-cut-pack",
     name: "Black Pomfret / Chanduva",
     category: "fish",
     unit: "500 g",
@@ -107,7 +106,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-blue-crab",
-    slug: "blue-crab-peetha",
+    slug: "mud-crabs-whole-cleaned",
     name: "Blue Crab / Peetha",
     category: "crabs",
     unit: "300 g",
@@ -118,7 +117,7 @@ const TODAY_MENU_ITEMS = [
   },
   {
     id: "today-chicken-boneless",
-    slug: "chicken-boneless",
+    slug: "chicken-boneless-breast",
     name: "Chicken Boneless",
     category: "chicken",
     unit: "500 g",
@@ -144,8 +143,8 @@ function getDiscountPercent(price, regularPrice) {
 
 function TodayMenuCard({ item }) {
   const [hovered, setHovered] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
   const reduceMotion = useReducedMotion();
-  const addItem = useCartStore((state) => state.addItem);
   const discount = getDiscountPercent(item.price, item.regularPrice);
   const hasBadges = item.badges.length > 0 || discount > 0;
   const isActive = hovered;
@@ -156,20 +155,14 @@ function TodayMenuCard({ item }) {
     event.currentTarget.src = item.fallbackImage;
   };
 
-  const handleAddToCart = () => {
-    addItem({
-      product: {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        image: item.fallbackImage || item.image,
-        price: item.price,
-        stock: 99,
-      },
-      selectedCut: "Standard",
-      quantity: 1,
+  const handleAddToCart = async () => {
+    if (isAdding) return;
+    setIsAdding(true);
+    await addCatalogProductToCart({
+      slug: item.slug,
+      fallbackName: item.name,
     });
-    toast.success("Added to cart");
+    setIsAdding(false);
   };
 
   return (

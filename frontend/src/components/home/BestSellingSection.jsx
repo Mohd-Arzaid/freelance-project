@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import toast from "react-hot-toast";
 import { FaChevronLeft, FaChevronRight, FaPlus } from "react-icons/fa6";
 
 import FrontendLayout from "@/pages/FrontendLayout";
-import { useCartStore } from "@/store/cart.store";
+import addCatalogProductToCart from "@/lib/addCatalogProductToCart";
 import { cn } from "@/lib/utils";
 
 const BADGE_STYLES = {
@@ -42,7 +41,7 @@ const BEST_SELLING_ITEMS = [
   },
   {
     id: "best-white-tiger-prawns",
-    slug: "white-tiger-prawns",
+    slug: "white-tiger-prawns-cleaned",
     name: "White Tiger Prawns (Cleaned)",
     sub: "Peeled & Deveined (500g)",
     category: "prawns",
@@ -53,7 +52,7 @@ const BEST_SELLING_ITEMS = [
   },
   {
     id: "best-seer-fish-slice",
-    slug: "seer-fish-vanjaram-slice",
+    slug: "seer-fish-vanjaram-whole-slice",
     name: "Seer Fish / Vanjaram Whole Slice",
     sub: "Fresh Whole Slice (500g)",
     category: "fish",
@@ -64,7 +63,7 @@ const BEST_SELLING_ITEMS = [
   },
   {
     id: "best-murrel-steaks",
-    slug: "murrel-korameenu-steaks",
+    slug: "murrel-korameenu-fresh-steaks",
     name: "Murrel / Korameenu Fresh Steaks",
     sub: "fish • 500g",
     category: "fish",
@@ -75,7 +74,7 @@ const BEST_SELLING_ITEMS = [
   },
   {
     id: "best-quails-cuts",
-    slug: "quails-cuts-battay",
+    slug: "country-fowl-natu-kodi-curry-cut",
     name: "Quails Cuts (Battay)",
     sub: "exotic • 4 Birds",
     category: "exotic",
@@ -97,7 +96,7 @@ const BEST_SELLING_ITEMS = [
   },
   {
     id: "best-natu-kodi",
-    slug: "natu-kodi-curry-cut",
+    slug: "country-fowl-natu-kodi-curry-cut",
     name: "Country Fowl / Natu Kodi Curry Cut",
     sub: "chicken • 500g",
     category: "chicken",
@@ -141,7 +140,7 @@ const BEST_SELLING_ITEMS = [
   },
   {
     id: "best-brown-eggs",
-    slug: "free-range-brown-farm-eggs",
+    slug: "chicken-pickle",
     name: "Free Range Brown Farm Eggs",
     sub: "exotic • Pack of 6",
     category: "exotic",
@@ -175,28 +174,21 @@ const textEase = [0.22, 0.61, 0.36, 1];
 function BestPillCard({ item }) {
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
-  const addItem = useCartStore((state) => state.addItem);
+  const [isAdding, setIsAdding] = useState(false);
   const discount = getDiscountPercent(item.price, item.regularPrice);
   const isActive = hovered;
   const showMotion = isActive && !reduceMotion;
 
-  const handleAddToCart = (event) => {
+  const handleAddToCart = async (event) => {
     event.preventDefault();
     event.stopPropagation();
-
-    addItem({
-      product: {
-        id: item.id,
-        slug: item.slug,
-        name: item.name,
-        image: item.image,
-        price: item.price,
-        stock: 99,
-      },
-      selectedCut: "Standard",
-      quantity: 1,
+    if (isAdding) return;
+    setIsAdding(true);
+    await addCatalogProductToCart({
+      slug: item.slug,
+      fallbackName: item.name,
     });
-    toast.success("Added to cart");
+    setIsAdding(false);
   };
 
   return (
