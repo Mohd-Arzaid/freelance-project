@@ -77,8 +77,8 @@ export default function ExploreCategories() {
           <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Explore categories
           </h2>
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-brand">
-            <FaMotorcycle size={18} aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 text-base font-semibold text-brand sm:text-lg">
+            <FaMotorcycle size={22} aria-hidden="true" />
             <span>Hyderabad doorstep delivery</span>
           </span>
         </div>
