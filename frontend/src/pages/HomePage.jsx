@@ -2,6 +2,7 @@ import BestSellingSection from "@/components/home/BestSellingSection";
 import ExploreCategories from "@/components/home/ExploreCategories";
 import HeroSection from "@/components/home/HeroSection";
 import PromoGridSection from "@/components/home/PromoGridSection";
+import SellerShowcaseSection from "@/components/home/SellerShowcaseSection";
 import TodayMenuSection from "@/components/home/TodayMenuSection";
 import TrustRibbonSection from "@/components/home/TrustRibbonSection";
 
@@ -20,6 +21,7 @@ export default function HomePage() {
       <TrustRibbonSection />
       <TodayMenuSection />
       <BestSellingSection />
+      <SellerShowcaseSection />
     </div>
   );
 }
