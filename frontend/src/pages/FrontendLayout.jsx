@@ -5,15 +5,12 @@ import { cn } from "@/lib/utils";
 
 export default function FrontendLayout({ className }) {
   return (
-    <div
-      className={cn(
-        "min-h-screen overflow-x-hidden bg-background",
-        className,
-      )}
-    >
+    <div className={cn("min-h-screen bg-background", className)}>
       <Navbar />
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Outlet />
+      <div className="overflow-x-hidden">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Outlet />
+        </div>
       </div>
     </div>
   );
