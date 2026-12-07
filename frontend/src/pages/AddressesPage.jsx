@@ -201,23 +201,43 @@ export default function AddressesPage() {
 
   return (
     <FrontendLayout>
-        <section className="mx-auto w-full max-w-3xl space-y-6 py-12 sm:py-16">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <section className="space-y-6 py-8 sm:py-10" aria-labelledby="addressesPageTitle">
+          <div className="mb-5 flex flex-col gap-3 sm:mb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h1
+                id="addressesPageTitle"
+                className="text-xl font-semibold text-foreground sm:text-2xl"
+              >
                 Delivery addresses
               </h1>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">
+              <p className="mt-1 text-sm text-[#594950]">
                 Add Home, Work, or Other and set a default for checkout.
               </p>
             </div>
 
-        {formMode === null && (
-          <Button type="button" onClick={openCreateForm}>
-            Add address
-          </Button>
-        )}
-      </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
+              <nav
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#b80e32] px-3 py-2 text-sm text-white"
+                aria-label="Breadcrumb"
+              >
+                <Link to="/" className="transition hover:underline">
+                  Home
+                </Link>
+                <span aria-hidden="true">›</span>
+                <Link to="/profile" className="transition hover:underline">
+                  Profile
+                </Link>
+                <span aria-hidden="true">›</span>
+                <span aria-current="page">Addresses</span>
+              </nav>
+
+              {formMode === null ? (
+                <Button type="button" onClick={openCreateForm}>
+                  Add address
+                </Button>
+              ) : null}
+            </div>
+          </div>
 
         {formMode && (
           <form

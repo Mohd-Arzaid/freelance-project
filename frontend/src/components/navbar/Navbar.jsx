@@ -32,13 +32,16 @@ export default function Navbar() {
   const [categories, setCategories] = useState([]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isShopOpen, setIsShopOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [searchCategory, setSearchCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   const shopRef = useRef(null);
+  const accountRef = useRef(null);
 
   const closeMenu = () => setIsMenuOpen(false);
   const closeShop = () => setIsShopOpen(false);
+  const closeAccount = () => setIsAccountOpen(false);
 
   const isHomeActive = location.pathname === "/";
   const isShopActive = location.pathname.startsWith("/products");
@@ -60,11 +63,14 @@ export default function Navbar() {
     loadCategories();
   }, []);
 
-  // Close shop dropdown on outside click
+  // Close shop / account dropdowns on outside click
   useEffect(() => {
     const onPointerDown = (event) => {
       if (!shopRef.current?.contains(event.target)) {
         closeShop();
+      }
+      if (!accountRef.current?.contains(event.target)) {
+        closeAccount();
       }
     };
 
@@ -76,6 +82,7 @@ export default function Navbar() {
   useEffect(() => {
     closeMenu();
     closeShop();
+    closeAccount();
   }, [location.pathname, location.search]);
 
   // Sync header search UI from /products URL
@@ -136,6 +143,7 @@ export default function Navbar() {
     toast(`${label} coming soon`);
     closeMenu();
     closeShop();
+    closeAccount();
   };
 
   const navLinkClass =
@@ -331,10 +339,77 @@ export default function Navbar() {
             "max-[650px]:col-start-3 max-[650px]:row-start-1",
           )}
         >
+          {user ? (
+            <div ref={accountRef} className="relative hidden lg:block">
+              <button
+                type="button"
+                onClick={() => setIsAccountOpen((open) => !open)}
+                className={iconBtnClass}
+                title="My Account"
+                aria-label="Account menu"
+                aria-expanded={isAccountOpen}
+              >
+                <FaUser size={22} />
+              </button>
+
+              {isAccountOpen ? (
+                <div
+                  className="absolute top-full right-0 z-50 mt-2 min-w-44 rounded-[10px] border border-[#f0e3e3] bg-white p-1 shadow-[0_12px_28px_rgba(31,15,15,0.14)]"
+                  aria-label="Account menu"
+                >
+                  <Link
+                    to="/profile"
+                    onClick={closeAccount}
+                    className={dropdownLinkClass}
+                  >
+                    Profile
+                  </Link>
+                  <Link
+                    to="/orders"
+                    onClick={closeAccount}
+                    className={dropdownLinkClass}
+                  >
+                    My Orders
+                  </Link>
+                  <Link
+                    to="/addresses"
+                    onClick={closeAccount}
+                    className={dropdownLinkClass}
+                  >
+                    Addresses
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={isLoggingOut}
+                    onClick={() => {
+                      closeAccount();
+                      handleLogout();
+                    }}
+                    className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-md border-t border-[#f0e3e3] px-3 py-2 text-sm font-semibold text-[#d32323] transition hover:bg-[#fff0f2] disabled:opacity-60"
+                  >
+                    <FiLogOut size={14} aria-hidden="true" />
+                    {isLoggingOut ? "Signing out..." : "Sign out"}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className={cn(iconBtnClass, "hidden lg:inline-flex")}
+              title="Sign in"
+              aria-label="Sign in"
+            >
+              <FaUser size={22} />
+            </Link>
+          )}
+
+          {/* Mobile / tablet account — menu panel has full links */}
           <Link
             to={user ? "/profile" : "/login"}
             onClick={closeMenu}
-            className={iconBtnClass}
+            className={cn(iconBtnClass, "lg:hidden")}
             title="My Account"
             aria-label={user ? "Profile" : "Sign in"}
           >
