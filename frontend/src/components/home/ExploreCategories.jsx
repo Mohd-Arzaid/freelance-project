@@ -5,7 +5,13 @@ import FrontendLayout from "@/pages/FrontendLayout";
 
 export default function ExploreCategories({ categories, isLoading }) {
   return (
-    <FrontendLayout className="min-h-0">
+    <FrontendLayout
+      className="min-h-0 bg-transparent"
+      style={{
+        background:
+          'url("/images/food-outline-pattern.png") left top / clamp(230px, 26vw, 300px) repeat #fff',
+      }}
+    >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <section id="explore-categories" className="scroll-mt-20">
           <SectionHeader
