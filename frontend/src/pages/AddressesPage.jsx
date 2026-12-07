@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { FiMapPin } from "react-icons/fi";
 import toast from "react-hot-toast";
 
-import Button from "@/components/ui/button";
+import AddressCard from "@/components/addresses/AddressCard";
+import AddressesEmpty from "@/components/addresses/AddressesEmpty";
 import ConfirmModal from "@/components/ui/confirm-modal";
 import Input from "@/components/ui/input";
 import FrontendLayout from "@/pages/FrontendLayout";
@@ -201,62 +202,66 @@ export default function AddressesPage() {
 
   return (
     <FrontendLayout>
-        <section className="space-y-6 py-8 sm:py-10" aria-labelledby="addressesPageTitle">
-          <div className="mb-5 flex flex-col gap-3 sm:mb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <div>
-              <h1
-                id="addressesPageTitle"
-                className="text-xl font-semibold text-foreground sm:text-2xl"
-              >
-                Delivery addresses
-              </h1>
-              <p className="mt-1 text-sm text-[#594950]">
-                Add Home, Work, or Other and set a default for checkout.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
-              <nav
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#b80e32] px-3 py-2 text-sm text-white"
-                aria-label="Breadcrumb"
-              >
-                <Link to="/" className="transition hover:underline">
-                  Home
-                </Link>
-                <span aria-hidden="true">›</span>
-                <Link to="/profile" className="transition hover:underline">
-                  Profile
-                </Link>
-                <span aria-hidden="true">›</span>
-                <span aria-current="page">Addresses</span>
-              </nav>
-
-              {formMode === null ? (
-                <Button type="button" onClick={openCreateForm}>
-                  Add address
-                </Button>
-              ) : null}
-            </div>
+      <section className="py-8 sm:py-10" aria-labelledby="addressesPageTitle">
+        <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div>
+            <h1
+              id="addressesPageTitle"
+              className="text-xl font-semibold text-foreground sm:text-2xl"
+            >
+              Delivery addresses
+            </h1>
+            <p className="mt-1 text-sm text-[#594950]">
+              Add Home, Work, or Other and set a default for checkout.
+            </p>
           </div>
 
-        {formMode && (
-          <form
-            onSubmit={handleSubmit(handleSaveAddress)}
-            className="space-y-6"
-          >
-            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-              <div className="mb-6 flex items-center gap-3 border-b border-border pb-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-primary">
-                  <FiMapPin size={20} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
+            <nav
+              className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#b80e32] px-3 py-2 text-sm text-white"
+              aria-label="Breadcrumb"
+            >
+              <Link to="/" className="transition hover:underline">
+                Home
+              </Link>
+              <span aria-hidden="true">›</span>
+              <Link to="/profile" className="transition hover:underline">
+                Profile
+              </Link>
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">Addresses</span>
+            </nav>
+
+            {formMode === null ? (
+              <button
+                type="button"
+                onClick={openCreateForm}
+                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#d32323] px-5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition hover:bg-[#b71c1c]"
+              >
+                Add address
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="space-y-5 sm:space-y-6">
+          {formMode ? (
+            <form
+              onSubmit={handleSubmit(handleSaveAddress)}
+              className="rounded-3xl border border-[#eddee1] bg-white p-5 shadow-[0_8px_24px_rgba(40,28,32,0.05)] sm:p-6"
+            >
+              <div className="mb-6 flex items-center gap-3 border-b border-[#eddee1] pb-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff0f2] text-[#d32323]">
+                  <FiMapPin size={20} aria-hidden="true" />
                 </span>
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-lg font-semibold text-[#281c20]">
                   {formMode === "edit" ? "Edit address" : "New address"}
                 </h2>
               </div>
 
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-foreground">Label</p>
+                  <p className="text-sm font-medium text-[#281c20]">Label</p>
                   <div className="grid grid-cols-3 gap-3">
                     {LABEL_OPTIONS.map((label) => (
                       <button
@@ -268,19 +273,19 @@ export default function AddressesPage() {
                         className={cn(
                           "rounded-xl border p-3 text-sm font-medium transition-colors",
                           selectedLabel === label
-                            ? "border-primary bg-surface text-foreground"
-                            : "border-border text-muted-foreground hover:border-primary/40",
+                            ? "border-[#d32323] bg-[#fff0f2] text-[#d32323]"
+                            : "border-[#eddee1] text-[#594950] hover:border-[#d32323]/40",
                         )}
                       >
                         {label}
                       </button>
                     ))}
                   </div>
-                  {errors.label?.message && (
+                  {errors.label?.message ? (
                     <p className="text-sm text-destructive">
                       {errors.label.message}
                     </p>
-                  )}
+                  ) : null}
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -349,10 +354,10 @@ export default function AddressesPage() {
                   />
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground">
+                <label className="flex cursor-pointer items-center gap-3 text-sm text-[#281c20]">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-primary"
+                    className="h-4 w-4 accent-[#d32323]"
                     checked={Boolean(isDefaultChecked)}
                     onChange={(event) =>
                       setValue("isDefault", event.target.checked, {
@@ -363,129 +368,70 @@ export default function AddressesPage() {
                   Set as default address
                 </label>
               </div>
-            </div>
 
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button type="button" variant="ghost" onClick={closeForm}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting
-                  ? "Saving..."
-                  : formMode === "edit"
-                    ? "Save changes"
-                    : "Save address"}
-              </Button>
-            </div>
-          </form>
-        )}
-
-        {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading addresses...</p>
-        ) : addresses.length === 0 && formMode === null ? (
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-            <p className="text-muted-foreground">No delivery addresses yet.</p>
-            <div className="mt-4">
-              <Button type="button" onClick={openCreateForm}>
-                Add address
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {addresses.map((address) => (
-              <div
-                key={address.id}
-                className="rounded-3xl border border-border bg-card p-6 sm:p-8"
-              >
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-semibold text-foreground">
-                    {address.label}
-                  </h2>
-                  {address.isDefault && (
-                    <span className="rounded-md bg-surface px-2 py-1 text-xs font-medium text-primary">
-                      Default
-                    </span>
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  disabled={isSubmitting}
+                  className="inline-flex h-12 cursor-pointer items-center justify-center px-4 text-sm font-semibold text-[#594950] transition hover:text-[#281c20] disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={cn(
+                    "inline-flex h-12 items-center justify-center rounded-lg px-7 text-sm font-bold text-white shadow-[0_6px_16px_rgba(211,35,35,0.28)] transition",
+                    isSubmitting
+                      ? "cursor-not-allowed bg-[#d32323]/60"
+                      : "cursor-pointer bg-[#d32323] hover:bg-[#b71c1c]",
                   )}
-                </div>
-
-                <div className="space-y-1 text-sm text-foreground">
-                  <p className="font-medium">{address.fullName}</p>
-                  <p className="text-muted-foreground">{address.phoneNumber}</p>
-                  <p>{address.street}</p>
-                  {address.landmark ? (
-                    <p className="text-muted-foreground">{address.landmark}</p>
-                  ) : null}
-                  <p>
-                    {address.city}, {address.state} {address.pincode}
-                  </p>
-                  <p className="text-muted-foreground">{address.country}</p>
-                </div>
-
-                <div className="mt-5 flex w-full flex-col gap-2 sm:flex-row">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    fullWidth
-                    className="h-10 text-sm sm:flex-1"
-                    onClick={() => openEditForm(address)}
-                    disabled={pendingId === address.id}
-                  >
-                    Edit
-                  </Button>
-
-                  {!address.isDefault && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      fullWidth
-                      className="h-10 text-sm sm:flex-1"
-                      onClick={() => handleSetDefault(address.id)}
-                      disabled={pendingId === address.id}
-                    >
-                      {pendingId === address.id
-                        ? "Updating..."
-                        : "Set as default"}
-                    </Button>
-                  )}
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    fullWidth
-                    className="h-10 bg-surface text-sm text-destructive hover:bg-[#e8e8e8] hover:text-destructive sm:flex-1"
-                    onClick={() => requestDelete(address.id)}
-                    disabled={pendingId === address.id}
-                  >
-                    Delete
-                  </Button>
-                </div>
+                >
+                  {isSubmitting
+                    ? "Saving..."
+                    : formMode === "edit"
+                      ? "Save changes"
+                      : "Save address"}
+                </button>
               </div>
-            ))}
-          </div>
-        )}
+            </form>
+          ) : null}
 
-      <div className="flex justify-start">
-        <Link
-          to="/"
-          className="inline-flex h-12 items-center justify-center px-1 text-sm font-semibold text-foreground hover:underline"
-        >
-          Back to home
-        </Link>
-      </div>
+          {isLoading ? (
+            <p className="py-16 text-center text-sm text-[#594950]">
+              Loading addresses...
+            </p>
+          ) : addresses.length === 0 && formMode === null ? (
+            <AddressesEmpty onAdd={openCreateForm} />
+          ) : formMode === null || addresses.length > 0 ? (
+            <div className="space-y-3">
+              {addresses.map((address) => (
+                <AddressCard
+                  key={address.id}
+                  address={address}
+                  pendingId={pendingId}
+                  onEdit={openEditForm}
+                  onSetDefault={handleSetDefault}
+                  onDelete={requestDelete}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
 
-          <ConfirmModal
-            open={Boolean(confirmAddressId)}
-            title="Delete address"
-            description="Delete this address? This cannot be undone."
-            confirmLabel="Delete"
-            cancelLabel="Cancel"
-            variant="destructive"
-            isLoading={Boolean(pendingId && confirmAddressId)}
-            onCancel={closeDeleteModal}
-            onConfirm={confirmDelete}
-          />
-        </section>
+        <ConfirmModal
+          open={Boolean(confirmAddressId)}
+          title="Delete address"
+          description="Delete this address? This cannot be undone."
+          confirmLabel="Delete"
+          cancelLabel="Cancel"
+          variant="destructive"
+          isLoading={Boolean(pendingId && confirmAddressId)}
+          onCancel={closeDeleteModal}
+          onConfirm={confirmDelete}
+        />
+      </section>
     </FrontendLayout>
   );
 }
